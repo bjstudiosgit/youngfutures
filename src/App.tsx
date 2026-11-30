@@ -59,7 +59,7 @@ export default function App() {
             </span>
           </div>
         )}
-        <main className="relative flex-1 w-full overflow-hidden">
+        <main className="relative flex-1 min-h-0 w-full overflow-hidden">
           <OldhamMap />
         </main>
       </div>

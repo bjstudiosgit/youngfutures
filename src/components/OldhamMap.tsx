@@ -5716,6 +5716,25 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         })}
       </div>
 
+      {/* Floating text-only map title (no bar, zero vertical space lost) */}
+      {!accessPickPointMode && !outsideNotice && (
+        <div
+          className={`pointer-events-none absolute z-20 ${
+            asylumVisible ? 'hidden md:flex' : 'flex'
+          } left-2.5 right-14 top-13 items-center md:left-[208px] md:right-[410px] md:top-3 md:justify-center xl:inset-x-0`}
+        >
+          <h1
+            className={`truncate text-[14px] font-bold tracking-tight whitespace-nowrap md:text-[17px] lg:text-[19px] ${
+              basemapMode === 'satellite'
+                ? 'text-white [text-shadow:0_1px_4px_rgba(15,23,42,0.9),0_0_12px_rgba(15,23,42,0.65)]'
+                : 'text-slate-900 [text-shadow:0_0_8px_rgba(255,255,255,0.98),0_1px_2px_rgba(255,255,255,0.95)]'
+            }`}
+          >
+            Oldham - Young Futures Intelligence Hub
+          </h1>
+        </div>
+      )}
+
       {/* Slim mobile-only Asylum total strip when no sheet is open (never overlaps panels) */}
       {asylumVisible && !panelOpen && !dataCoverageOpen && !methodologyOpen && !accessPickPointMode && (
         <div

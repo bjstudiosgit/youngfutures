@@ -47,28 +47,25 @@ function parseCliPort(): number | null {
   return null;
 }
 
-function resolveListenPort(isProduction: boolean): { primaryPort: number; fallbackPort: number | null } {
+function resolveListenPort(): number {
   const cliPort = parseCliPort();
   if (cliPort !== null) {
-    return { primaryPort: cliPort, fallbackPort: null };
+    return cliPort;
   }
   const defaultAppPort = Number(process.env.DEFAULT_APP_PORT) || 3000;
   const envPort = Number(process.env.PORT);
-  const validEnvPort = Number.isInteger(envPort) && envPort > 0 && envPort <= 65535 ? envPort : null;
+  const validEnvPort =
+    Number.isInteger(envPort) && envPort > 0 && envPort <= 65535 ? envPort : null;
+  const nginxPort = Number(process.env.NGINX_PORT);
+  const hasNginxProxy =
+    Number.isInteger(nginxPort) && nginxPort > 0 && nginxPort <= 65535;
 
-  if (!isProduction) {
-    return {
-      primaryPort: process.env.NGINX_PORT ? defaultAppPort : (validEnvPort ?? defaultAppPort),
-      fallbackPort: null,
-    };
+  // When an nginx reverse proxy owns NGINX_PORT (e.g. 8080 -> 3000), bind DEFAULT_APP_PORT so we
+  // never race nginx for 8080. On standard Cloud Run (no NGINX_PORT), bind process.env.PORT (8080).
+  if (hasNginxProxy) {
+    return defaultAppPort;
   }
-
-  // In Cloud Run production, bind to process.env.PORT (typically 8080).
-  // If a reverse proxy (nginx) already owns PORT in the container, fall back to DEFAULT_APP_PORT (3000).
-  const primaryPort = validEnvPort ?? defaultAppPort;
-  const fallbackPort =
-    process.env.NGINX_PORT && primaryPort !== defaultAppPort ? defaultAppPort : null;
-  return { primaryPort, fallbackPort };
+  return validEnvPort ?? defaultAppPort;
 }
 
 const SCRIPT_DIR =
@@ -1077,35 +1074,25 @@ async function start() {
     });
   }
 
-  const { primaryPort, fallbackPort } = resolveListenPort(isProduction);
-  const listenOnPort = (port: number, allowFallback: boolean) => {
-    const server = app.listen(port, '0.0.0.0', () => {
-      console.log(
-        `Oldham Map running on port ${port} (${isProduction ? 'production' : 'development'})`
-      );
-    });
+  const listenPort = resolveListenPort();
+  const server = app.listen(listenPort, '0.0.0.0', () => {
+    console.log(
+      `Oldham Map running on port ${listenPort} (${isProduction ? 'production' : 'development'})`
+    );
+  });
 
-    server.on('error', (err: NodeJS.ErrnoException) => {
-      if (err.code === 'EADDRINUSE' && allowFallback && fallbackPort !== null) {
-        console.warn(
-          `Port ${port} is already in use; falling back to port ${fallbackPort}.`
-        );
-        listenOnPort(fallbackPort, false);
-        return;
-      }
-      console.error(`Failed to bind Oldham Map server on port ${port}:`, err);
-      process.exit(1);
-    });
+  server.on('error', (err: NodeJS.ErrnoException) => {
+    console.error(`Failed to bind Oldham Map server on port ${listenPort}:`, err);
+    process.exit(1);
+  });
 
-    const shutdown = () => {
-      server.close(() => process.exit(0));
-      setTimeout(() => process.exit(0), 5000).unref();
-    };
-    process.once('SIGTERM', shutdown);
-    process.once('SIGINT', shutdown);
+  const shutdown = () => {
+    server.close(() => process.exit(0));
+    server.closeAllConnections?.();
+    setTimeout(() => process.exit(0), 5000).unref();
   };
-
-  listenOnPort(primaryPort, true);
+  process.once('SIGTERM', shutdown);
+  process.once('SIGINT', shutdown);
 }
 
 start().catch((err) => {

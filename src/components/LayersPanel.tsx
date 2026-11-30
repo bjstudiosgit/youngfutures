@@ -1328,9 +1328,9 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                   className="flex min-w-0 flex-1 items-center gap-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 cursor-pointer"
                 >
                   <Layers className="h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
-                  <h1 className="truncate text-sm font-bold tracking-tight text-slate-900">
+                  <h2 className="truncate text-sm font-bold tracking-tight text-slate-900">
                     Layers
-                  </h1>
+                  </h2>
                   {togglesCollapsed ? (
                     <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
                   ) : (
