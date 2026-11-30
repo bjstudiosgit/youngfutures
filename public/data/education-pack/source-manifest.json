@@ -1,0 +1,289 @@
+{
+  "generated_at": "2026-11-27T11:37:42.697Z",
+  "local_authority": {
+    "code": "E08000004",
+    "name": "Oldham",
+    "old_la_code": "353"
+  },
+  "ward_neet_verification": {
+    "june_2024_distinct_wards": 20,
+    "june_2024_borough_rate_pct": 4.7,
+    "june_2026_distinct_wards": 20,
+    "june_2026_verified_wards": 20,
+    "june_2026_unresolved_wards": [],
+    "june_2026_borough_rate_pct": 3.7,
+    "saddleworth_south_note": "JSNA people-places webpage link for Saddleworth South currently points to Saddleworth West & Lees (2.4%). The true Saddleworth South profile was retrieved directly at https://www.jsnaoldham.co.uk/cms-data/depot/places-depot/Saddleworth_South_Ward_Profile_2026-08.pdf and verified internally (p.1 title \"Saddleworth South\", p.7 headline KPI 1.4%, p.7 2026-Jun chart 1.40%, p.12 Positive Steps source note). Saddleworth West & Lees remains attached to E05014660 (2.4%).",
+    "all_ward_codes_joined_to_existing_map": true
+  },
+  "school_urn_joins": {
+    "existing_education_sites_total": 135,
+    "existing_sites_with_urn": 129,
+    "absence_2025_26": {
+      "total_oldham_rows": 106,
+      "matched_urns": 99,
+      "unmatched_count": 7,
+      "unmatched_schools": [
+        {
+          "urn": "136825",
+          "school_name": "St. Theresa's RC Primary School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105711",
+          "school_name": "St Mary's CofE Primary School High Crompton",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105715",
+          "school_name": "St Anne's CofE (Aided) Primary School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105718",
+          "school_name": "Corpus Christi RC Primary School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105719",
+          "school_name": "St Joseph's RC Junior Infant and Nursery School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105721",
+          "school_name": "Ss Aidan and Oswald's Roman Catholic Primary School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105725",
+          "school_name": "St Anne's RC Primary School",
+          "phase": "State-funded primary"
+        }
+      ]
+    },
+    "exclusions_2024_25": {
+      "total_oldham_rows": 106,
+      "matched_urns": 90,
+      "unmatched_count": 16,
+      "unmatched_schools": [
+        {
+          "urn": "105721",
+          "school_name": "Ss Aidan and Oswald's Roman Catholic Primary School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105701",
+          "school_name": "Holy Rosary RC Junior Infant and Nursery School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "136825",
+          "school_name": "St. Theresa's RC Primary School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105718",
+          "school_name": "Corpus Christi RC Primary School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105725",
+          "school_name": "St Anne's RC Primary School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105692",
+          "school_name": "Thornham St James CofE Primary School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105715",
+          "school_name": "St Anne's CofE (Aided) Primary School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105722",
+          "school_name": "St Herbert's RC School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105691",
+          "school_name": "Holy Trinity CofE Dobcross Primary School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105719",
+          "school_name": "St Joseph's RC Junior Infant and Nursery School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105709",
+          "school_name": "St Matthew's CofE Primary School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105711",
+          "school_name": "St Mary's CofE Primary School High Crompton",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "131848",
+          "school_name": "St Paul's CofE Primary School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105738",
+          "school_name": "The Radclyffe School",
+          "phase": "State-funded secondary"
+        },
+        {
+          "urn": "105736",
+          "school_name": "Saddleworth School",
+          "phase": "State-funded secondary"
+        },
+        {
+          "urn": "136432",
+          "school_name": "Blessed John Henry Newman Roman Catholic College",
+          "phase": "State-funded secondary"
+        }
+      ]
+    },
+    "sen_school_2025_26": {
+      "total_oldham_urns": 124,
+      "matched_urns": 116,
+      "unmatched_count": 8,
+      "unmatched_schools": [
+        {
+          "urn": "105711",
+          "school_name": "St Mary's CofE Primary School High Crompton",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105715",
+          "school_name": "St Anne's CofE (Aided) Primary School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105718",
+          "school_name": "Corpus Christi RC Primary School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105719",
+          "school_name": "St Joseph's RC Junior Infant and Nursery School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105721",
+          "school_name": "Ss Aidan and Oswald's Roman Catholic Primary School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "105725",
+          "school_name": "St Anne's RC Primary School",
+          "phase": "State-funded primary"
+        },
+        {
+          "urn": "131751",
+          "school_name": "Brookland School",
+          "phase": "Independent school"
+        },
+        {
+          "urn": "136825",
+          "school_name": "St. Theresa's RC Primary School",
+          "phase": "State-funded primary"
+        }
+      ]
+    }
+  },
+  "files": [
+    {
+      "file": "oldham-ward-neet-16-17.csv",
+      "rows": 40,
+      "geography": "Ward (20 wards × 2 periods)",
+      "periods": "June 2026 & June 2024"
+    },
+    {
+      "file": "oldham-ward-neet-16-17.geojson",
+      "features": 20,
+      "geography": "Ward polygons (ONS Dec 2024)",
+      "periods": "June 2026 & June 2024"
+    },
+    {
+      "file": "oldham-absence-schools-2025-26.csv",
+      "rows": 106,
+      "geography": "School (URN)",
+      "periods": "2025/26 Autumn and spring term"
+    },
+    {
+      "file": "oldham-absence-borough-characteristics-2025-26.csv",
+      "rows": 265,
+      "geography": "Local authority (E08000004)",
+      "periods": "2025/26 Autumn and spring term"
+    },
+    {
+      "file": "oldham-exclusions-schools-2024-25.csv",
+      "rows": 106,
+      "geography": "School (URN)",
+      "periods": "2024/25 Full academic year"
+    },
+    {
+      "file": "oldham-alternative-provision-2025-26.csv",
+      "rows": 279,
+      "geography": "Local authority (E08000004)",
+      "periods": "2025/26 Academic year"
+    },
+    {
+      "file": "oldham-sen-schools-2025-26.csv",
+      "rows": 124,
+      "geography": "School (URN)",
+      "periods": "2025/26 (January 2026 census)"
+    },
+    {
+      "file": "oldham-ehc-plans-borough-2025-26.csv",
+      "rows": 1050,
+      "geography": "Local authority (E08000004)",
+      "periods": "January 2026 (2025/26)"
+    }
+  ],
+  "sources": {
+    "jsna_ward_profiles": "https://www.jsnaoldham.co.uk/people-places/",
+    "council_july_2024_neet": "https://committees.oldham.gov.uk/documents/s147381/Public%20Questions%20and%20answers%20Council%20-%2010th%20July%202024.pdf",
+    "dfe_absence_2025_26": "https://explore-education-statistics.service.gov.uk/find-statistics/pupil-absence-in-schools-in-england/2025-26-autumn-and-spring-term/explore",
+    "dfe_exclusions_2024_25": "https://explore-education-statistics.service.gov.uk/data-catalogue/data-set/a4b5a46f-5bed-42b5-91b8-93620a04001e",
+    "dfe_spc_ap_2025_26": "https://explore-education-statistics.service.gov.uk/find-statistics/school-pupils-and-their-characteristics/2025-26/explore",
+    "dfe_sen_school_2025_26": "https://explore-education-statistics.service.gov.uk/data-catalogue/data-set/c5490fd8-6cf3-469e-9f60-0b4262134cb5",
+    "dfe_ehcp_borough_2025_26": "https://explore-education-statistics.service.gov.uk/data-catalogue/data-set/262aaba5-f871-4c2f-8fba-a0d1122be74c"
+  },
+  "bi_data_gaps": [
+    {
+      "id": "neet-ward-counts-denominators",
+      "title": "Ward-level 16–17 NEET counts, denominators & Not Known split",
+      "publishedGeography": "Ward % rate only (June 2024 & June 2026)",
+      "gap": "Positive Steps / JSNA ward profiles publish 16–17 NEET % rates only; numerator headcounts, cohort denominators, age 16 vs 17 split, and Not Known counts by ward require an Oldham BI / Positive Steps extract."
+    },
+    {
+      "id": "absence-home-ward-by-age",
+      "title": "Persistent & severe absence by pupil home ward and age band",
+      "publishedGeography": "School URN (location of school) & Local Authority by characteristics",
+      "gap": "DfE publishes school-level absence at school location and borough-level pupil characteristics, not by pupils’ home ward × age band (10–15 / 16–17). Home-ward residence mapping requires Oldham BI."
+    },
+    {
+      "id": "exclusions-home-ward-by-age",
+      "title": "Suspensions & permanent exclusions by pupil home ward and age band",
+      "publishedGeography": "School URN (2024/25 academic year)",
+      "gap": "DfE publishes school-level suspensions and exclusions at school location only. Pupil home-ward and age-band disaggregation requires Oldham BI."
+    },
+    {
+      "id": "ap-school-urn-and-home-ward",
+      "title": "Alternative provision (school-arranged & LA-funded) by home ward, age & setting URN",
+      "publishedGeography": "Local Authority (Oldham E08000004) only in DfE 2025/26 SPC",
+      "gap": "DfE publishes school-arranged AP and LA-funded AP at Local Authority level only (not by individual school URN or pupil home ward). Home-ward × age mapping requires Oldham BI."
+    },
+    {
+      "id": "ehcp-home-ward-by-age",
+      "title": "Active EHC plans (ages 8–25 / 16–25) by resident home ward",
+      "publishedGeography": "School URN (school-level SEN) & Local Authority (EHC plans by age & setting)",
+      "gap": "DfE publishes school-level SEN at school location and borough-level EHC caseload by single year of age (including ages 16–25, post-16 FE & NEET), but not by resident home ward. Resident ward-by-age EHC counts (especially 18–25 Young Futures SEND eligibility) require Oldham BI."
+    }
+  ]
+}

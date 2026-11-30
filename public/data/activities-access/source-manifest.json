@@ -1,0 +1,76 @@
+{
+  "generatedAt": "2026-11-28",
+  "referenceToday": "2026-11-27",
+  "windowStart": "2026-11-20",
+  "windowEnd": "2026-12-13",
+  "summary": {
+    "distinctVenues": 34,
+    "reusedExistingVenueIds": 23,
+    "newVerifiedVenues": 11,
+    "distinctActivitiesTotal": 68,
+    "confirmedTimedActivities": 53,
+    "unconfirmedOrWithheldActivities": 15,
+    "sessionOccurrencesTotal": 179,
+    "activeSessionOccurrences": 135,
+    "expiredHistoricalOccurrences": 44,
+    "discrepancyAuditRecords": 8
+  },
+  "sources": [
+    {
+      "name": "Oldham Youth Services",
+      "url": "https://www.oldham.gov.uk/homepage/1581/oldham_youth_services",
+      "status": "fetched_live_200"
+    },
+    {
+      "name": "Oldham Libraries, Heritage & Arts (Tribe API)",
+      "url": "https://hla.oldham.gov.uk/whats-on/",
+      "status": "fetched_live_200"
+    },
+    {
+      "name": "What's On Oldham (Tribe API)",
+      "url": "https://whatson.oldham.gov.uk/",
+      "status": "fetched_live_200"
+    },
+    {
+      "name": "Oldham Best Start Family Hubs",
+      "url": "https://familyhubs.oldham.gov.uk/activities-and-events/",
+      "status": "fetched_live_200_plus_whatson_api"
+    },
+    {
+      "name": "Mahdlo Youth Zone",
+      "url": "https://www.mahdloyz.org/whats-on/opening-times/",
+      "status": "http_403_secondary_corroborated"
+    },
+    {
+      "name": "TOGS Mind Take 5",
+      "url": "https://www.togsmind.org/youth-in-mind/take-5/",
+      "status": "verified_primary"
+    },
+    {
+      "name": "Oldham Active",
+      "url": "https://www.oldhamactive.co.uk/venues/",
+      "status": "opening_hours_excluded_unconfirmed_slots"
+    },
+    {
+      "name": "Positive Steps",
+      "url": "https://positive-steps.org.uk/services/career-guidance/",
+      "status": "appointment_only_unconfirmed"
+    }
+  ],
+  "providerBiGaps": [
+    "Session capacity, actual attendance/uptake, and waiting lists are not published on public council or VCSE calendars.",
+    "Mahdlo Youth Zone direct site returned HTTP 403; Ability/Inclusion Zone and Girls Zone exact times require direct provider confirmation.",
+    "Oldham Active leisure centres publish building hours and membership pricing (£19/mo) but not machine-readable junior gym/swim session slots.",
+    "Best Start Family Hub public calendars predominantly list under-5 and maternity clinics; 11–19 youth sessions require hub-level BI input.",
+    "Term-time vs school-holiday exceptions (including Winter HAF venues and bank holiday closures) are incomplete across Oldham Youth Services and community providers.",
+    "Physical accessibility details (step-free access, accessible toilets, Changing Places, sensory spaces) are not systematically published per activity.",
+    "Grassroots voluntary, faith, sports club, and school-based after-school clubs not listed on council feeds are missing — absence of a listing does not prove no local provision exists."
+  ],
+  "files": [
+    "oldham-activity-venues.csv",
+    "oldham-activities.csv",
+    "oldham-session-occurrences.csv",
+    "oldham-activity-discrepancies-audit.csv",
+    "source-manifest.json"
+  ]
+}

@@ -1,0 +1,1034 @@
+{
+  "type": "FeatureCollection",
+  "name": "oldham_verified_public_health_venues",
+  "metadata": {
+    "dateChecked": "2026-11-27",
+    "mappedVenueCount": 31,
+    "patientFacingServiceCount": 50,
+    "wardNote": "Ward code and ward name describe the venue physical location only (joined via ONS Dec 2024 ward boundaries); they do not establish patient catchment."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "health-chadderton-town-hc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.14218,
+          53.545575
+        ]
+      },
+      "properties": {
+        "venueId": "health-chadderton-town-hc",
+        "venueName": "Chadderton Town Health Centre",
+        "buildingType": "Community Health Centre (Shared Site)",
+        "address": "Middleton Road, Chadderton, Oldham",
+        "postcode": "OL9 0LH",
+        "coordinateSource": "ONS Postcodes.io centroid (OL9 0LH)",
+        "wardCode": "E05014647",
+        "wardName": "Chadderton Central",
+        "district": "West",
+        "reusedExistingVenueId": false,
+        "isSharedSite": true,
+        "patientFacingServiceCount": 3,
+        "linkedServiceIds": [
+          "gp-p85004",
+          "gp-p85010",
+          "chc-chadderton-town-hc"
+        ],
+        "categories": [
+          "community_health_centre",
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-fields-new-rd-pcc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.145081,
+          53.533131
+        ]
+      },
+      "properties": {
+        "venueId": "health-fields-new-rd-pcc",
+        "venueName": "Fields New Road Primary Care Centre",
+        "buildingType": "Primary Care Centre (Shared Site)",
+        "address": "Fields New Road, Chadderton, Oldham",
+        "postcode": "OL9 8NH",
+        "coordinateSource": "ONS Postcodes.io centroid (OL9 8NH)",
+        "wardCode": "E05014647",
+        "wardName": "Chadderton Central",
+        "district": "West",
+        "reusedExistingVenueId": false,
+        "isSharedSite": true,
+        "patientFacingServiceCount": 2,
+        "linkedServiceIds": [
+          "gp-p85011",
+          "chc-fields-new-rd-pcc"
+        ],
+        "categories": [
+          "community_health_centre",
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-south-chadderton-hc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.151448,
+          53.533384
+        ]
+      },
+      "properties": {
+        "venueId": "health-south-chadderton-hc",
+        "venueName": "South Chadderton Health Centre",
+        "buildingType": "Community Health Centre (Shared Site)",
+        "address": "Eaves Lane, Chadderton, Oldham",
+        "postcode": "OL9 8RG",
+        "coordinateSource": "ONS Postcodes.io centroid (OL9 8RG)",
+        "wardCode": "E05014649",
+        "wardName": "Chadderton South",
+        "district": "West",
+        "reusedExistingVenueId": false,
+        "isSharedSite": true,
+        "patientFacingServiceCount": 2,
+        "linkedServiceIds": [
+          "gp-p85010-branch-south-chadderton",
+          "chc-south-chadderton-hc"
+        ],
+        "categories": [
+          "community_health_centre",
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-john-street-mp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.119272,
+          53.540449
+        ]
+      },
+      "properties": {
+        "venueId": "health-john-street-mp",
+        "venueName": "John Street Medical Practice",
+        "buildingType": "GP Surgery",
+        "address": "1 John Street, Oldham",
+        "postcode": "OL8 1DF",
+        "coordinateSource": "ONS Postcodes.io centroid (OL8 1DF)",
+        "wardCode": "E05014650",
+        "wardName": "Coldhurst",
+        "district": "Central",
+        "reusedExistingVenueId": false,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "gp-y02827"
+        ],
+        "categories": [
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "medtia",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.110474,
+          53.540287
+        ]
+      },
+      "properties": {
+        "venueId": "medtia",
+        "venueName": "Medtia Place (Positive Steps)",
+        "buildingType": "Young People's Support Hub",
+        "address": "Medtia Place, 80 Union Street, Oldham",
+        "postcode": "OL1 1DJ",
+        "coordinateSource": "Reused existing venue ID 'medtia' (ONS postcode centroid OL1 1DJ)",
+        "wardCode": "E05014650",
+        "wardName": "Coldhurst",
+        "district": "Central",
+        "reusedExistingVenueId": true,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "sh-positive-steps-yp"
+        ],
+        "categories": [
+          "sexual_health_substance"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-talking-therapies",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.108485,
+          53.54117
+        ]
+      },
+      "properties": {
+        "venueId": "health-talking-therapies",
+        "venueName": "NHS Oldham Talking Therapies (111 Union Street)",
+        "buildingType": "NHS Mental Health Clinic",
+        "address": "111 Union Street, Oldham",
+        "postcode": "OL1 1RU",
+        "coordinateSource": "ONS Postcodes.io centroid (OL1 1RU)",
+        "wardCode": "E05014650",
+        "wardName": "Coldhurst",
+        "district": "Central",
+        "reusedExistingVenueId": false,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "mh-oldham-talking-therapies"
+        ],
+        "categories": [
+          "cyp_mental_health"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-oldham-icc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.116942,
+          53.54384
+        ]
+      },
+      "properties": {
+        "venueId": "health-oldham-icc",
+        "venueName": "Oldham Integrated Care Centre (ICC)",
+        "buildingType": "Integrated Care Centre (Shared Site)",
+        "address": "New Radcliffe Street, Oldham",
+        "postcode": "OL1 1NL",
+        "coordinateSource": "ONS Postcodes.io centroid (OL1 1NL)",
+        "wardCode": "E05014650",
+        "wardName": "Coldhurst",
+        "district": "Central",
+        "reusedExistingVenueId": false,
+        "isSharedSite": true,
+        "patientFacingServiceCount": 7,
+        "linkedServiceIds": [
+          "gp-p85601",
+          "gp-y02875",
+          "gp-p85007",
+          "gp-p85608",
+          "gp-p85003",
+          "chc-oldham-icc-clinics",
+          "sn-special-needs-team",
+          "sh-sexual-health-oldham-icc"
+        ],
+        "categories": [
+          "community_health_centre",
+          "gp_surgery",
+          "sexual_health_substance"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-roar-lord-st",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.112925,
+          53.542487
+        ]
+      },
+      "properties": {
+        "venueId": "health-roar-lord-st",
+        "venueName": "Oldham Recovery Hub (Turning Point \u2014 ROAR)",
+        "buildingType": "Substance Use Recovery Hub",
+        "address": "5 Lord Street, Oldham",
+        "postcode": "OL1 3HB",
+        "coordinateSource": "ONS Postcodes.io centroid (OL1 3HB)",
+        "wardCode": "E05014650",
+        "wardName": "Coldhurst",
+        "district": "Central",
+        "reusedExistingVenueId": false,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "sm-turning-point-roar"
+        ],
+        "categories": [
+          "sexual_health_substance"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "camhs",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.120668,
+          53.553966
+        ]
+      },
+      "properties": {
+        "venueId": "camhs",
+        "venueName": "Reflections Building, The Royal Oldham Hospital",
+        "buildingType": "Hospital / Specialist CYP Mental Health Building",
+        "address": "Reflections Building, The Royal Oldham Hospital, Rochdale Road, Oldham",
+        "postcode": "OL1 2JH",
+        "coordinateSource": "Reused existing venue ID 'camhs' (ONS postcode centroid OL1 2JH)",
+        "wardCode": "E05014650",
+        "wardName": "Coldhurst",
+        "district": "Central",
+        "reusedExistingVenueId": true,
+        "isSharedSite": true,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "mh-oldham-camhs",
+          "mh-oldham-cyp-crisis"
+        ],
+        "categories": [
+          "cyp_mental_health"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "togs",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.115604,
+          53.539833
+        ]
+      },
+      "properties": {
+        "venueId": "togs",
+        "venueName": "TOGS Mind (19\u201325 Union Street)",
+        "buildingType": "Voluntary Mental Health Hub",
+        "address": "19\u201325 Union Street, Oldham",
+        "postcode": "OL1 1HA",
+        "coordinateSource": "Reused existing venue ID 'togs' (ONS postcode centroid OL1 1HA)",
+        "wardCode": "E05014650",
+        "wardName": "Coldhurst",
+        "district": "Central",
+        "reusedExistingVenueId": true,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "mh-togs-youth-in-mind"
+        ],
+        "categories": [
+          "cyp_mental_health"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-failsworth-pcc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.156748,
+          53.509855
+        ]
+      },
+      "properties": {
+        "venueId": "health-failsworth-pcc",
+        "venueName": "Failsworth Primary Care Centre (Keppel Building)",
+        "buildingType": "Primary Care Centre (Shared Site)",
+        "address": "Ashton Road West, Failsworth, Manchester",
+        "postcode": "M35 0AD",
+        "coordinateSource": "ONS Postcodes.io centroid (M35 0AD)",
+        "wardCode": "E05014652",
+        "wardName": "Failsworth East",
+        "district": "South",
+        "reusedExistingVenueId": false,
+        "isSharedSite": true,
+        "patientFacingServiceCount": 3,
+        "linkedServiceIds": [
+          "gp-p85610",
+          "gp-p85026",
+          "chc-failsworth-pcc"
+        ],
+        "categories": [
+          "community_health_centre",
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-hollinwood-mp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.127652,
+          53.522114
+        ]
+      },
+      "properties": {
+        "venueId": "health-hollinwood-mp",
+        "venueName": "Hollinwood Medical Practice",
+        "buildingType": "GP Surgery",
+        "address": "1 Clive Street, Hollinwood, Oldham",
+        "postcode": "OL8 3TR",
+        "coordinateSource": "ONS Postcodes.io centroid (OL8 3TR)",
+        "wardCode": "E05014654",
+        "wardName": "Hollinwood",
+        "district": "South",
+        "reusedExistingVenueId": false,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "gp-y02933"
+        ],
+        "categories": [
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-fitton-hill-nc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.100755,
+          53.520126
+        ]
+      },
+      "properties": {
+        "venueId": "health-fitton-hill-nc",
+        "venueName": "Fitton Hill Neighbourhood Centre (Hill Top Surgery)",
+        "buildingType": "Neighbourhood Centre / GP Surgery",
+        "address": "Fircroft Road, Fitton Hill, Oldham",
+        "postcode": "OL8 2QD",
+        "coordinateSource": "ONS Postcodes.io centroid (OL8 2QD)",
+        "wardCode": "E05014655",
+        "wardName": "Medlock Vale",
+        "district": "South",
+        "reusedExistingVenueId": false,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "gp-y02753"
+        ],
+        "categories": [
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-langham-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.111235,
+          53.525357
+        ]
+      },
+      "properties": {
+        "venueId": "health-langham-house",
+        "venueName": "Langham House (Oldham Medical Services)",
+        "buildingType": "GP Surgery",
+        "address": "368 Ashton Road, Oldham",
+        "postcode": "OL8 3HF",
+        "coordinateSource": "ONS Postcodes.io centroid (OL8 3HF)",
+        "wardCode": "E05014655",
+        "wardName": "Medlock Vale",
+        "district": "South",
+        "reusedExistingVenueId": false,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "gp-p85012"
+        ],
+        "categories": [
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-royton-mc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.12611,
+          53.566464
+        ]
+      },
+      "properties": {
+        "venueId": "health-royton-mc",
+        "venueName": "Royton Medical Centre",
+        "buildingType": "GP Surgery",
+        "address": "Chapel Street, Royton, Oldham",
+        "postcode": "OL2 5QL",
+        "coordinateSource": "ONS Postcodes.io centroid (OL2 5QL)",
+        "wardCode": "E05014656",
+        "wardName": "Royton North",
+        "district": "North",
+        "reusedExistingVenueId": false,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "gp-p85019"
+        ],
+        "categories": [
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-oldham-cdc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.107163,
+          53.561422
+        ]
+      },
+      "properties": {
+        "venueId": "health-oldham-cdc",
+        "venueName": "Oldham Community Diagnostic Centre",
+        "buildingType": "Community Diagnostic Centre",
+        "address": "Plateau 1, Salmon Fields, Royton, Oldham",
+        "postcode": "OL2 6JG",
+        "coordinateSource": "ONS Postcodes.io centroid (OL2 6JG)",
+        "wardCode": "E05014657",
+        "wardName": "Royton South",
+        "district": "North",
+        "reusedExistingVenueId": false,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "chc-oldham-cdc"
+        ],
+        "categories": [
+          "community_health_centre"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-royton-hwc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.121594,
+          53.566109
+        ]
+      },
+      "properties": {
+        "venueId": "health-royton-hwc",
+        "venueName": "Royton Health and Wellbeing Centre",
+        "buildingType": "Community Health & Wellbeing Centre (Shared Site)",
+        "address": "Park Street, Royton, Oldham",
+        "postcode": "OL2 6QW",
+        "coordinateSource": "ONS Postcodes.io centroid (OL2 6QW)",
+        "wardCode": "E05014657",
+        "wardName": "Royton South",
+        "district": "North",
+        "reusedExistingVenueId": false,
+        "isSharedSite": true,
+        "patientFacingServiceCount": 2,
+        "linkedServiceIds": [
+          "gp-p85013",
+          "chc-royton-hwc"
+        ],
+        "categories": [
+          "community_health_centre",
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-saddleworth-delph",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.024557,
+          53.567742
+        ]
+      },
+      "properties": {
+        "venueId": "health-saddleworth-delph",
+        "venueName": "Saddleworth Medical Practice \u2014 Delph Branch",
+        "buildingType": "GP Branch Surgery",
+        "address": "2 Gartside Street, Delph, Oldham",
+        "postcode": "OL3 5DW",
+        "coordinateSource": "ONS Postcodes.io centroid (OL3 5DW)",
+        "wardCode": "E05014658",
+        "wardName": "Saddleworth North",
+        "district": "East",
+        "reusedExistingVenueId": false,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "gp-p85016-branch-delph"
+        ],
+        "categories": [
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-greenfield-branch",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.007035,
+          53.535683
+        ]
+      },
+      "properties": {
+        "venueId": "health-greenfield-branch",
+        "venueName": "Pennine Medical Centre \u2014 Greenfield Branch",
+        "buildingType": "GP Branch Surgery",
+        "address": "6\u20138 Chew Vale, Greenfield, Oldham",
+        "postcode": "OL3 7EQ",
+        "coordinateSource": "ONS Postcodes.io centroid (OL3 7EQ)",
+        "wardCode": "E05014659",
+        "wardName": "Saddleworth South",
+        "district": "East",
+        "reusedExistingVenueId": false,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "gp-p89006-branch-greenfield"
+        ],
+        "categories": [
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-saddleworth-uppermill",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.004955,
+          53.548348
+        ]
+      },
+      "properties": {
+        "venueId": "health-saddleworth-uppermill",
+        "venueName": "Saddleworth Medical Practice (Uppermill)",
+        "buildingType": "GP Surgery",
+        "address": "Smithy Lane, Uppermill, Oldham",
+        "postcode": "OL3 6AH",
+        "coordinateSource": "ONS Postcodes.io centroid (OL3 6AH)",
+        "wardCode": "E05014659",
+        "wardName": "Saddleworth South",
+        "district": "East",
+        "reusedExistingVenueId": false,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "gp-p85016"
+        ],
+        "categories": [
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-lees-mp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.074879,
+          53.540297
+        ]
+      },
+      "properties": {
+        "venueId": "health-lees-mp",
+        "venueName": "Lees Medical Practice",
+        "buildingType": "GP Surgery",
+        "address": "Athens Way, Lees, Oldham",
+        "postcode": "OL4 3BP",
+        "coordinateSource": "ONS Postcodes.io centroid (OL4 3BP)",
+        "wardCode": "E05014660",
+        "wardName": "Saddleworth West & Lees",
+        "district": "East",
+        "reusedExistingVenueId": false,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "gp-p85022"
+        ],
+        "categories": [
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-leesbrook-surgery",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.072658,
+          53.538807
+        ]
+      },
+      "properties": {
+        "venueId": "health-leesbrook-surgery",
+        "venueName": "Leesbrook Surgery",
+        "buildingType": "GP Surgery",
+        "address": "Mellor Street, Lees, Oldham",
+        "postcode": "OL4 3DG",
+        "coordinateSource": "ONS Postcodes.io centroid (OL4 3DG)",
+        "wardCode": "E05014660",
+        "wardName": "Saddleworth West & Lees",
+        "district": "East",
+        "reusedExistingVenueId": false,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "gp-p85005"
+        ],
+        "categories": [
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-shaw-crompton-mc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.090183,
+          53.584419
+        ]
+      },
+      "properties": {
+        "venueId": "health-shaw-crompton-mc",
+        "venueName": "Shaw and Crompton Medical Centre",
+        "buildingType": "Medical Centre (Shared Site)",
+        "address": "Westway, Shaw, Oldham",
+        "postcode": "OL2 8BF",
+        "coordinateSource": "ONS Postcodes.io centroid (OL2 8BF)",
+        "wardCode": "E05014661",
+        "wardName": "Shaw",
+        "district": "North",
+        "reusedExistingVenueId": false,
+        "isSharedSite": true,
+        "patientFacingServiceCount": 2,
+        "linkedServiceIds": [
+          "gp-p85017",
+          "gp-p85614"
+        ],
+        "categories": [
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-moorside-mc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.076954,
+          53.561455
+        ]
+      },
+      "properties": {
+        "venueId": "health-moorside-mc",
+        "venueName": "Moorside Medical Centre",
+        "buildingType": "GP Surgery",
+        "address": "681 Ripponden Road, Moorside, Oldham",
+        "postcode": "OL1 4JU",
+        "coordinateSource": "ONS Postcodes.io centroid (OL1 4JU)",
+        "wardCode": "E05014662",
+        "wardName": "St James'",
+        "district": "East",
+        "reusedExistingVenueId": false,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "gp-p85606"
+        ],
+        "categories": [
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-barley-clough",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.096165,
+          53.537945
+        ]
+      },
+      "properties": {
+        "venueId": "health-barley-clough",
+        "venueName": "Barley Clough Medical Centre",
+        "buildingType": "GP Surgery",
+        "address": "Nugget Street, Oldham",
+        "postcode": "OL4 1BN",
+        "coordinateSource": "ONS Postcodes.io centroid (OL4 1BN)",
+        "wardCode": "E05014663",
+        "wardName": "St Mary's",
+        "district": "Central",
+        "reusedExistingVenueId": false,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "gp-p85021"
+        ],
+        "categories": [
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-glodwick-pcc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.095093,
+          53.537802
+        ]
+      },
+      "properties": {
+        "venueId": "health-glodwick-pcc",
+        "venueName": "Glodwick Primary Care Centre",
+        "buildingType": "Primary Care Centre (Shared Site)",
+        "address": "137 Glodwick Road, Oldham",
+        "postcode": "OL4 1YN",
+        "coordinateSource": "ONS Postcodes.io centroid (OL4 1YN)",
+        "wardCode": "E05014663",
+        "wardName": "St Mary's",
+        "district": "Central",
+        "reusedExistingVenueId": false,
+        "isSharedSite": true,
+        "patientFacingServiceCount": 3,
+        "linkedServiceIds": [
+          "gp-p85015",
+          "gp-p85622",
+          "chc-glodwick-pcc"
+        ],
+        "categories": [
+          "community_health_centre",
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-hopwood-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.095465,
+          53.542125
+        ]
+      },
+      "properties": {
+        "venueId": "health-hopwood-house",
+        "venueName": "Hopwood House Medical Practice",
+        "buildingType": "GP Surgery",
+        "address": "Hopwood House, The Vineyard, Lees Road, Oldham",
+        "postcode": "OL4 1JN",
+        "coordinateSource": "ONS Postcodes.io centroid (OL4 1JN)",
+        "wardCode": "E05014663",
+        "wardName": "St Mary's",
+        "district": "Central",
+        "reusedExistingVenueId": false,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "gp-p85014"
+        ],
+        "categories": [
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-st-marys-mc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.108552,
+          53.543642
+        ]
+      },
+      "properties": {
+        "venueId": "health-st-marys-mc",
+        "venueName": "St Mary's Medical Centre",
+        "buildingType": "GP Surgery",
+        "address": "Rock Street, Oldham",
+        "postcode": "OL1 3UL",
+        "coordinateSource": "ONS Postcodes.io centroid (OL1 3UL)",
+        "wardCode": "E05014663",
+        "wardName": "St Mary's",
+        "district": "Central",
+        "reusedExistingVenueId": false,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "gp-p85002"
+        ],
+        "categories": [
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-springfield-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.082712,
+          53.54893
+        ]
+      },
+      "properties": {
+        "venueId": "health-springfield-house",
+        "venueName": "Springfield House Medical Centre",
+        "buildingType": "GP Surgery",
+        "address": "275 Huddersfield Road, Oldham",
+        "postcode": "OL4 2RJ",
+        "coordinateSource": "ONS Postcodes.io centroid (OL4 2RJ)",
+        "wardCode": "E05014664",
+        "wardName": "Waterhead",
+        "district": "East",
+        "reusedExistingVenueId": false,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "gp-p85020"
+        ],
+        "categories": [
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-littletown-fmp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.134296,
+          53.529153
+        ]
+      },
+      "properties": {
+        "venueId": "health-littletown-fmp",
+        "venueName": "Littletown Family Medical Practice",
+        "buildingType": "GP Surgery",
+        "address": "53 Manchester Road, Oldham",
+        "postcode": "OL8 4LR",
+        "coordinateSource": "ONS Postcodes.io centroid (OL8 4LR)",
+        "wardCode": "E05014665",
+        "wardName": "Werneth",
+        "district": "West",
+        "reusedExistingVenueId": false,
+        "isSharedSite": false,
+        "patientFacingServiceCount": 1,
+        "linkedServiceIds": [
+          "gp-p85605"
+        ],
+        "categories": [
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "health-werneth-pcc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.130534,
+          53.53731
+        ]
+      },
+      "properties": {
+        "venueId": "health-werneth-pcc",
+        "venueName": "Werneth Primary Care Centre",
+        "buildingType": "Primary Care Centre (Shared Site)",
+        "address": "Featherstall Road South, Oldham",
+        "postcode": "OL9 7AY",
+        "coordinateSource": "ONS Postcodes.io centroid (OL9 7AY)",
+        "wardCode": "E05014665",
+        "wardName": "Werneth",
+        "district": "West",
+        "reusedExistingVenueId": false,
+        "isSharedSite": true,
+        "patientFacingServiceCount": 4,
+        "linkedServiceIds": [
+          "gp-p85615",
+          "gp-p85018",
+          "gp-p85612",
+          "chc-werneth-pcc"
+        ],
+        "categories": [
+          "community_health_centre",
+          "gp_surgery"
+        ],
+        "dateChecked": "2026-11-27"
+      }
+    }
+  ]
+}

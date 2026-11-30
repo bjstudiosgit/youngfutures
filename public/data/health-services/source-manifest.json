@@ -1,0 +1,95 @@
+{
+  "dataset": "Oldham Public Health Services Pack (Young Futures Hub Planning)",
+  "dateChecked": "2026-11-27",
+  "summary": {
+    "verifiedServicesTotal": 62,
+    "verifiedPatientFacingServices": 50,
+    "verifiedNonMappedServices": 12,
+    "verifiedMappedVenues": 31,
+    "verifiedTeamBaseOnlyVenues": 5,
+    "sharedMappedSites": 10,
+    "reusedExistingVenueIds": [
+      "medtia",
+      "camhs",
+      "togs",
+      "medlock-family",
+      "beever-family",
+      "spring-family"
+    ],
+    "unresolvedOrExcludedAuditRecords": 18,
+    "wardsWithMappedVenues": 16
+  },
+  "files": [
+    {
+      "file": "oldham-health-venues.csv",
+      "description": "Physical venues (mapped patient-facing clinics + unmapped team bases) with ONS postcode centroids and Dec 2024 ward joins."
+    },
+    {
+      "file": "oldham-health-services.csv",
+      "description": "All verified public health services linked to venue_id, separating patient-facing clinics from outreach, school-delivered and online services."
+    },
+    {
+      "file": "oldham-health-venues.geojson",
+      "description": "GeoJSON Point FeatureCollection of verified patient-facing health venues for GIS/map reuse."
+    },
+    {
+      "file": "oldham-health-unresolved-audit.csv",
+      "description": "Inactive, merged, duplicate, private/non-GP, and unresolved records kept out of the mapped totals."
+    }
+  ],
+  "primarySources": [
+    {
+      "name": "NHS England ODS ORD API (Commissioned 00Y GP Practices & NHS Sites)",
+      "url": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations",
+      "checked": "2026-11-27"
+    },
+    {
+      "name": "Oldham Council GP Directory (all 5 pages audited)",
+      "url": "https://services.oldham.gov.uk/service-type/doctors-gps/",
+      "checked": "2026-11-27"
+    },
+    {
+      "name": "Oldham Council Health & Wellbeing Directory",
+      "url": "https://services.oldham.gov.uk/health-and-wellbeing/",
+      "checked": "2026-11-27"
+    },
+    {
+      "name": "Pennine Care NHS FT \u2014 Oldham CAMHS, MHST, PIMHS & Talking Therapies",
+      "url": "https://www.penninecare.nhs.uk/oldhamcamhs",
+      "checked": "2026-11-27"
+    },
+    {
+      "name": "Northern Care Alliance NHS FT \u2014 Oldham School Nursing Service (5\u201319 & Special Needs)",
+      "url": "https://www.northerncarealliance.nhs.uk/our-services/oldham-school-nursing-service",
+      "checked": "2026-11-27"
+    },
+    {
+      "name": "HCRG Care Group \u2014 Sexual Health Oldham (The Sexual Health Hub)",
+      "url": "https://www.thesexualhealthhub.co.uk/oldham-bury-and-rochdale/",
+      "checked": "2026-11-27"
+    },
+    {
+      "name": "Early Break Oldham \u2014 MYNO (Meeting Your Needs Oldham)",
+      "url": "https://earlybreak.co.uk/sexual-health-oldham-myno",
+      "checked": "2026-11-27"
+    },
+    {
+      "name": "TOGS Mind \u2014 Youth in Mind",
+      "url": "https://www.togsmind.org/youth-in-mind/",
+      "checked": "2026-11-27"
+    },
+    {
+      "name": "ONS Postcodes.io (NSPL Postcode Centroids)",
+      "url": "https://api.postcodes.io",
+      "checked": "2026-11-27"
+    }
+  ],
+  "operationalBiAndProviderGaps": [
+    "GP surgery registration availability (open/closed lists) and exact catchment boundary polygons (requires NHS GM ICB / practice BI).",
+    "Verified GP opening hours, extended-access rotas, and real-time appointment waiting times (not published in NHS ODS).",
+    "Patient list sizes, registered-patient home-ward distribution, and clinic capacity/utilisation.",
+    "CAMHS, Talking Therapies, and MYNO referral volumes, waiting times, and DNA rates by young person's home ward.",
+    "Confirmed sessional drop-in timetables for community clinics at Primary Care Centres and Early Break / MYNO youth community drop-in venues.",
+    "Step-free entrance verification, hearing-loop/interpreting availability, and exact building entrance coordinates (current pins use ONS postcode centroids)."
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Young Futures",
+  "description": "A oldham young futures gis mapping tool",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
