@@ -32,6 +32,7 @@ import {
   type LatLngPoint,
 } from '../data/oldhamBoundary';
 import {
+  AGE_BAND_MAP,
   DISTRICTS,
   DISTRICT_SHADE_COLORS,
   WARDS,
@@ -53,6 +54,7 @@ import {
   type SexFilter,
 } from '../lib/populationMetrics';
 import {
+  MODEL_2025_AGE_BAND_MAP,
   getModel2025BoroughSummary,
   getModel2025DistrictSummary,
   getModel2025MetricValue,
@@ -91,6 +93,7 @@ import {
 } from './PupilsHeatmapOverlay';
 import {
   DEPRIVATION_BY_CODE,
+  DEPRIVATION_MEASURE_MAP,
   ENGLAND_WARD_TOTAL,
   OLDHAM_WARD_TOTAL,
   formatRank,
@@ -276,13 +279,25 @@ import {
 } from './ExclusionsOverlay';
 import {
   EDUCATION_PACK_JSON_URL,
-  formatDfeCell,
   getNeetBandStyle,
   getNeetPeriodEntry,
+  getSchoolExclusionsForPeriod,
   type EducationPackBundle,
   type ExclusionsPeriodId,
   type NeetPeriodId,
 } from '../lib/educationPackTypes';
+import {
+  MapHoverInspector,
+  buildDeprivationWardHoverRow,
+  buildEthnicityHoverRow,
+  buildLowIncomeHoverRow,
+  buildNeetWardHoverRow,
+  buildPopulationHoverRow,
+  formatExclusionsPeriodShort,
+  getDistrictSwatchHex,
+  type HoverInspectorMetricRow,
+  type HoveredAreaInspectorData,
+} from './MapHoverInspector';
 
 interface OldhamMapProps {
   onSelectLocation?: (location: LatLngPoint | null) => void;
@@ -670,15 +685,15 @@ const WardChoroplethLayer: React.FC<WardChoroplethLayerProps> = ({
       }
 
       if (shadingMode === 'none') {
-        // Pure official ONS ward boundaries overlay (or selected ward highlight when chosen from selector)
+        // Pure official ONS ward boundaries overlay (or selected/hovered ward highlight)
         poly.setOptions({
           clickable: interactive,
           fillColor: '#0f766e',
-          fillOpacity: isSelected ? 0.2 : isHovered ? 0.08 : 0.01,
-          strokeColor: isSelected ? '#0f172a' : isHovered ? '#0f3d44' : '#0f3d44',
-          strokeOpacity: isSelected ? 0.98 : isHovered ? 0.92 : 0.82,
-          strokeWeight: isSelected ? 3.0 : isHovered ? 2.1 : 1.5,
-          zIndex: isSelected ? 14 : isHovered ? 8 : 2,
+          fillOpacity: isSelected ? 0.22 : isHovered ? 0.14 : 0.01,
+          strokeColor: isSelected ? '#0f172a' : isHovered ? '#0f172a' : '#0f3d44',
+          strokeOpacity: isSelected ? 0.98 : isHovered ? 0.96 : 0.82,
+          strokeWeight: isSelected ? 3.2 : isHovered ? 2.8 : 1.5,
+          zIndex: isSelected ? 14 : isHovered ? 10 : 2,
         });
         continue;
       }
@@ -714,21 +729,21 @@ const WardChoroplethLayer: React.FC<WardChoroplethLayerProps> = ({
         fillOpacity:
           shadingMode === 'districts'
             ? isSelected
-              ? 0.68
+              ? 0.7
               : isHovered
-                ? 0.58
+                ? 0.62
                 : 0.44
             : isSelected
               ? 0.84
               : isHovered
-                ? 0.76
+                ? 0.8
                 : shadingMode === 'deprivation'
                   ? 0.68
                   : 0.66,
         strokeColor: isSelected ? '#0f172a' : isHovered ? '#0f172a' : baseStrokeColor,
-        strokeOpacity: isSelected ? 0.98 : isHovered ? 0.94 : baseStrokeOpacity,
-        strokeWeight: isSelected ? 3.0 : isHovered ? 2.2 : baseStrokeWeight,
-        zIndex: isSelected ? 14 : isHovered ? 8 : 2,
+        strokeOpacity: isSelected ? 0.98 : isHovered ? 0.98 : baseStrokeOpacity,
+        strokeWeight: isSelected ? 3.2 : isHovered ? 2.8 : baseStrokeWeight,
+        zIndex: isSelected ? 14 : isHovered ? 10 : 2,
       });
     }
   }, [
@@ -2562,6 +2577,70 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     }
   }, []);
 
+  const handleClearAllLayers = useCallback(() => {
+    setPrefs((prev) => ({
+      ...prev,
+      wardsVisible: false,
+      districtsVisible: false,
+      population2025Visible: false,
+      population2024Visible: false,
+      deprivationVisible: false,
+      ethnicityVisible: false,
+      lowIncomeVisible: false,
+      neetVisible: false,
+      exclusionsVisible: false,
+      asylumVisible: false,
+      existingOfferVisible: false,
+      activitiesAccessVisible: false,
+      activityGapMapVisible: false,
+      healthServicesVisible: false,
+      educationPlacesVisible: false,
+      educationCoverageVisible: false,
+      pupilsHeatmapVisible: false,
+      busStopsVisible: false,
+      busRoutesVisible: false,
+      tramStopsVisible: false,
+      tramRoutesVisible: false,
+      publicTransportAccessVisible: false,
+      timetableSimVisible: false,
+    }));
+    setHoveredKey(null);
+    setSelectedWardCode('');
+    setSelectedDistrict('');
+    setHoveredExclusionPin(null);
+    setSelectedExclusionUrn('');
+    setHoveredVenueId(null);
+    setSelectedVenueId('');
+    setHoveredOfferVenueId(null);
+    setSelectedOfferVenueId('');
+    setHoveredHealthVenueId(null);
+    setHoveredHealthCluster(null);
+    setSelectedHealthVenueId('');
+    setHoveredEducationPosKey(null);
+    setHoveredEducationCluster(null);
+    setSelectedEducationPosKey('');
+    setActivityHoveredCell(null);
+    setSelectedActivityOccId(null);
+    setSelectedActivitySession(null);
+    setActivitySessionAccess(null);
+    setActivitySelectedCellId(null);
+    setActivityCellBreakdown(null);
+    setHoveredAccessCell(null);
+    setSelectedAccessCell(null);
+    setSelectedAccessJourney(null);
+    setAccessPickPointMode(false);
+    setHoveredBusCluster(null);
+    setHoveredTransitStopId(null);
+    setSelectedTransitStopId('');
+    setSelectedTransitServiceId('');
+    setSelectedTransitVariantId('');
+    setShowFullRouteBeyondOldham(false);
+    setSimPlaying(false);
+    setHoveredSimTripId(null);
+    setSelectedSimTripId('');
+    setFollowSelectedVehicle(false);
+  }, []);
+
   // --- Public transport filtered collections & lookups ---
   const transitStopsById = useMemo(() => {
     const map: Record<string, TransitStopRecord> = {};
@@ -3499,6 +3578,634 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     },
     [isMobileViewport, openPanelOnTab]
   );
+
+  // Fast point-in-ward-polygon lookup for Existing Offer venues (memoized once)
+  const offerVenueWardById = useMemo(() => {
+    const pointInRing = (lat: number, lng: number, ring: LatLngPoint[]): boolean => {
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const yi = ring[i].lat;
+        const xi = ring[i].lng;
+        const yj = ring[j].lat;
+        const xj = ring[j].lng;
+        const intersects =
+          yi > lat !== yj > lat && lng < ((xj - xi) * (lat - yi)) / (yj - yi + 1e-12) + xi;
+        if (intersects) inside = !inside;
+      }
+      return inside;
+    };
+
+    const map: Record<string, { wardCode: string; wardName: string; district: DistrictName }> = {};
+    for (const entry of filteredExistingOffer.venues) {
+      const { lat, lng } = entry.venue.position;
+      let matched: { wardCode: string; wardName: string; district: DistrictName } | null = null;
+      for (const w of WARDS) {
+        if (w.paths.some((ring) => pointInRing(lat, lng, ring))) {
+          matched = { wardCode: w.wardCode, wardName: w.wardName, district: w.district };
+          break;
+        }
+      }
+      if (!matched) {
+        let best = WARDS[0];
+        let bestD = Infinity;
+        for (const w of WARDS) {
+          const d = (w.center.lat - lat) ** 2 + (w.center.lng - lng) ** 2;
+          if (d < bestD) {
+            bestD = d;
+            best = w;
+          }
+        }
+        matched = { wardCode: best.wardCode, wardName: best.wardName, district: best.district };
+      }
+      map[entry.venue.venueId] = matched;
+    }
+    return map;
+  }, [filteredExistingOffer.venues]);
+
+  const hoveredEducationFsmMeta = useMemo(() => {
+    if (!hoveredEducationPositionGroup || educationPinColorMode !== 'fsm' || !pupilProfileDataset) {
+      return {
+        pct: null as number | null,
+        color: undefined as string | undefined,
+        selectedColor: undefined as string | undefined,
+        unavailable: false,
+      };
+    }
+    let pct: number | null = null;
+    for (const r of hoveredEducationPositionGroup.records) {
+      if (r.urn) {
+        const val = getFsmNumericPct(pupilProfileDataset.profilesByUrn[r.urn]);
+        if (val !== null) {
+          pct = val;
+          break;
+        }
+      }
+    }
+    const band = getFsmBandForPct(pct);
+    return {
+      pct,
+      color: band?.color,
+      selectedColor: band?.selectedColor,
+      unavailable: band === null,
+    };
+  }, [hoveredEducationPositionGroup, educationPinColorMode, pupilProfileDataset]);
+
+  // Comprehensive multi-layer breakdown table for hovered OR selected ward/district (shown down the right side)
+  const hoveredAreaInspectorData: HoveredAreaInspectorData | null = useMemo(() => {
+    const activeKey = hoveredKey || selectedWardCode || selectedDistrict || '';
+    if (!activeKey) return null;
+
+    const inspectorMode: 'hover' | 'selected' = hoveredKey ? 'hover' : 'selected';
+    const wardRec = WARDS_BY_CODE[activeKey] ?? null;
+    const distRec = wardRec ? null : (DISTRICTS.find((d) => d.district === activeKey) ?? null);
+    if (!wardRec && !distRec) return null;
+
+    const areaKind: 'ward' | 'district' = wardRec ? 'ward' : 'district';
+    const areaWardCodes = new Set<string>(
+      wardRec ? [wardRec.wardCode] : (distRec?.wardCodes ?? [])
+    );
+    const areaWardNames = new Set<string>(
+      wardRec ? [wardRec.wardName] : (distRec?.wardNames ?? [])
+    );
+
+    const rows: HoverInspectorMetricRow[] = [];
+
+    // 1. Population (2025 modelled estimate or 2024 ONS)
+    if (anyPopulationVisible) {
+      if (activePopVintage === '2025') {
+        const pop2025 = distRec
+          ? (districtSummaries2025ByName[distRec.district] ?? null)
+          : wardRec
+            ? (wardSummaries2025ByCode[wardRec.wardCode] ?? null)
+            : null;
+        if (pop2025) {
+          rows.push(
+            buildPopulationHoverRow({
+              count: pop2025.count,
+              sharePct: pop2025.cohortSharePct,
+              boroughSharePct: pop2025.cohortSharePct,
+              vintageLabel: '2025 model',
+              bandLabel: MODEL_2025_AGE_BAND_MAP[ageBand2025].label,
+              sexLabel: '',
+              is2025Model: true,
+            })
+          );
+        }
+      } else {
+        const pop2024 = distRec
+          ? (districtSummaries2024ByName[distRec.district] ?? null)
+          : wardRec
+            ? (wardSummaries2024ByCode[wardRec.wardCode] ?? null)
+            : null;
+        if (pop2024) {
+          const sexLabel = sex !== 'all' ? (sex === 'female' ? 'Female' : 'Male') : '';
+          const boroughSharePct =
+            boroughSummary2024.count > 0
+              ? (pop2024.count / boroughSummary2024.count) * 100
+              : null;
+          rows.push(
+            buildPopulationHoverRow({
+              count: pop2024.count,
+              sharePct: pop2024.sharePct,
+              boroughSharePct,
+              vintageLabel: '2024 ONS',
+              bandLabel: AGE_BAND_MAP[ageBand].label,
+              sexLabel,
+              is2025Model: false,
+            })
+          );
+        }
+      }
+    }
+
+    // 2. Deprivation (2025 IMD / IDACI)
+    const activeDepWard =
+      deprivationVisible && wardRec
+        ? getWardDeprivationView(wardRec.wardCode, deprivationMeasure)
+        : null;
+    if (deprivationVisible) {
+      if (activeDepWard) {
+        rows.push(buildDeprivationWardHoverRow(activeDepWard, deprivationMeasure));
+      } else if (distRec) {
+        const wardDeps = distRec.wardCodes
+          .map((code) => getWardDeprivationView(code, deprivationMeasure))
+          .filter((d): d is WardDeprivationView => d !== null);
+        if (wardDeps.length > 0) {
+          const deciles = wardDeps.map((d) => d.englandDecile);
+          const minDec = Math.min(...deciles);
+          const maxDec = Math.max(...deciles);
+          const mostDeprivedCount = wardDeps.filter((d) => d.englandDecile <= 2).length;
+          const mostDeprivedPct = (mostDeprivedCount / wardDeps.length) * 100;
+          rows.push({
+            id: 'deprivation',
+            label: `Deprivation (${DEPRIVATION_MEASURE_MAP[deprivationMeasure].shortLabel})`,
+            context: `Deciles ${minDec}–${maxDec} across ${wardDeps.length} wards`,
+            countValue: `${mostDeprivedCount}/${wardDeps.length}`,
+            countSub: 'in top 20%',
+            pctValue: `${mostDeprivedPct.toFixed(0)}%`,
+            pctSub: 'deciles 1–2',
+            pctColorClass: mostDeprivedCount > 0 ? 'text-rose-700' : 'text-slate-900',
+            swatchHex: getDeprivationDecileColor(minDec),
+          });
+        }
+      }
+    }
+
+    // 3. Ethnicity (Census 2021)
+    if (ethnicityVisible) {
+      const ethSummary = distRec
+        ? (ethnicityDistrictSummariesByName[distRec.district] ?? null)
+        : wardRec
+          ? (ethnicityWardSummariesByCode[wardRec.wardCode] ?? null)
+          : null;
+      if (ethSummary) {
+        rows.push(
+          buildEthnicityHoverRow({
+            summary: ethSummary,
+            view: ethnicityView,
+            group: ethnicityGroup,
+            ageBand: ethnicityAgeBand,
+          })
+        );
+      }
+    }
+
+    // 4. Children in low-income families (DWP FYE 2025)
+    if (lowIncomeVisible) {
+      const lowIncSummary = distRec
+        ? (lowIncomeDistrictSummariesByName[distRec.district] ?? null)
+        : wardRec
+          ? (lowIncomeWardSummariesByCode[wardRec.wardCode] ?? null)
+          : null;
+      if (lowIncSummary) {
+        rows.push(
+          buildLowIncomeHoverRow({
+            summary: lowIncSummary,
+            measure: lowIncomeMeasure,
+          })
+        );
+      }
+    }
+
+    // 5. Ward NEET (16–17)
+    const activeNeetEntry =
+      neetVisible && educationPack && wardRec
+        ? getNeetPeriodEntry(educationPack.neet.byWardCode[wardRec.wardCode], neetPeriod)
+        : null;
+    if (neetVisible && educationPack) {
+      if (wardRec) {
+        rows.push(
+          buildNeetWardHoverRow({
+            ratePct: activeNeetEntry?.ratePct ?? null,
+            periodLabel: neetPeriod === 'june_2026' ? 'June 2026' : 'June 2024',
+          })
+        );
+      } else if (distRec) {
+        const rates = distRec.wardCodes
+          .map((code) => getNeetPeriodEntry(educationPack.neet.byWardCode[code], neetPeriod)?.ratePct)
+          .filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+        if (rates.length > 0) {
+          const minRate = Math.min(...rates);
+          const maxRate = Math.max(...rates);
+          rows.push({
+            id: 'neet',
+            label: 'Ward NEET (ages 16–17)',
+            context: `${neetPeriod === 'june_2026' ? 'June 2026' : 'June 2024'} · Positive Steps`,
+            countValue: `${rates.length} wards`,
+            countSub: 'verified',
+            pctValue: `${minRate.toFixed(1)}–${maxRate.toFixed(1)}%`,
+            pctSub: 'ward range',
+            pctColorClass: 'text-indigo-700',
+            swatchHex: getNeetBandStyle(maxRate).fill,
+          });
+        }
+      }
+    }
+
+    // 6. Existing youth & family offer (filtered)
+    if (existingOfferVisible) {
+      let venueCount = 0;
+      let offerCount = 0;
+      for (const entry of filteredExistingOffer.venues) {
+        const loc = offerVenueWardById[entry.venue.venueId];
+        if (loc && areaWardCodes.has(loc.wardCode)) {
+          venueCount += 1;
+          offerCount += entry.offers.length;
+        }
+      }
+      const totalVenues = filteredExistingOffer.venues.length;
+      const sharePct = totalVenues > 0 ? (venueCount / totalVenues) * 100 : 0;
+      rows.push({
+        id: 'existing-offer',
+        label: 'Existing youth & family offer',
+        context:
+          existingOfferCategory === 'all'
+            ? 'Filtered mapped venues in area'
+            : `Filter: ${existingOfferCategory}`,
+        countValue: `${venueCount}`,
+        countSub: `${offerCount} ${offerCount === 1 ? 'offer' : 'offers'}`,
+        pctValue: totalVenues > 0 ? `${sharePct.toFixed(0)}%` : '—',
+        pctSub: 'of Oldham',
+        pctColorClass: venueCount > 0 ? 'text-blue-700' : 'text-slate-400',
+        swatchHex: '#1d4ed8',
+      });
+    }
+
+    // 7. Health services (filtered)
+    if (healthServicesVisible) {
+      let venueCount = 0;
+      let clinicCount = 0;
+      for (const hv of filteredHealthData.venues) {
+        if (areaWardCodes.has(hv.venue.wardCode) || areaWardNames.has(hv.venue.wardName)) {
+          venueCount += 1;
+          clinicCount += hv.patientFacingServices.length;
+        }
+      }
+      const totalClinics = filteredHealthData.totalMappedServices;
+      const sharePct = totalClinics > 0 ? (clinicCount / totalClinics) * 100 : 0;
+      rows.push({
+        id: 'health-services',
+        label: 'Health services',
+        context:
+          healthCategoryFilter === 'all'
+            ? 'Patient-facing sites (location only)'
+            : `${HEALTH_CATEGORY_META[healthCategoryFilter].shortLabel} (location only)`,
+        countValue: `${clinicCount}`,
+        countSub: `${venueCount} ${venueCount === 1 ? 'venue' : 'venues'}`,
+        pctValue: totalClinics > 0 ? `${sharePct.toFixed(0)}%` : '—',
+        pctSub: 'of filtered',
+        pctColorClass: clinicCount > 0 ? 'text-sky-700' : 'text-slate-400',
+        swatchHex: '#0284c7',
+      });
+    }
+
+    // 8. Education & learning places / Pupils
+    if (educationPlacesVisible || educationCoverageVisible || pupilsHeatmapVisible) {
+      const areaPlaces = filteredEducation.records.filter(
+        (r) => areaWardNames.has(r.ward) || (distRec !== null && r.district === distRec.district)
+      );
+      let fsmSum = 0;
+      let fsmCount = 0;
+      let pupilHeadcount = 0;
+      let pupilSchools = 0;
+      if (pupilProfileDataset) {
+        for (const r of areaPlaces) {
+          if (r.urn) {
+            const prof = pupilProfileDataset.profilesByUrn[r.urn];
+            if (prof) {
+              if (prof.headcount.value !== null) {
+                pupilHeadcount += prof.headcount.value;
+                pupilSchools += 1;
+              }
+              const pct = getFsmNumericPct(prof);
+              if (pct !== null) {
+                fsmSum += pct;
+                fsmCount += 1;
+              }
+            }
+          }
+        }
+      }
+      const totalFilteredPlaces = filteredEducation.records.length;
+      const placeSharePct =
+        totalFilteredPlaces > 0 ? (areaPlaces.length / totalFilteredPlaces) * 100 : 0;
+      rows.push({
+        id: 'education-places',
+        label: pupilsHeatmapVisible ? 'Education places & Pupils' : 'Education & learning',
+        context:
+          educationCategory === 'all'
+            ? pupilSchools > 0
+              ? `${formatCount(pupilHeadcount)} pupils across ${pupilSchools} DfE schools`
+              : 'Filtered sites located in area'
+            : `Filter: ${educationCategory}`,
+        countValue: `${areaPlaces.length}`,
+        countSub: areaPlaces.length === 1 ? 'place' : 'places',
+        pctValue:
+          educationPinColorMode === 'fsm' && fsmCount > 0
+            ? `${(fsmSum / fsmCount).toFixed(1)}%`
+            : totalFilteredPlaces > 0
+              ? `${placeSharePct.toFixed(0)}%`
+              : '—',
+        pctSub:
+          educationPinColorMode === 'fsm' && fsmCount > 0 ? 'avg FSM' : 'of filtered',
+        pctColorClass: areaPlaces.length > 0 ? 'text-teal-700' : 'text-slate-400',
+        swatchHex: '#0f766e',
+      });
+    }
+
+    // 9. Suspensions & exclusions
+    if (exclusionsVisible && educationPack) {
+      let matchedSchools = 0;
+      let totalSusp = 0;
+      let totalPerm = 0;
+      let boroughSusp = 0;
+      for (const r of EDUCATION_PLACES) {
+        if (!r.urn) continue;
+        const m = getSchoolExclusionsForPeriod(
+          educationPack.schoolsByUrn[r.urn],
+          exclusionsPeriod
+        );
+        if (!m) continue;
+        if (m.suspensions.value !== null) boroughSusp += m.suspensions.value;
+        const inArea =
+          areaWardNames.has(r.ward) || (distRec !== null && r.district === distRec.district);
+        if (!inArea) continue;
+        matchedSchools += 1;
+        if (m.suspensions.value !== null) totalSusp += m.suspensions.value;
+        if (m.permExclusions.value !== null) totalPerm += m.permExclusions.value;
+      }
+      const suspSharePct = boroughSusp > 0 ? (totalSusp / boroughSusp) * 100 : 0;
+      rows.push({
+        id: 'exclusions',
+        label: 'Suspensions & exclusions',
+        context: `${formatExclusionsPeriodShort(exclusionsPeriod)} · ${matchedSchools} schools`,
+        countValue: matchedSchools > 0 ? formatCount(totalSusp) : '0',
+        countSub: matchedSchools > 0 ? `${formatCount(totalPerm)} perm` : 'no records',
+        pctValue: matchedSchools > 0 && boroughSusp > 0 ? `${suspSharePct.toFixed(1)}%` : '—',
+        pctSub: 'of Oldham',
+        pctColorClass: totalSusp > 0 ? 'text-rose-700' : 'text-slate-400',
+        swatchHex: '#be123c',
+      });
+    }
+
+    // 10. Weekly activities & sessions
+    if (activitiesAccessVisible) {
+      const { routableSessions } = buildRoutableSessionsForDate({
+        date: activitiesDate,
+        ageFilter: activitiesAgeFilter,
+        includeSendAgeExtension: activitiesSendExt,
+        audienceFilter: activitiesAudience,
+        categoryFilter: activitiesCategory,
+        wardOrDistrictFilter: activitiesWardOrDistrict,
+        costFilter: activitiesCost,
+        accessModeFilter: activitiesAccessMode,
+        timeOfDayFilter: activitiesTimeOfDay,
+        eligibilitySearch: activitiesEligibilitySearch,
+      });
+      const venueIds = new Set<string>();
+      let sessionCount = 0;
+      for (const s of routableSessions) {
+        const v = ACTIVITY_VENUE_BY_ID.get(s.venueId);
+        if (v && (areaWardCodes.has(v.wardCode) || areaWardNames.has(v.wardName))) {
+          sessionCount += 1;
+          venueIds.add(v.venueId);
+        }
+      }
+      const totalSessions = routableSessions.length;
+      const sharePct = totalSessions > 0 ? (sessionCount / totalSessions) * 100 : 0;
+      rows.push({
+        id: 'activities-weekly',
+        label: 'Weekly activities & sessions',
+        context: `${activitiesDate} · Matching current filters`,
+        countValue: `${sessionCount}`,
+        countSub: `${venueIds.size} ${venueIds.size === 1 ? 'venue' : 'venues'}`,
+        pctValue: totalSessions > 0 ? `${sharePct.toFixed(0)}%` : '—',
+        pctSub: 'of filtered',
+        pctColorClass: sessionCount > 0 ? 'text-emerald-700' : 'text-slate-400',
+        swatchHex: '#059669',
+      });
+    }
+
+    // 11. Activity access gap map
+    if (activityGapMapVisible && activityGapMap) {
+      const wardSums = activityGapMap.wardSummaries.filter(
+        (w) => areaWardCodes.has(w.wardCode) || areaWardNames.has(w.wardName)
+      );
+      const totalCells = wardSums.reduce((acc, w) => acc + w.totalCells, 0);
+      const bothCells = wardSums.reduce((acc, w) => acc + w.bothDirectionsCells, 0);
+      const outwardOnly = wardSums.reduce((acc, w) => acc + w.outwardOnlyCells, 0);
+      if (totalCells > 0) {
+        const pct = (bothCells / totalCells) * 100;
+        rows.push({
+          id: 'activity-gap-map',
+          label: 'Activity access gap map',
+          context: `Within ${activityGapMap.maxTravelMin} min · Both-way timetable est.`,
+          countValue: `${bothCells}/${totalCells}`,
+          countSub: outwardOnly > 0 ? `+${outwardOnly} out-only` : '250 m cells',
+          pctValue: `${pct.toFixed(0)}%`,
+          pctSub: 'both ways',
+          pctColorClass:
+            pct >= 70 ? 'text-emerald-700' : pct >= 35 ? 'text-amber-700' : 'text-rose-700',
+          swatchHex: pct >= 70 ? '#059669' : pct >= 35 ? '#f59e0b' : '#dc2626',
+        });
+      }
+    }
+
+    // 12. Public transport access (travel-time heat map)
+    if (publicTransportAccessVisible && accessHeatmap) {
+      const areaCells = accessHeatmap.cells.filter((c) => areaWardNames.has(c.wardName));
+      const reachable = areaCells
+        .filter((c) => c.totalSec >= 0)
+        .map((c) => c.totalSec)
+        .sort((a, b) => a - b);
+      if (areaCells.length > 0) {
+        const medianSec =
+          reachable.length > 0 ? reachable[Math.floor(reachable.length / 2)] : -1;
+        const reachPct = (reachable.length / areaCells.length) * 100;
+        rows.push({
+          id: 'transport-access',
+          label: 'Public transport access',
+          context: `${accessDirection === 'getting_home' ? 'From' : 'To'} ${accessPlace.label} · timetable est.`,
+          countValue: medianSec >= 0 ? formatDurationMin(medianSec) : 'No route',
+          countSub: `${reachable.length}/${areaCells.length} cells`,
+          pctValue: `${reachPct.toFixed(0)}%`,
+          pctSub: 'within 90m',
+          pctColorClass: medianSec >= 0 ? 'text-teal-700' : 'text-slate-400',
+          swatchHex: '#0d9488',
+        });
+      }
+    }
+
+    // 13. Bus & Metrolink stops
+    if ((busStopsVisible || tramStopsVisible) && transitDataset) {
+      let busCount = 0;
+      let tramCount = 0;
+      let boroughEligibleStops = 0;
+      for (const s of filteredTransitStops) {
+        const included = (s.mode === 'tram' && tramStopsVisible) || (s.mode !== 'tram' && busStopsVisible);
+        if (!included) continue;
+        boroughEligibleStops += 1;
+        if (s.ward && areaWardNames.has(s.ward)) {
+          if (s.mode === 'tram') tramCount += 1;
+          else busCount += 1;
+        }
+      }
+      const areaStops = busCount + tramCount;
+      const sharePct = boroughEligibleStops > 0 ? (areaStops / boroughEligibleStops) * 100 : 0;
+      const splitParts: string[] = [];
+      if (busStopsVisible) splitParts.push(`${busCount} bus`);
+      if (tramStopsVisible) splitParts.push(`${tramCount} tram`);
+      rows.push({
+        id: 'transit-stops',
+        label: 'Public transport stops',
+        context: 'Filtered active stops in area',
+        countValue: formatCount(areaStops),
+        countSub: splitParts.join(' · '),
+        pctValue: boroughEligibleStops > 0 ? `${sharePct.toFixed(1)}%` : '—',
+        pctSub: 'of Oldham',
+        pctColorClass: areaStops > 0 ? 'text-sky-700' : 'text-slate-400',
+        swatchHex: '#0284c7',
+      });
+    }
+
+    // 14. Asylum support venues
+    if (asylumVisible) {
+      const venuesInArea = ASYLUM_SUPPORT_VENUES.filter(
+        (v) => areaWardCodes.has(v.wardCode) || areaWardNames.has(v.wardName)
+      ).length;
+      const sharePct =
+        ASYLUM_SUPPORT_VENUES.length > 0
+          ? (venuesInArea / ASYLUM_SUPPORT_VENUES.length) * 100
+          : 0;
+      rows.push({
+        id: 'asylum-venues',
+        label: 'Asylum support venues',
+        context: 'Mapped sites (733 total is borough-wide)',
+        countValue: `${venuesInArea}`,
+        countSub: venuesInArea === 1 ? 'venue' : 'venues',
+        pctValue: ASYLUM_SUPPORT_VENUES.length > 0 ? `${sharePct.toFixed(0)}%` : '—',
+        pctSub: 'of mapped',
+        pctColorClass: venuesInArea > 0 ? 'text-amber-700' : 'text-slate-400',
+        swatchHex: '#d97706',
+      });
+    }
+
+    // Header swatch matching the active polygon shading
+    let headerSwatchHex: string | null = null;
+    if (activeNeetEntry && (polygonShadingMode === 'neet' || publicTransportAccessVisible)) {
+      headerSwatchHex = getNeetBandStyle(activeNeetEntry.ratePct).fill;
+    } else if (activeDepWard && polygonShadingMode === 'deprivation') {
+      headerSwatchHex = getDeprivationDecileColor(activeDepWard.englandDecile);
+    } else if (distRec && polygonShadingMode === 'districts') {
+      headerSwatchHex = getDistrictSwatchHex(distRec.district);
+    } else if (wardRec && polygonShadingMode === 'districts') {
+      headerSwatchHex = getDistrictSwatchHex(wardRec.district);
+    }
+
+    return {
+      mode: inspectorMode,
+      areaKind,
+      title: wardRec ? wardRec.wardName : `${distRec!.district} District`,
+      subtitle: wardRec
+        ? `${wardRec.district} District · ${wardRec.wardCode}`
+        : `${distRec!.wardNames.length} wards: ${distRec!.wardNames.join(', ')}`,
+      headerSwatchHex,
+      rows,
+      footerHint:
+        inspectorMode === 'selected'
+          ? 'Hover another area to compare, or click × to dismiss'
+          : `Click this ${areaKind} to keep open & scroll`,
+    };
+  }, [
+    hoveredKey,
+    selectedWardCode,
+    selectedDistrict,
+    anyPopulationVisible,
+    activePopVintage,
+    districtSummaries2025ByName,
+    wardSummaries2025ByCode,
+    districtSummaries2024ByName,
+    wardSummaries2024ByCode,
+    boroughSummary2024.count,
+    ageBand2025,
+    ageBand,
+    sex,
+    deprivationVisible,
+    deprivationMeasure,
+    ethnicityVisible,
+    ethnicityDistrictSummariesByName,
+    ethnicityWardSummariesByCode,
+    ethnicityView,
+    ethnicityGroup,
+    ethnicityAgeBand,
+    lowIncomeVisible,
+    lowIncomeDistrictSummariesByName,
+    lowIncomeWardSummariesByCode,
+    lowIncomeMeasure,
+    neetVisible,
+    educationPack,
+    neetPeriod,
+    existingOfferVisible,
+    filteredExistingOffer.venues,
+    offerVenueWardById,
+    existingOfferCategory,
+    healthServicesVisible,
+    filteredHealthData.venues,
+    filteredHealthData.totalMappedServices,
+    healthCategoryFilter,
+    educationPlacesVisible,
+    educationCoverageVisible,
+    pupilsHeatmapVisible,
+    filteredEducation.records,
+    educationCategory,
+    educationPinColorMode,
+    pupilProfileDataset,
+    exclusionsVisible,
+    exclusionsPeriod,
+    activitiesAccessVisible,
+    activitiesDate,
+    activitiesAgeFilter,
+    activitiesSendExt,
+    activitiesAudience,
+    activitiesCategory,
+    activitiesWardOrDistrict,
+    activitiesCost,
+    activitiesAccessMode,
+    activitiesTimeOfDay,
+    activitiesEligibilitySearch,
+    activityGapMapVisible,
+    activityGapMap,
+    publicTransportAccessVisible,
+    accessHeatmap,
+    accessPlace.label,
+    accessDirection,
+    busStopsVisible,
+    tramStopsVisible,
+    transitDataset,
+    filteredTransitStops,
+    asylumVisible,
+    polygonShadingMode,
+  ]);
 
   // --- Active simulated vehicles at the current UK timestamp ---
   const activeSimVehicles = useMemo(() => {
@@ -5042,6 +5749,7 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
 
       {/* Compact Vertical Layers Panel, Separate Legends, Unified Ward Details & Data Coverage */}
       <LayersPanel
+        onClearAllLayers={handleClearAllLayers}
         wardsVisible={wardsVisible}
         onToggleWardsVisible={handleToggleWardsVisible}
         districtsVisible={districtsVisible}
@@ -5378,453 +6086,7 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         onShowSelectedVehicleRoute={handleShowSelectedVehicleRoute}
       />
 
-      {/* Non-intrusive hover readout (activities cell, health venue/cluster, exclusion pin, access cell, education place/cluster, offer venue, asylum venue, or ward/district) */}
-      {activitiesOverlayVisible && activityHoveredCell && !outsideNotice ? (
-        <div
-          aria-live="off"
-          className="pointer-events-none absolute top-3 left-1/2 z-20 hidden -translate-x-1/2 rounded-lg border border-emerald-200 bg-white/95 px-3 py-1.5 text-xs text-slate-900 shadow-md backdrop-blur-sm sm:flex sm:items-center sm:gap-2 whitespace-nowrap"
-        >
-          {'bestActivityName' in activityHoveredCell ? (
-            <>
-              <span
-                aria-hidden="true"
-                className="h-2.5 w-2.5 shrink-0 rounded-sm"
-                style={{
-                  backgroundColor:
-                    ACTIVITY_GAP_STATUS_BY_ID[activityHoveredCell.status]?.fillHex ?? '#94a3b8',
-                }}
-              />
-              <span className="font-semibold text-slate-950">{activityHoveredCell.wardName}</span>
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              <span className="text-[11px] font-semibold text-slate-800">
-                {ACTIVITY_GAP_STATUS_BY_ID[activityHoveredCell.status]?.shortLabel ??
-                  activityHoveredCell.status}
-              </span>
-              {activityHoveredCell.bestActivityName ? (
-                <>
-                  <span aria-hidden="true" className="text-slate-300">·</span>
-                  <span className="max-w-[200px] truncate text-[11px] text-slate-700">
-                    {activityHoveredCell.bestActivityName}
-                  </span>
-                </>
-              ) : null}
-              {activityHoveredCell.bestOutwardSec >= 0 ? (
-                <span className="font-mono text-[11px] text-emerald-900 tabular-nums">
-                  Out {formatDurationMin(activityHoveredCell.bestOutwardSec)}
-                  {activityHoveredCell.bestReturnSec >= 0
-                    ? ` · Ret ${formatDurationMin(activityHoveredCell.bestReturnSec)}`
-                    : ' · No return'}
-                </span>
-              ) : null}
-              <span className="text-[10.5px] text-slate-500">Click cell for journeys</span>
-            </>
-          ) : (
-            <>
-              <span
-                aria-hidden="true"
-                className="h-2.5 w-2.5 shrink-0 rounded-sm"
-                style={{
-                  backgroundColor:
-                    activityHoveredCell.status === 'both_directions'
-                      ? '#059669'
-                      : activityHoveredCell.status === 'outward_only'
-                      ? '#f59e0b'
-                      : activityHoveredCell.status === 'return_only'
-                      ? '#0284c7'
-                      : '#64748b',
-                }}
-              />
-              <span className="font-semibold text-slate-950">{activityHoveredCell.wardName}</span>
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              <span className="font-mono text-[11px] text-slate-800 tabular-nums">
-                Out:{' '}
-                {activityHoveredCell.outwardSec >= 0
-                  ? `${formatDurationMin(activityHoveredCell.outwardSec)} (dep ${
-                      activityHoveredCell.outwardLeaveSec !== null
-                        ? formatClockHHMM(activityHoveredCell.outwardLeaveSec)
-                        : '—'
-                    })`
-                  : 'None'}
-              </span>
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              <span className="font-mono text-[11px] text-slate-800 tabular-nums">
-                Ret:{' '}
-                {activityHoveredCell.returnSec >= 0
-                  ? `${formatDurationMin(activityHoveredCell.returnSec)} (arr ${
-                      activityHoveredCell.returnArriveSec !== null
-                        ? formatClockHHMM(activityHoveredCell.returnArriveSec)
-                        : '—'
-                    })`
-                  : 'None'}
-              </span>
-              <span className="text-[10.5px] text-slate-500">Click cell for legs</span>
-            </>
-          )}
-        </div>
-      ) : healthServicesVisible && hoveredHealthVenue && !outsideNotice ? (
-        <div
-          aria-live="off"
-          className="pointer-events-none absolute top-3 left-1/2 z-20 hidden -translate-x-1/2 rounded-lg border border-sky-200 bg-white/95 px-3 py-1.5 text-xs text-slate-900 shadow-md backdrop-blur-sm sm:flex sm:items-center sm:gap-2 whitespace-nowrap"
-        >
-          <span
-            aria-hidden="true"
-            className="h-2.5 w-2.5 shrink-0 rounded-full"
-            style={{ backgroundColor: HEALTH_CATEGORY_META[hoveredHealthVenue.primaryCategory].color }}
-          />
-          <span className="font-semibold text-slate-950">{hoveredHealthVenue.venue.venueName}</span>
-          <span aria-hidden="true" className="text-slate-300">·</span>
-          <span className="font-mono text-[11px] font-semibold text-sky-900 tabular-nums">
-            {hoveredHealthVenue.patientFacingServices.length}{' '}
-            {hoveredHealthVenue.patientFacingServices.length === 1 ? 'clinic' : 'clinics'}
-          </span>
-          <span aria-hidden="true" className="text-slate-300">·</span>
-          <span className="text-[11px] text-slate-600">
-            {hoveredHealthVenue.venue.wardName} ({hoveredHealthVenue.venue.postcode})
-          </span>
-        </div>
-      ) : healthServicesVisible && hoveredHealthCluster && !outsideNotice ? (
-        <div
-          aria-live="off"
-          className="pointer-events-none absolute top-3 left-1/2 z-20 hidden -translate-x-1/2 rounded-lg border border-teal-200 bg-white/95 px-3 py-1.5 text-xs text-slate-900 shadow-md backdrop-blur-sm sm:flex sm:items-center sm:gap-2 whitespace-nowrap"
-        >
-          <span className="font-semibold text-teal-950 tabular-nums">
-            {hoveredHealthCluster.venues.length} health venues
-          </span>
-          <span aria-hidden="true" className="text-slate-300">·</span>
-          <span className="font-mono text-[11px] text-slate-700 tabular-nums">
-            {hoveredHealthCluster.totalPatientFacingServices} verified clinics
-          </span>
-          <span className="text-[10.5px] text-slate-500">Click to zoom in</span>
-        </div>
-      ) : exclusionsVisible && hoveredExclusionPin && !outsideNotice ? (
-        <div
-          aria-live="off"
-          className="pointer-events-none absolute top-3 left-1/2 z-20 hidden -translate-x-1/2 rounded-lg border border-rose-200 bg-white/95 px-3 py-1.5 text-xs text-slate-900 shadow-md backdrop-blur-sm sm:flex sm:items-center sm:gap-2 whitespace-nowrap"
-        >
-          <span className="font-semibold text-slate-950">{hoveredExclusionPin.schoolName}</span>
-          <span aria-hidden="true" className="text-slate-300">·</span>
-          <span className="font-mono tabular-nums text-[11px] font-semibold text-rose-800">
-            Susp: {formatDfeCell(hoveredExclusionPin.metrics.suspensions)} (
-            {formatDfeCell(hoveredExclusionPin.metrics.suspensionsRate, {
-              suffix: '%',
-              decimals: 2,
-            })}
-            )
-          </span>
-          <span aria-hidden="true" className="text-slate-300">·</span>
-          <span className="font-mono tabular-nums text-[11px] text-slate-700">
-            Perm: {formatDfeCell(hoveredExclusionPin.metrics.permExclusions)}
-          </span>
-          <span className="text-[10.5px] text-slate-500">
-            {hoveredExclusionPin.metrics.periodLabel} · By school attended
-          </span>
-        </div>
-      ) : publicTransportAccessVisible && hoveredAccessCell && !outsideNotice ? (
-        <div
-          aria-live="off"
-          className="pointer-events-none absolute top-3 left-1/2 z-20 hidden -translate-x-1/2 rounded-lg border border-slate-300 bg-white/95 px-3 py-1.5 text-xs text-slate-900 shadow-md backdrop-blur-sm sm:flex sm:items-center sm:gap-2 whitespace-nowrap"
-        >
-          <span
-            aria-hidden="true"
-            className="h-3 w-3 shrink-0 rounded-xs border border-black/20"
-            style={{ backgroundColor: ACCESS_BAND_BY_ID[hoveredAccessCell.band].fillHex }}
-          />
-          <span className="font-semibold">{hoveredAccessCell.wardName}</span>
-          <span aria-hidden="true" className="text-slate-300">·</span>
-          <span className="font-mono font-bold tabular-nums text-slate-950">
-            {hoveredAccessCell.totalSec >= 0
-              ? `${formatDurationMin(hoveredAccessCell.totalSec)}${hoveredAccessCell.walkOnly ? ' (walkable)' : ''}`
-              : 'No journey within 90 min'}
-          </span>
-          <span aria-hidden="true" className="text-slate-300">·</span>
-          <span className="text-slate-500">Click cell for journey</span>
-        </div>
-      ) : hoveredEducationCluster && !outsideNotice ? (
-        <div
-          aria-live="off"
-          className="pointer-events-none absolute top-3 left-1/2 z-20 hidden -translate-x-1/2 rounded-lg border border-teal-300 bg-white/95 px-3 py-1.5 text-xs text-slate-900 shadow-md backdrop-blur-sm sm:flex sm:items-center sm:gap-2 whitespace-nowrap"
-        >
-          <span className="font-semibold text-teal-900">
-            {hoveredEducationCluster.records.length} education places
-          </span>
-          <span aria-hidden="true" className="text-slate-300">·</span>
-          <span className="text-slate-600">Click cluster to zoom in</span>
-        </div>
-      ) : hoveredEducationPositionGroup && !outsideNotice ? (
-        (() => {
-          let hoveredFsmPct: number | null = null;
-          if (educationPinColorMode === 'fsm' && pupilProfileDataset) {
-            for (const r of hoveredEducationPositionGroup.records) {
-              if (r.urn) {
-                const pct = getFsmNumericPct(pupilProfileDataset.profilesByUrn[r.urn]);
-                if (pct !== null) {
-                  hoveredFsmPct = pct;
-                  break;
-                }
-              }
-            }
-          }
-          const hoveredFsmBand =
-            educationPinColorMode === 'fsm' ? getFsmBandForPct(hoveredFsmPct) : null;
-          return (
-            <div
-              aria-live="off"
-              className="pointer-events-none absolute top-3 left-1/2 z-20 hidden -translate-x-1/2 rounded-lg border border-teal-300 bg-white/95 px-3 py-1.5 text-xs text-slate-900 shadow-md backdrop-blur-sm sm:flex sm:items-center sm:gap-2 whitespace-nowrap"
-            >
-              <EducationPinIcon
-                category={hoveredEducationPositionGroup.categories[0]}
-                size="sm"
-                overrideFillColor={hoveredFsmBand?.color}
-                overrideSelectedColor={hoveredFsmBand?.selectedColor}
-                isUnavailableMarker={educationPinColorMode === 'fsm' && hoveredFsmBand === null}
-                className="shrink-0"
-              />
-              <span className="font-semibold">
-                {hoveredEducationPositionGroup.records.length > 1
-                  ? `${hoveredEducationPositionGroup.records.length} education places (${hoveredEducationPositionGroup.records.map((r) => r.name).join(' & ')})`
-                  : hoveredEducationPositionGroup.records[0].name}
-              </span>
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              <span className="text-slate-600">
-                {hoveredEducationPositionGroup.categories[0]} · {hoveredEducationPositionGroup.ward}
-              </span>
-              {educationPinColorMode === 'fsm' && (
-                <>
-                  <span aria-hidden="true" className="text-slate-300">·</span>
-                  <span className="font-mono font-semibold text-slate-900 tabular-nums">
-                    {hoveredFsmPct !== null ? `${hoveredFsmPct.toFixed(1)}% FSM` : 'FSM unavailable'}
-                  </span>
-                </>
-              )}
-              {hoveredEducationPositionGroup.linkedOfferVenueIds.some((vid) =>
-                activeSharedOfferVenueIds.has(vid)
-              ) && (
-                <>
-                  <span aria-hidden="true" className="text-slate-300">·</span>
-                  <span className="font-semibold text-blue-800">Education + Existing offer</span>
-                </>
-              )}
-            </div>
-          );
-        })()
-      ) : hoveredOfferVenue && !outsideNotice ? (
-        <div
-          aria-live="off"
-          className="pointer-events-none absolute top-3 left-1/2 z-20 hidden -translate-x-1/2 rounded-lg border border-blue-300 bg-white/95 px-3 py-1.5 text-xs text-slate-900 shadow-md backdrop-blur-sm sm:flex sm:items-center sm:gap-2 whitespace-nowrap"
-        >
-          <ExistingOfferPinIcon
-            size="sm"
-            categories={hoveredOfferVenue.categories}
-            offerCount={hoveredOfferVenue.offers.length}
-            className="shrink-0"
-          />
-          <span className="font-semibold">{hoveredOfferVenue.venue.name}</span>
-          <span aria-hidden="true" className="text-slate-300">·</span>
-          <span className="font-mono text-slate-600">{hoveredOfferVenue.venue.postcode}</span>
-          <span aria-hidden="true" className="text-slate-300">·</span>
-          <span className="font-semibold text-blue-800">
-            {hoveredOfferVenue.offers.length}{' '}
-            {hoveredOfferVenue.offers.length === 1 ? 'offer' : 'offers'}
-          </span>
-        </div>
-      ) : hoveredVenue && !outsideNotice ? (
-        <div
-          aria-live="off"
-          className="pointer-events-none absolute top-3 left-1/2 z-20 hidden -translate-x-1/2 rounded-lg border border-amber-300 bg-white/95 px-3 py-1.5 text-xs text-slate-900 shadow-md backdrop-blur-sm sm:flex sm:items-center sm:gap-2 whitespace-nowrap"
-        >
-          <VenuePinIcon size="sm" className="shrink-0" />
-          <span className="font-semibold">{hoveredVenue.name}</span>
-          <span aria-hidden="true" className="text-slate-300">·</span>
-          <span className="text-slate-600">{hoveredVenue.postcode}</span>
-        </div>
-      ) : (hoveredPopReadout ||
-          hoveredDepWard ||
-          hoveredEthnicitySummary ||
-          hoveredLowIncomeSummary ||
-          hoveredNeetWard ||
-          hoveredWardOnly ||
-          hoveredDistrictOnly) &&
-        !outsideNotice ? (
-        <div
-          aria-live="off"
-          className="pointer-events-none absolute top-3 left-1/2 z-20 hidden -translate-x-1/2 rounded-lg border border-slate-200 bg-white/95 px-3 py-1.5 text-xs text-slate-900 shadow-md backdrop-blur-sm sm:flex sm:items-center sm:gap-2 whitespace-nowrap"
-        >
-          {hoveredNeetWard && (polygonShadingMode === 'neet' || publicTransportAccessVisible) && (
-            <span
-              aria-hidden="true"
-              className="h-3 w-3 shrink-0 rounded-xs border border-black/20"
-              style={{ backgroundColor: getNeetBandStyle(hoveredNeetWard.ratePct).fill }}
-            />
-          )}
-          {hoveredDepWard && polygonShadingMode === 'deprivation' && (
-            <span
-              aria-hidden="true"
-              className="h-3 w-3 shrink-0 rounded-xs border border-black/20"
-              style={{ backgroundColor: getDeprivationDecileColor(hoveredDepWard.englandDecile) }}
-            />
-          )}
-          {hoveredDistrictOnly && polygonShadingMode === 'districts' && (
-            <span
-              aria-hidden="true"
-              className="h-3 w-3 shrink-0 rounded-xs border border-black/20"
-              style={{
-                backgroundColor: DISTRICT_SHADE_COLORS[hoveredDistrictOnly.district].fill,
-              }}
-            />
-          )}
-          <span className="font-semibold">
-            {hoveredNeetWard?.wardName ??
-              hoveredDepWard?.wardName ??
-              hoveredEthnicitySummary?.name ??
-              hoveredLowIncomeSummary?.name ??
-              hoveredPopReadout?.name ??
-              hoveredWardOnly?.wardName ??
-              (hoveredDistrictOnly ? `${hoveredDistrictOnly.district} District` : '')}
-          </span>
-
-          {!hoveredPopReadout &&
-            !hoveredDepWard &&
-            !hoveredEthnicitySummary &&
-            !hoveredLowIncomeSummary &&
-            !hoveredNeetWard &&
-            hoveredWardOnly && (
-              <>
-                <span aria-hidden="true" className="text-slate-300">·</span>
-                <span className="text-slate-600">{hoveredWardOnly.district} District</span>
-              </>
-            )}
-
-          {hoveredPopReadout && (
-            <>
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              <span className="font-mono tabular-nums font-semibold text-teal-800">
-                {formatCount(hoveredPopReadout.count)} ({hoveredPopReadout.sharePct.toFixed(1)}%)
-              </span>
-              <span className="text-[10.5px] text-slate-500">
-                {hoveredPopReadout.vintageLabel}
-              </span>
-            </>
-          )}
-
-          {hoveredEthnicitySummary && (
-            <>
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              {ethnicityView === 'composition' ? (
-                <span className="inline-flex items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex h-2 w-12 overflow-hidden rounded-xs ring-1 ring-black/10"
-                  >
-                    {[...hoveredEthnicitySummary.broadBreakdown]
-                      .sort((a, b) => b.count - a.count)
-                      .map((seg) =>
-                        (seg.sharePct ?? 0) > 0 ? (
-                          <span
-                            key={seg.id}
-                            style={{
-                              width: `${seg.sharePct}%`,
-                              backgroundColor: seg.color,
-                            }}
-                          />
-                        ) : null
-                      )}
-                  </span>
-                  {hoveredEthnicitySummary.largestBroadGroup && (
-                    <span className="font-mono tabular-nums font-semibold text-slate-900">
-                      {hoveredEthnicitySummary.largestBroadGroup.compactLabel}{' '}
-                      {hoveredEthnicitySummary.largestBroadGroup.sharePct?.toFixed(1)}%
-                    </span>
-                  )}
-                  {hoveredEthnicitySummary.secondBroadGroup &&
-                    (hoveredEthnicitySummary.secondBroadGroup.sharePct ?? 0) >= 1 && (
-                      <span className="font-mono tabular-nums text-slate-600">
-                        · {hoveredEthnicitySummary.secondBroadGroup.compactLabel}{' '}
-                        {hoveredEthnicitySummary.secondBroadGroup.sharePct?.toFixed(1)}%
-                      </span>
-                    )}
-                  <span className="text-[10.5px] text-slate-500">
-                    ({ETHNICITY_AGE_BAND_MAP[ethnicityAgeBand].shortLabel})
-                  </span>
-                </span>
-              ) : ethnicityView === 'diversity' ? (
-                <>
-                  <span className="font-mono tabular-nums font-semibold text-indigo-800">
-                    Diversity {hoveredEthnicitySummary.diversityIndexPct?.toFixed(1) ?? '–'}%
-                  </span>
-                  {hoveredEthnicitySummary.largestBroadGroup && (
-                    <span className="text-[10.5px] text-slate-500">
-                      Largest: {hoveredEthnicitySummary.largestBroadGroup.compactLabel} (
-                      {hoveredEthnicitySummary.largestBroadGroup.sharePct?.toFixed(1)}%)
-                    </span>
-                  )}
-                </>
-              ) : (
-                <>
-                  <span
-                    className="font-mono tabular-nums font-semibold"
-                    style={{ color: ETHNICITY_OPTION_MAP[ethnicityGroup].color }}
-                  >
-                    {formatCount(hoveredEthnicitySummary.count)} (
-                    {hoveredEthnicitySummary.sharePct !== null
-                      ? `${hoveredEthnicitySummary.sharePct.toFixed(1)}%`
-                      : '–'}
-                    )
-                  </span>
-                  <span className="text-[10.5px] text-slate-500">
-                    {ETHNICITY_OPTION_MAP[ethnicityGroup].shortLabel} ·{' '}
-                    {ETHNICITY_AGE_BAND_MAP[ethnicityAgeBand].shortLabel} · Census 2021
-                  </span>
-                </>
-              )}
-            </>
-          )}
-
-          {hoveredLowIncomeSummary && (
-            <>
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              <span className="font-mono tabular-nums font-semibold text-amber-800">
-                {hoveredLowIncomeSummary.count !== null
-                  ? formatCount(hoveredLowIncomeSummary.count)
-                  : 'Unavailable'}{' '}
-                (
-                {hoveredLowIncomeSummary.ratePct !== null
-                  ? `${hoveredLowIncomeSummary.ratePct.toFixed(1)}%`
-                  : '–'}
-                )
-              </span>
-              <span className="text-[10.5px] text-slate-500">
-                FYE 2025 · 0–15 · {LOW_INCOME_MEASURE_MAP[lowIncomeMeasure].shortLabel}
-              </span>
-            </>
-          )}
-
-          {hoveredDepWard && (
-            <>
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              <span className="font-mono tabular-nums font-semibold text-slate-900">
-                Decile {hoveredDepWard.englandDecile}/10
-              </span>
-              <span className="text-slate-500 font-mono tabular-nums">
-                (Oldham #{hoveredDepWard.oldhamRank}/{OLDHAM_WARD_TOTAL} · Eng #
-                {formatRank(hoveredDepWard.englandRank)}/{formatRank(ENGLAND_WARD_TOTAL)})
-              </span>
-            </>
-          )}
-
-          {hoveredNeetWard && (
-            <>
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              <span className="font-mono tabular-nums font-semibold text-indigo-800">
-                NEET 16–17:{' '}
-                {hoveredNeetWard.ratePct !== null ? `${hoveredNeetWard.ratePct.toFixed(1)}%` : 'Unverified'}
-              </span>
-              <span className="text-[10.5px] text-slate-500">
-                {hoveredNeetWard.periodLabel} · Positive Steps
-              </span>
-            </>
-          )}
-        </div>
-      ) : null}
+      {/* Hover inspector is mounted cleanly down the right-hand stack below */}
 
       {/* Mobile-only tap-to-dismiss backdrop when Data coverage or Sources sheet is open */}
       {(dataCoverageOpen || methodologyOpen) && (
@@ -6191,6 +6453,42 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
               30 June 2026 · Borough total
             </p>
           </div>
+        )}
+
+        {/* Right-side filtered data table mirroring left Layers & Filters panels — pops up on hover or select */}
+        {!dataCoverageOpen && !methodologyOpen && !outsideNotice && (
+          <MapHoverInspector
+            areaData={hoveredAreaInspectorData}
+            onClearSelection={() => {
+              setSelectedWardCode('');
+              setSelectedDistrict('');
+            }}
+            compactMaxHeight={asylumVisible}
+            activityHoveredCell={activityHoveredCell}
+            activitiesOverlayVisible={activitiesOverlayVisible}
+            hoveredHealthVenue={hoveredHealthVenue}
+            healthServicesVisible={healthServicesVisible}
+            hoveredHealthCluster={hoveredHealthCluster}
+            hoveredExclusionPin={hoveredExclusionPin}
+            exclusionsVisible={exclusionsVisible}
+            hoveredAccessCell={hoveredAccessCell}
+            publicTransportAccessVisible={publicTransportAccessVisible}
+            accessDestinationLabel={accessPlace.label}
+            hoveredEducationCluster={hoveredEducationCluster}
+            hoveredEducationPositionGroup={hoveredEducationPositionGroup}
+            educationPinColorMode={educationPinColorMode}
+            hoveredEducationFsmPct={hoveredEducationFsmMeta.pct}
+            hoveredEducationFsmColor={hoveredEducationFsmMeta.color}
+            hoveredEducationFsmSelectedColor={hoveredEducationFsmMeta.selectedColor}
+            hoveredEducationFsmUnavailable={hoveredEducationFsmMeta.unavailable}
+            hoveredEducationHasSharedOffer={Boolean(
+              hoveredEducationPositionGroup?.linkedOfferVenueIds.some((vid) =>
+                activeSharedOfferVenueIds.has(vid)
+              )
+            )}
+            hoveredOfferVenue={hoveredOfferVenue}
+            hoveredAsylumVenue={hoveredVenue}
+          />
         )}
       </div>
 

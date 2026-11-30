@@ -1,0 +1,998 @@
+import React from 'react';
+import { X } from 'lucide-react';
+import {
+  DISTRICT_SHADE_COLORS,
+  formatCount,
+  type DistrictName,
+} from '../lib/populationMetrics';
+import {
+  DEPRIVATION_MEASURE_MAP,
+  ENGLAND_WARD_TOTAL,
+  OLDHAM_WARD_TOTAL,
+  formatRank,
+  getDeprivationDecileColor,
+  type DeprivationMeasureId,
+  type WardDeprivationView,
+} from '../lib/deprivationMetrics';
+import {
+  ETHNICITY_AGE_BAND_MAP,
+  ETHNICITY_OPTION_MAP,
+  type EthnicityAgeBandId,
+  type EthnicityAreaSummary,
+  type EthnicityGroupId,
+  type EthnicityMapView,
+} from '../lib/ethnicity2021Metrics';
+import {
+  LOW_INCOME_MEASURE_MAP,
+  type LowIncomeAreaSummary,
+  type LowIncomeMeasureId,
+} from '../lib/lowIncome2025Metrics';
+import {
+  formatDfeCell,
+  getNeetBandStyle,
+  type ExclusionsPeriodId,
+} from '../lib/educationPackTypes';
+import {
+  ACCESS_BAND_BY_ID,
+  formatClockHHMM,
+  formatDurationMin,
+  type AccessHeatmapCell,
+} from '../lib/transitAccessTypes';
+import {
+  ACTIVITY_GAP_STATUS_BY_ID,
+  type ActivityGapMapCell,
+  type SessionRoundTripCell,
+} from '../lib/activityAccessTypes';
+import {
+  HEALTH_CATEGORY_META,
+  type HealthVenueWithServices,
+} from '../data/healthServicesData';
+import type { HealthVenueCluster } from './HealthServicesSection';
+import type {
+  EducationClusterNode,
+  EducationPlacePositionGroup,
+} from '../data/educationPlacesData';
+import type { ExistingOfferVenueWithOffers } from '../data/existingOfferData';
+import type { PublicSupportVenue } from '../data/asylumProvisionVenues';
+import type { HoveredExclusionPinInfo } from './ExclusionsOverlay';
+import { EducationPinIcon } from './EducationPlacesSection';
+import { ExistingOfferPinIcon } from './ExistingOfferSection';
+import { VenuePinIcon } from './VenueServiceRecordCard';
+
+export interface HoverInspectorMetricRow {
+  id: string;
+  label: string;
+  context: string;
+  /** Primary numeric count / quantity column (e.g. "3,420", "12 clinics", "#3 / 20", "—") */
+  countValue: string;
+  /** Optional secondary count / denominator line (e.g. "6 venues", "4 perm", "of 56,659") */
+  countSub?: string;
+  /** Primary percentage / rate / rank column (e.g. "14.2%", "Decile 2/10", "74%") */
+  pctValue: string;
+  /** Optional secondary percentage qualifier (e.g. "of Oldham", "of area", "avg FSM") */
+  pctSub?: string;
+  /** Semantic text colour class for the percentage / highlight column matching the left panels */
+  pctColorClass?: string;
+  /** Square swatch colour matching the layer toggle on the left */
+  swatchHex?: string;
+  /** Optional stacked composition bar + top items (used for Ethnicity composition view) */
+  compositionSegments?: Array<{
+    id: string;
+    label: string;
+    count: number;
+    sharePct: number;
+    color: string;
+  }>;
+}
+
+export interface HoveredAreaInspectorData {
+  mode: 'hover' | 'selected';
+  areaKind: 'ward' | 'district';
+  title: string;
+  subtitle: string;
+  headerSwatchHex?: string | null;
+  rows: HoverInspectorMetricRow[];
+  footerHint: string;
+}
+
+export interface MapHoverInspectorProps {
+  /** Area (ward or district) breakdown for hovered or selected polygon containing all active layers/filters */
+  areaData: HoveredAreaInspectorData | null;
+  /** Clear selected ward/district when the user closes a pinned/selected table */
+  onClearSelection?: () => void;
+  /** True when the Asylum borough total strip sits above this panel on the right */
+  compactMaxHeight?: boolean;
+
+  /** Point / cell hover overrides when hovering a specific map marker or grid cell */
+  activityHoveredCell: ActivityGapMapCell | SessionRoundTripCell | null;
+  activitiesOverlayVisible: boolean;
+  hoveredHealthVenue: HealthVenueWithServices | null;
+  healthServicesVisible: boolean;
+  hoveredHealthCluster: HealthVenueCluster | null;
+  hoveredExclusionPin: HoveredExclusionPinInfo | null;
+  exclusionsVisible: boolean;
+  hoveredAccessCell: AccessHeatmapCell | null;
+  publicTransportAccessVisible: boolean;
+  accessDestinationLabel: string;
+  hoveredEducationCluster: EducationClusterNode | null;
+  hoveredEducationPositionGroup: EducationPlacePositionGroup | null;
+  educationPinColorMode: 'category' | 'fsm';
+  hoveredEducationFsmPct: number | null;
+  hoveredEducationFsmColor?: string;
+  hoveredEducationFsmSelectedColor?: string;
+  hoveredEducationFsmUnavailable?: boolean;
+  hoveredEducationHasSharedOffer: boolean;
+  hoveredOfferVenue: ExistingOfferVenueWithOffers | null;
+  hoveredAsylumVenue: PublicSupportVenue | null;
+}
+
+function InspectorTableShell({
+  title,
+  kicker,
+  subtitle,
+  swatchHex,
+  headerIcon,
+  footerHint,
+  interactive,
+  onClose,
+  compactMaxHeight,
+  col2Label = 'Count',
+  col3Label = '% / Share',
+  showTableHeader = true,
+  children,
+}: {
+  title: string;
+  kicker: string;
+  subtitle?: string;
+  swatchHex?: string | null;
+  headerIcon?: React.ReactNode;
+  footerHint?: string;
+  interactive: boolean;
+  onClose?: () => void;
+  compactMaxHeight?: boolean;
+  col2Label?: string;
+  col3Label?: string;
+  showTableHeader?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <aside
+      aria-live="off"
+      aria-label={`Filtered data summary for ${title}`}
+      className={`${
+        interactive ? 'pointer-events-auto' : 'pointer-events-none'
+      } hidden flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white/95 text-slate-900 shadow-lg backdrop-blur-sm transition-opacity duration-150 md:flex md:w-[356px] ${
+        compactMaxHeight ? 'max-h-[calc(100vh-10.25rem)]' : 'max-h-[calc(100vh-5.75rem)]'
+      }`}
+    >
+      {/* Header mirroring the left Layers & Data & filters panels */}
+      <div className="shrink-0 border-b border-slate-200 px-3.5 py-2.5">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <div className="text-[11px] font-medium text-slate-500 truncate">{kicker}</div>
+            <div className="mt-0.5 flex items-center gap-2">
+              {headerIcon ? (
+                <span className="shrink-0">{headerIcon}</span>
+              ) : swatchHex ? (
+                <span
+                  aria-hidden="true"
+                  className="h-3 w-3 shrink-0 rounded-[3px] border border-black/15"
+                  style={{ backgroundColor: swatchHex }}
+                />
+              ) : null}
+              <h2 className="min-w-0 truncate text-sm font-bold tracking-tight text-slate-900">
+                {title}
+              </h2>
+            </div>
+            {subtitle ? (
+              <div className="mt-0.5 truncate text-[11px] text-slate-500">{subtitle}</div>
+            ) : null}
+          </div>
+
+          {interactive && onClose ? (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={`Close ${title} summary`}
+              title="Close area summary"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 cursor-pointer"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Scrollable tabular breakdown matching the left sidebar density & surface */}
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+        {showTableHeader ? (
+          <table className="w-full border-collapse text-left">
+            <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95 backdrop-blur-xs">
+              <tr>
+                <th
+                  scope="col"
+                  className="py-1.5 pl-3.5 pr-2 text-[11px] font-semibold text-slate-600"
+                >
+                  Layer &amp; filter
+                </th>
+                <th
+                  scope="col"
+                  className="px-2 py-1.5 text-right text-[11px] font-semibold text-slate-600 whitespace-nowrap"
+                >
+                  {col2Label}
+                </th>
+                <th
+                  scope="col"
+                  className="py-1.5 pl-2 pr-3.5 text-right text-[11px] font-semibold text-slate-600 whitespace-nowrap"
+                >
+                  {col3Label}
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">{children}</tbody>
+          </table>
+        ) : (
+          <div className="divide-y divide-slate-100">{children}</div>
+        )}
+      </div>
+
+      {footerHint ? (
+        <div className="shrink-0 border-t border-slate-200/90 bg-slate-50/80 px-3.5 py-2 text-[11px] text-slate-500">
+          {footerHint}
+        </div>
+      ) : null}
+    </aside>
+  );
+}
+
+const InspectorTableRow: React.FC<{ row: HoverInspectorMetricRow }> = ({ row }) => {
+  return (
+    <tr className="align-top transition-colors hover:bg-slate-50/80">
+      <td className="py-2.5 pl-3.5 pr-2">
+        <div className="flex items-start gap-2">
+          {row.swatchHex ? (
+            <span
+              aria-hidden="true"
+              className="mt-1 h-2.5 w-2.5 shrink-0 rounded-[2px] border border-black/15"
+              style={{ backgroundColor: row.swatchHex }}
+            />
+          ) : null}
+          <div className="min-w-0">
+            <div className="text-[12px] font-semibold leading-snug text-slate-900">
+              {row.label}
+            </div>
+            <div className="mt-0.5 text-[10.5px] leading-snug text-slate-500">{row.context}</div>
+            {row.compositionSegments && row.compositionSegments.length > 0 ? (
+              <div className="mt-1.5 space-y-1">
+                <div
+                  aria-hidden="true"
+                  className="flex h-2 w-full max-w-[168px] overflow-hidden rounded-xs ring-1 ring-black/10"
+                >
+                  {row.compositionSegments.map((seg) =>
+                    seg.sharePct > 0 ? (
+                      <span
+                        key={seg.id}
+                        style={{ width: `${seg.sharePct}%`, backgroundColor: seg.color }}
+                      />
+                    ) : null
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10px] text-slate-600 tabular-nums">
+                  {row.compositionSegments.slice(0, 3).map((seg) => (
+                    <span key={seg.id} className="whitespace-nowrap">
+                      {seg.label} {seg.sharePct.toFixed(1)}%
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </td>
+
+      <td className="px-2 py-2.5 text-right whitespace-nowrap">
+        <div className="font-mono text-[13px] font-bold leading-tight text-slate-900 tabular-nums">
+          {row.countValue}
+        </div>
+        {row.countSub ? (
+          <div className="mt-0.5 font-mono text-[10.5px] leading-tight text-slate-500 tabular-nums">
+            {row.countSub}
+          </div>
+        ) : null}
+      </td>
+
+      <td className="py-2.5 pl-2 pr-3.5 text-right whitespace-nowrap">
+        <div
+          className={`font-mono text-[13px] font-bold leading-tight tabular-nums ${
+            row.pctColorClass ?? 'text-slate-900'
+          }`}
+        >
+          {row.pctValue}
+        </div>
+        {row.pctSub ? (
+          <div className="mt-0.5 text-[10.5px] leading-tight text-slate-500 tabular-nums">
+            {row.pctSub}
+          </div>
+        ) : null}
+      </td>
+    </tr>
+  );
+};
+
+export const MapHoverInspector: React.FC<MapHoverInspectorProps> = ({
+  areaData,
+  onClearSelection,
+  compactMaxHeight = false,
+  activityHoveredCell,
+  activitiesOverlayVisible,
+  hoveredHealthVenue,
+  healthServicesVisible,
+  hoveredHealthCluster,
+  hoveredExclusionPin,
+  exclusionsVisible,
+  hoveredAccessCell,
+  publicTransportAccessVisible,
+  accessDestinationLabel,
+  hoveredEducationCluster,
+  hoveredEducationPositionGroup,
+  educationPinColorMode,
+  hoveredEducationFsmPct,
+  hoveredEducationFsmColor,
+  hoveredEducationFsmSelectedColor,
+  hoveredEducationFsmUnavailable,
+  hoveredEducationHasSharedOffer,
+  hoveredOfferVenue,
+  hoveredAsylumVenue,
+}) => {
+  // 1. Activities Gap Map / Round-Trip Cell hover
+  if (activitiesOverlayVisible && activityHoveredCell) {
+    if ('bestActivityName' in activityHoveredCell) {
+      const statusMeta = ACTIVITY_GAP_STATUS_BY_ID[activityHoveredCell.status];
+      return (
+        <InspectorTableShell
+          interactive={false}
+          compactMaxHeight={compactMaxHeight}
+          kicker="Hover preview · Activity access gap cell · 250 m grid"
+          title={activityHoveredCell.wardName}
+          subtitle={statusMeta?.shortLabel ?? activityHoveredCell.status}
+          swatchHex={statusMeta?.fillHex ?? '#94a3b8'}
+          col2Label="Outward"
+          col3Label="Return"
+          footerHint="Click cell for full outward & return public transport legs"
+        >
+          {activityHoveredCell.bestActivityName ? (
+            <InspectorTableRow
+              row={{
+                id: 'best-activity',
+                label: activityHoveredCell.bestActivityName,
+                context: 'Fastest matching eligible session',
+                countValue:
+                  activityHoveredCell.bestOutwardSec >= 0
+                    ? formatDurationMin(activityHoveredCell.bestOutwardSec)
+                    : '—',
+                countSub: 'outward est.',
+                pctValue:
+                  activityHoveredCell.bestReturnSec >= 0
+                    ? formatDurationMin(activityHoveredCell.bestReturnSec)
+                    : 'None',
+                pctSub: 'return est.',
+                pctColorClass:
+                  activityHoveredCell.bestReturnSec >= 0 ? 'text-emerald-700' : 'text-amber-700',
+                swatchHex: statusMeta?.fillHex ?? '#059669',
+              }}
+            />
+          ) : (
+            <InspectorTableRow
+              row={{
+                id: 'gap-status',
+                label: 'Timetable status',
+                context: statusMeta?.shortLabel ?? activityHoveredCell.status,
+                countValue: '—',
+                pctValue: 'No route',
+                pctColorClass: 'text-slate-500',
+                swatchHex: statusMeta?.fillHex ?? '#94a3b8',
+              }}
+            />
+          )}
+        </InspectorTableShell>
+      );
+    }
+
+    const statusHex =
+      activityHoveredCell.status === 'both_directions'
+        ? '#059669'
+        : activityHoveredCell.status === 'outward_only'
+          ? '#f59e0b'
+          : activityHoveredCell.status === 'return_only'
+            ? '#0284c7'
+            : '#64748b';
+    const statusText =
+      activityHoveredCell.status === 'both_directions'
+        ? 'Reachable both ways'
+        : activityHoveredCell.status === 'outward_only'
+          ? 'Outward possible · no return'
+          : activityHoveredCell.status === 'return_only'
+            ? 'Return only'
+            : 'No route within limit';
+
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker="Hover preview · Session round-trip cell · 250 m grid"
+        title={activityHoveredCell.wardName}
+        subtitle={statusText}
+        swatchHex={statusHex}
+        col2Label="Duration"
+        col3Label="Clock"
+        footerHint="Click cell for outward & return step-by-step timetable legs"
+      >
+        <InspectorTableRow
+          row={{
+            id: 'outward',
+            label: 'Outward journey',
+            context: 'Arriving before session start',
+            countValue:
+              activityHoveredCell.outwardSec >= 0
+                ? formatDurationMin(activityHoveredCell.outwardSec)
+                : 'None',
+            pctValue:
+              activityHoveredCell.outwardLeaveSec !== null
+                ? formatClockHHMM(activityHoveredCell.outwardLeaveSec)
+                : '—',
+            pctSub: activityHoveredCell.outwardLeaveSec !== null ? 'depart' : undefined,
+            pctColorClass:
+              activityHoveredCell.outwardSec >= 0 ? 'text-emerald-700' : 'text-slate-500',
+            swatchHex: '#059669',
+          }}
+        />
+        <InspectorTableRow
+          row={{
+            id: 'return',
+            label: 'Return journey',
+            context: 'Departing after session finish',
+            countValue:
+              activityHoveredCell.returnSec >= 0
+                ? formatDurationMin(activityHoveredCell.returnSec)
+                : 'None',
+            pctValue:
+              activityHoveredCell.returnArriveSec !== null
+                ? formatClockHHMM(activityHoveredCell.returnArriveSec)
+                : '—',
+            pctSub: activityHoveredCell.returnArriveSec !== null ? 'arrive' : undefined,
+            pctColorClass:
+              activityHoveredCell.returnSec >= 0 ? 'text-sky-700' : 'text-amber-700',
+            swatchHex: '#0284c7',
+          }}
+        />
+      </InspectorTableShell>
+    );
+  }
+
+  // 2. Health venue or cluster hover
+  if (healthServicesVisible && hoveredHealthVenue) {
+    const catMeta = HEALTH_CATEGORY_META[hoveredHealthVenue.primaryCategory];
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker={`Hover preview · Health service · ${catMeta.shortLabel}`}
+        title={hoveredHealthVenue.venue.venueName}
+        subtitle={`${hoveredHealthVenue.venue.wardName} · ${hoveredHealthVenue.venue.postcode}`}
+        swatchHex={catMeta.color}
+        col2Label="Count"
+        col3Label="Status"
+        footerHint="Click pin for clinic access arrangements & transport routing"
+      >
+        <InspectorTableRow
+          row={{
+            id: 'clinics',
+            label: 'Patient-facing clinics',
+            context: 'Verified services at this physical building',
+            countValue: `${hoveredHealthVenue.patientFacingServices.length}`,
+            countSub: hoveredHealthVenue.patientFacingServices.length === 1 ? 'clinic' : 'clinics',
+            pctValue: 'Verified',
+            pctSub: 'location only',
+            pctColorClass: 'text-sky-700 font-sans text-[12px]',
+            swatchHex: catMeta.color,
+          }}
+        />
+        {hoveredHealthVenue.patientFacingServices.slice(0, 6).map((svc) => (
+          <tr key={svc.serviceId} className="align-top">
+            <td colSpan={3} className="px-3.5 py-2">
+              <div className="truncate text-[12px] font-medium text-slate-800">
+                {svc.serviceName}
+              </div>
+              <div className="truncate text-[10.5px] text-slate-500">
+                {svc.provider}
+                {svc.ageEligibility ? ` · ${svc.ageEligibility}` : ''}
+              </div>
+            </td>
+          </tr>
+        ))}
+        {hoveredHealthVenue.patientFacingServices.length > 6 ? (
+          <tr>
+            <td colSpan={3} className="px-3.5 py-1.5 text-[11px] text-slate-500">
+              +{hoveredHealthVenue.patientFacingServices.length - 6} more linked services
+            </td>
+          </tr>
+        ) : null}
+      </InspectorTableShell>
+    );
+  }
+
+  if (healthServicesVisible && hoveredHealthCluster) {
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker="Hover preview · Health services cluster"
+        title={`${hoveredHealthCluster.venues.length} health venues`}
+        subtitle={`${hoveredHealthCluster.totalPatientFacingServices} verified patient-facing clinics`}
+        swatchHex="#0d9488"
+        col2Label="Venues"
+        col3Label="Clinics"
+        footerHint="Click cluster to zoom in and separate venues"
+      >
+        <InspectorTableRow
+          row={{
+            id: 'cluster-clinics',
+            label: 'Clustered health buildings',
+            context: 'Verified patient-facing clinics in cluster',
+            countValue: `${hoveredHealthCluster.venues.length}`,
+            countSub: 'buildings',
+            pctValue: `${hoveredHealthCluster.totalPatientFacingServices}`,
+            pctSub: 'clinics',
+            pctColorClass: 'text-teal-700',
+            swatchHex: '#0d9488',
+          }}
+        />
+      </InspectorTableShell>
+    );
+  }
+
+  // 3. School Exclusion pin hover
+  if (exclusionsVisible && hoveredExclusionPin) {
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker={`Hover preview · Suspensions & exclusions · ${hoveredExclusionPin.metrics.periodLabel}`}
+        title={hoveredExclusionPin.schoolName}
+        subtitle="By school attended · DfE published school-level figures"
+        swatchHex="#be123c"
+        col2Label="Count"
+        col3Label="Rate %"
+        footerHint="Click school pin for full suspensions & exclusions breakdown"
+      >
+        <InspectorTableRow
+          row={{
+            id: 'suspensions',
+            label: 'Suspensions',
+            context: 'Episodes & rate per 100 pupils',
+            countValue: formatDfeCell(hoveredExclusionPin.metrics.suspensions),
+            pctValue: formatDfeCell(hoveredExclusionPin.metrics.suspensionsRate, {
+              suffix: '%',
+              decimals: 2,
+            }),
+            pctSub: 'rate',
+            pctColorClass: 'text-rose-700',
+            swatchHex: '#be123c',
+          }}
+        />
+        <InspectorTableRow
+          row={{
+            id: 'perm-exclusions',
+            label: 'Permanent exclusions',
+            context: 'Published school total',
+            countValue: formatDfeCell(hoveredExclusionPin.metrics.permExclusions),
+            pctValue: formatDfeCell(hoveredExclusionPin.metrics.permExclusionsRate, {
+              suffix: '%',
+              decimals: 2,
+            }),
+            pctSub: 'rate',
+            pctColorClass: 'text-slate-900',
+            swatchHex: '#9f1239',
+          }}
+        />
+      </InspectorTableShell>
+    );
+  }
+
+  // 4. Public Transport Access cell hover
+  if (publicTransportAccessVisible && hoveredAccessCell) {
+    const band = ACCESS_BAND_BY_ID[hoveredAccessCell.band];
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker="Hover preview · Public transport access · 250 m grid"
+        title={hoveredAccessCell.wardName}
+        subtitle={`Destination: ${accessDestinationLabel}`}
+        swatchHex={band.fillHex}
+        col2Label="Est. time"
+        col3Label="Band"
+        footerHint="Click cell for step-by-step multimodal journey legs"
+      >
+        <InspectorTableRow
+          row={{
+            id: 'travel-time',
+            label: 'Door-to-door timetable estimate',
+            context: hoveredAccessCell.walkOnly
+              ? 'Direct walkable route (approx. 4.5 km/h)'
+              : 'Bus / Metrolink + approximate walking legs',
+            countValue:
+              hoveredAccessCell.totalSec >= 0
+                ? formatDurationMin(hoveredAccessCell.totalSec)
+                : 'No route',
+            pctValue: hoveredAccessCell.totalSec >= 0 ? band.label : '90+ min',
+            pctColorClass: hoveredAccessCell.totalSec >= 0 ? 'text-teal-700' : 'text-slate-500',
+            swatchHex: band.fillHex,
+          }}
+        />
+      </InspectorTableShell>
+    );
+  }
+
+  // 5. Education cluster or pin hover
+  if (hoveredEducationCluster) {
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker="Hover preview · Education & learning cluster"
+        title={`${hoveredEducationCluster.records.length} education places`}
+        subtitle="Multiple schools or providers at this zoom level"
+        swatchHex="#0f766e"
+        col2Label="Places"
+        col3Label="Action"
+        footerHint="Click cluster to zoom in and inspect individual sites"
+      >
+        <InspectorTableRow
+          row={{
+            id: 'edu-cluster',
+            label: 'Filtered places in cluster',
+            context: 'Schools, nurseries, colleges & providers',
+            countValue: `${hoveredEducationCluster.records.length}`,
+            pctValue: 'Zoom in',
+            pctColorClass: 'text-teal-700 font-sans text-[12px]',
+            swatchHex: '#0f766e',
+          }}
+        />
+      </InspectorTableShell>
+    );
+  }
+
+  if (hoveredEducationPositionGroup) {
+    const title =
+      hoveredEducationPositionGroup.records.length > 1
+        ? `${hoveredEducationPositionGroup.records.length} co-located education places`
+        : hoveredEducationPositionGroup.records[0].name;
+
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker={`Hover preview · Education · ${hoveredEducationPositionGroup.categories[0]}`}
+        title={title}
+        subtitle={`${hoveredEducationPositionGroup.ward} Ward`}
+        headerIcon={
+          <EducationPinIcon
+            category={hoveredEducationPositionGroup.categories[0]}
+            size="sm"
+            overrideFillColor={hoveredEducationFsmColor}
+            overrideSelectedColor={hoveredEducationFsmSelectedColor}
+            isUnavailableMarker={hoveredEducationFsmUnavailable}
+          />
+        }
+        col2Label="Count"
+        col3Label="% / Note"
+        footerHint="Click pin for pupil profile, headcounts & Ofsted/DfE details"
+      >
+        <InspectorTableRow
+          row={{
+            id: 'edu-sites',
+            label: 'Sites at location',
+            context: hoveredEducationPositionGroup.categories.join(', '),
+            countValue: `${hoveredEducationPositionGroup.records.length}`,
+            countSub: hoveredEducationPositionGroup.records.length === 1 ? 'site' : 'sites',
+            pctValue:
+              educationPinColorMode === 'fsm'
+                ? hoveredEducationFsmPct !== null
+                  ? `${hoveredEducationFsmPct.toFixed(1)}%`
+                  : 'N/A'
+                : hoveredEducationHasSharedOffer
+                  ? 'Shared'
+                  : '—',
+            pctSub:
+              educationPinColorMode === 'fsm'
+                ? 'FSM (Jan 26)'
+                : hoveredEducationHasSharedOffer
+                  ? 'youth offer'
+                  : undefined,
+            pctColorClass: educationPinColorMode === 'fsm' ? 'text-teal-700' : 'text-blue-700',
+            swatchHex: '#0f766e',
+          }}
+        />
+        {hoveredEducationPositionGroup.records.length > 1 ? (
+          <tr>
+            <td colSpan={3} className="px-3.5 py-2">
+              <div className="text-[10.5px] font-semibold text-slate-500">Co-located sites</div>
+              <ul className="mt-1 space-y-0.5">
+                {hoveredEducationPositionGroup.records.map((r) => (
+                  <li key={r.siteId} className="truncate text-[11.5px] font-medium text-slate-800">
+                    {r.name}
+                  </li>
+                ))}
+              </ul>
+            </td>
+          </tr>
+        ) : null}
+      </InspectorTableShell>
+    );
+  }
+
+  // 6. Existing offer venue hover
+  if (hoveredOfferVenue) {
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker="Hover preview · Existing youth & family offer"
+        title={hoveredOfferVenue.venue.name}
+        subtitle={`${hoveredOfferVenue.venue.postcode} · ${hoveredOfferVenue.categories.join(', ')}`}
+        headerIcon={
+          <ExistingOfferPinIcon
+            size="sm"
+            categories={hoveredOfferVenue.categories}
+            offerCount={hoveredOfferVenue.offers.length}
+          />
+        }
+        col2Label="Offers"
+        col3Label="Categories"
+        footerHint="Click pin to inspect offers, opening times & provider links"
+      >
+        <InspectorTableRow
+          row={{
+            id: 'offers-count',
+            label: 'Published offers at venue',
+            context: 'Matching current offer filters',
+            countValue: `${hoveredOfferVenue.offers.length}`,
+            countSub: hoveredOfferVenue.offers.length === 1 ? 'offer' : 'offers',
+            pctValue: `${hoveredOfferVenue.categories.length}`,
+            pctSub: hoveredOfferVenue.categories.length === 1 ? 'type' : 'types',
+            pctColorClass: 'text-blue-700',
+            swatchHex: '#1d4ed8',
+          }}
+        />
+      </InspectorTableShell>
+    );
+  }
+
+  // 7. Asylum support venue hover
+  if (hoveredAsylumVenue) {
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker="Hover preview · Asylum support venue"
+        title={hoveredAsylumVenue.name}
+        subtitle={`${hoveredAsylumVenue.wardName} · ${hoveredAsylumVenue.postcode}`}
+        headerIcon={<VenuePinIcon size="sm" />}
+        col2Label="Area"
+        col3Label="Borough total"
+        footerHint="Click pin for provider & support details"
+      >
+        <InspectorTableRow
+          row={{
+            id: 'asylum-district',
+            label: 'Support venue location',
+            context: 'Home Office total (30 Jun 2026) is borough-wide',
+            countValue: hoveredAsylumVenue.district,
+            pctValue: '733',
+            pctSub: 'Oldham total',
+            pctColorClass: 'text-amber-700',
+            swatchHex: '#d97706',
+          }}
+        />
+      </InspectorTableShell>
+    );
+  }
+
+  // 8. Ward or District polygon hover OR selection — full filtered breakdown table down the right!
+  if (areaData) {
+    const isSelected = areaData.mode === 'selected';
+    const modeLabel = isSelected ? 'Selected' : 'Hover preview';
+    const layerSummary =
+      areaData.rows.length > 0
+        ? `${areaData.rows.length} active ${areaData.rows.length === 1 ? 'layer' : 'layers'}`
+        : 'No data layers active';
+
+    return (
+      <InspectorTableShell
+        interactive={isSelected}
+        onClose={isSelected ? onClearSelection : undefined}
+        compactMaxHeight={compactMaxHeight}
+        kicker={`${modeLabel} · ${areaData.areaKind === 'ward' ? 'Ward' : 'District'} · ${layerSummary}`}
+        title={areaData.title}
+        subtitle={areaData.subtitle}
+        swatchHex={areaData.headerSwatchHex}
+        col2Label="Count"
+        col3Label="% / Rank"
+        showTableHeader={areaData.rows.length > 0}
+        footerHint={areaData.footerHint}
+      >
+        {areaData.rows.length > 0 ? (
+          areaData.rows.map((row) => <InspectorTableRow key={row.id} row={row} />)
+        ) : (
+          <div className="px-3.5 py-3 text-[12px] leading-relaxed text-slate-600">
+            Turn on layers on the left (Population, Deprivation, Ethnicity, Low-income, NEET,
+            Health, Education, Activities, or Transport) to populate counts and percentages for this{' '}
+            {areaData.areaKind}.
+          </div>
+        )}
+      </InspectorTableShell>
+    );
+  }
+
+  return null;
+};
+
+/** Helper to format active area rows consistently for Population, Deprivation, Ethnicity, Low Income, NEET & service layers */
+export function buildPopulationHoverRow(params: {
+  count: number;
+  sharePct: number;
+  boroughSharePct: number | null;
+  vintageLabel: string;
+  bandLabel: string;
+  sexLabel: string;
+  is2025Model: boolean;
+}): HoverInspectorMetricRow {
+  return {
+    id: 'population',
+    label: `Population (${params.vintageLabel})`,
+    context: `${params.bandLabel}${params.sexLabel ? ` · ${params.sexLabel}` : ''}`,
+    countValue: formatCount(params.count),
+    countSub:
+      !params.is2025Model && params.boroughSharePct !== null
+        ? `${params.boroughSharePct.toFixed(1)}% of Oldham`
+        : undefined,
+    pctValue: `${params.sharePct.toFixed(1)}%`,
+    pctSub: params.is2025Model ? 'of Oldham' : 'of area',
+    pctColorClass: 'text-teal-700',
+    swatchHex: '#0d9488',
+  };
+}
+
+export function buildDeprivationWardHoverRow(
+  dep: WardDeprivationView,
+  measure: DeprivationMeasureId
+): HoverInspectorMetricRow {
+  const mCfg = DEPRIVATION_MEASURE_MAP[measure];
+  return {
+    id: 'deprivation',
+    label: `Deprivation (${mCfg.shortLabel})`,
+    context: `Eng #${formatRank(dep.englandRank)} of ${formatRank(ENGLAND_WARD_TOTAL)}`,
+    countValue: `#${dep.oldhamRank}/${OLDHAM_WARD_TOTAL}`,
+    countSub: 'Oldham rank',
+    pctValue: `D${dep.englandDecile}/10`,
+    pctSub: dep.englandDecile <= 2 ? 'top 20% dep.' : `decile ${dep.englandDecile}`,
+    pctColorClass: dep.englandDecile <= 2 ? 'text-rose-700' : 'text-slate-900',
+    swatchHex: getDeprivationDecileColor(dep.englandDecile),
+  };
+}
+
+export function buildEthnicityHoverRow(params: {
+  summary: EthnicityAreaSummary;
+  view: EthnicityMapView;
+  group: EthnicityGroupId;
+  ageBand: EthnicityAgeBandId;
+}): HoverInspectorMetricRow {
+  const { summary, view, group, ageBand } = params;
+  const ageLabel = ETHNICITY_AGE_BAND_MAP[ageBand].shortLabel;
+
+  if (view === 'composition') {
+    const sorted = [...summary.broadBreakdown].sort((a, b) => b.count - a.count);
+    const largest = summary.largestBroadGroup;
+    return {
+      id: 'ethnicity',
+      label: 'Ethnicity (Census 2021)',
+      context: `Composition · ${ageLabel}`,
+      countValue: formatCount(summary.denominator),
+      countSub: largest ? `${formatCount(largest.count)} ${largest.compactLabel}` : undefined,
+      pctValue:
+        largest && largest.sharePct !== null ? `${largest.sharePct.toFixed(1)}%` : '—',
+      pctSub: largest ? largest.compactLabel : 'unavailable',
+      pctColorClass: 'text-blue-700',
+      swatchHex: largest?.color ?? '#2563eb',
+      compositionSegments: sorted.map((s) => ({
+        id: s.id,
+        label: s.compactLabel,
+        count: s.count,
+        sharePct: s.sharePct ?? 0,
+        color: s.color,
+      })),
+    };
+  }
+
+  if (view === 'diversity') {
+    return {
+      id: 'ethnicity',
+      label: 'Ethnic diversity (2021)',
+      context: `${ageLabel} · Simpson index`,
+      countValue: formatCount(summary.denominator),
+      countSub: 'residents',
+      pctValue:
+        summary.diversityIndexPct !== null ? `${summary.diversityIndexPct.toFixed(1)}%` : '—',
+      pctSub: 'diversity',
+      pctColorClass: 'text-indigo-700',
+      swatchHex: '#4f46e5',
+    };
+  }
+
+  const groupCfg = ETHNICITY_OPTION_MAP[group];
+  return {
+    id: 'ethnicity',
+    label: `Ethnicity · ${groupCfg.shortLabel}`,
+    context: `Census 2021 · ${ageLabel}`,
+    countValue: formatCount(summary.count),
+    countSub: `of ${formatCount(summary.denominator)}`,
+    pctValue: summary.sharePct !== null ? `${summary.sharePct.toFixed(1)}%` : '—',
+    pctSub: 'of area',
+    pctColorClass: 'text-slate-900',
+    swatchHex: groupCfg.color,
+  };
+}
+
+export function buildLowIncomeHoverRow(params: {
+  summary: LowIncomeAreaSummary;
+  measure: LowIncomeMeasureId;
+}): HoverInspectorMetricRow {
+  const { summary, measure } = params;
+  return {
+    id: 'low-income',
+    label: 'Low-income children (0–15)',
+    context: `DWP FYE 2025 · ${LOW_INCOME_MEASURE_MAP[measure].shortLabel}`,
+    countValue: summary.count !== null ? formatCount(summary.count) : '—',
+    countSub:
+      summary.denominator !== null ? `of ${formatCount(summary.denominator)}` : 'children',
+    pctValue: summary.ratePct !== null ? `${summary.ratePct.toFixed(1)}%` : '—',
+    pctSub: 'rate',
+    pctColorClass: 'text-amber-700',
+    swatchHex: '#d97706',
+  };
+}
+
+export function buildNeetWardHoverRow(params: {
+  ratePct: number | null;
+  periodLabel: string;
+}): HoverInspectorMetricRow {
+  return {
+    id: 'neet',
+    label: 'Ward NEET (ages 16–17)',
+    context: `${params.periodLabel} · Positive Steps`,
+    countValue: '—',
+    countSub: 'rate only',
+    pctValue: params.ratePct !== null ? `${params.ratePct.toFixed(1)}%` : 'Unverified',
+    pctSub: 'ward rate',
+    pctColorClass: 'text-indigo-700',
+    swatchHex: getNeetBandStyle(params.ratePct).fill,
+  };
+}
+
+export function formatExclusionsPeriodShort(period: ExclusionsPeriodId): string {
+  switch (period) {
+    case 'full_2024_25':
+      return '2024/25 full year';
+    case 'autumn_2024_25':
+      return 'Autumn 2024/25';
+    case 'autumn_2025_26':
+      return 'Autumn 2025/26';
+    default:
+      return String(period);
+  }
+}
+
+export function getDistrictSwatchHex(district: DistrictName): string {
+  return DISTRICT_SHADE_COLORS[district].fill;
+}

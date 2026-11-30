@@ -445,6 +445,7 @@ export interface LayersPanelProps {
   selectedVenue: PublicSupportVenue | null;
   onSelectVenueId: (venueId: string) => void;
   onHoverVenueId?: (venueId: string | null) => void;
+  onClearAllLayers: () => void;
   isOpen: boolean;
   onToggleOpen: () => void;
   mobileTab?: 'layers' | 'data';
@@ -682,6 +683,7 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   selectedVenue,
   onSelectVenueId,
   onHoverVenueId,
+  onClearAllLayers,
   isOpen,
   onToggleOpen,
   mobileTab = 'layers',
@@ -1336,17 +1338,47 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                   )}
                 </button>
 
-                <button
-                  type="button"
-                  onClick={onToggleOpen}
-                  aria-expanded={true}
-                  aria-label="Minimise layers sidebar"
-                  title="Minimise panel"
-                  className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 cursor-pointer"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
+                <div className="flex items-center gap-1 shrink-0">
+                  {visibleCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={onClearAllLayers}
+                      aria-label={`Clear all ${visibleCount} active layers`}
+                      title="Turn off all active map layers"
+                      className="rounded-md px-2 py-1 text-[11px] font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      Clear layers
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={onToggleOpen}
+                    aria-expanded={true}
+                    aria-label="Minimise layers sidebar"
+                    title="Minimise panel"
+                    className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 cursor-pointer"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
+
+              {mobileTab === 'layers' && visibleCount > 0 && (
+                <div className="flex items-center justify-between border-b border-slate-100 px-3 py-1.5 md:hidden">
+                  <span className="text-[11px] text-slate-500 tabular-nums">
+                    {visibleCount} active {visibleCount === 1 ? 'layer' : 'layers'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onClearAllLayers}
+                    aria-label={`Clear all ${visibleCount} active layers`}
+                    className="min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-teal-700 whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    Clear layers
+                  </button>
+                </div>
+              )}
 
               {(!togglesCollapsed || mobileTab === 'layers') && (
                 <div
