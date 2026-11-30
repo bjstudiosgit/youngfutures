@@ -740,7 +740,7 @@ export const MapHoverInspector: React.FC<MapHoverInspectorProps> = ({
         compactMaxHeight={compactMaxHeight}
         kicker="Hover preview · Existing youth & family offer"
         title={hoveredOfferVenue.venue.name}
-        subtitle={`${hoveredOfferVenue.venue.postcode} · ${hoveredOfferVenue.categories.join(', ')}`}
+        subtitle={`${hoveredOfferVenue.venue.postcode} · ${hoveredOfferVenue.groupCodes.join(', ')}`}
         headerIcon={
           <ExistingOfferPinIcon
             size="sm"
@@ -749,18 +749,18 @@ export const MapHoverInspector: React.FC<MapHoverInspectorProps> = ({
           />
         }
         col2Label="Offers"
-        col3Label="Categories"
+        col3Label="Groups"
         footerHint="Click pin to inspect offers, opening times & provider links"
       >
         <InspectorTableRow
           row={{
             id: 'offers-count',
             label: 'Published offers at venue',
-            context: 'Matching current offer filters',
+            context: hoveredOfferVenue.categories.join(', '),
             countValue: `${hoveredOfferVenue.offers.length}`,
             countSub: hoveredOfferVenue.offers.length === 1 ? 'offer' : 'offers',
-            pctValue: `${hoveredOfferVenue.categories.length}`,
-            pctSub: hoveredOfferVenue.categories.length === 1 ? 'type' : 'types',
+            pctValue: `${hoveredOfferVenue.groupCodes.length}`,
+            pctSub: hoveredOfferVenue.groupCodes.length === 1 ? 'group' : 'groups',
             pctColorClass: 'text-blue-700',
             swatchHex: '#1d4ed8',
           }}

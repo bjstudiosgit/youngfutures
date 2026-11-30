@@ -18,6 +18,307 @@ export type ExistingOfferCategory =
   | 'Faith'
   | 'School and college';
 
+export type OfferGroupCode =
+  | 'G01'
+  | 'G02'
+  | 'G03'
+  | 'G04'
+  | 'G05'
+  | 'G06'
+  | 'G07'
+  | 'G08'
+  | 'G09'
+  | 'G10'
+  | 'G11'
+  | 'G12';
+
+export type OfferDcmsPillarId =
+  | 'pillar_1'
+  | 'pillar_2'
+  | 'pillar_3'
+  | 'pillar_4'
+  | 'pillar_5';
+
+export interface OfferDcmsPillarMeta {
+  id: OfferDcmsPillarId;
+  code: string;
+  label: string;
+  shortLabel: string;
+}
+
+export const OFFER_DCMS_PILLARS: readonly OfferDcmsPillarMeta[] = [
+  {
+    id: 'pillar_5',
+    code: 'P5',
+    label: '5. Community, Voluntary & Peer Support',
+    shortLabel: '5. Community & Peer',
+  },
+  {
+    id: 'pillar_3',
+    code: 'P3',
+    label: '3. Education, Employment & Enterprise',
+    shortLabel: '3. Education & Work',
+  },
+  {
+    id: 'pillar_4',
+    code: 'P4',
+    label: '4. Family, Housing & Systems Transformation',
+    shortLabel: '4. Family & Housing',
+  },
+  {
+    id: 'pillar_1',
+    code: 'P1',
+    label: '1. Public Health, Wellbeing & Clinical',
+    shortLabel: '1. Health & Clinical',
+  },
+  {
+    id: 'pillar_2',
+    code: 'P2',
+    label: '2. Safety, Justice & Safeguarding',
+    shortLabel: '2. Safety & Justice',
+  },
+] as const;
+
+export interface ExistingOfferGroupMeta {
+  code: OfferGroupCode;
+  name: string;
+  shortLabel: string;
+  supportTier: string;
+  dcmsPillarId: OfferDcmsPillarId;
+  dcmsPillarLabel: string;
+  youthMattersPillar: string;
+  baBriefLink: string;
+  whatToCollate: string;
+  whereToPull: string;
+  color: string;
+  relatedLayerHint?: string;
+}
+
+export const EXISTING_OFFER_MASTER_MATRIX_SOURCE =
+  'DCMS Young Futures Hubs Guidance (Sept 2026), Local Landscape Review Part A (NYA Nine Essentials) & Oldham BA Support Brief';
+
+export const EXISTING_OFFER_GROUPS: readonly ExistingOfferGroupMeta[] = [
+  {
+    code: 'G01',
+    name: 'Open-Access Youth Clubs & Youth Centres',
+    shortLabel: 'Open-Access Youth Clubs',
+    supportTier: '1. Universal (Open Access)',
+    dcmsPillarId: 'pillar_5',
+    dcmsPillarLabel: '5. Community, Voluntary & Peer Support',
+    youthMattersPillar: 'Places to go / Things to do',
+    baBriefLink: 'Youth services; Existing youth provision locations',
+    whatToCollate:
+      'Council youth clubs, Mahdlo Youth Zone, district youth sessions, detached/mobile youth work routes, after-school youth drop-ins (especially 4–6pm weekdays, weekends, school holidays).',
+    whereToPull: 'Oldham Youth Service inventory (S1), Mahdlo What’s On (S7), NYA Youth Sector Census.',
+    color: '#2563eb',
+  },
+  {
+    code: 'G02',
+    name: 'Sports, Gyms, Leisure Centres & Physical Activity',
+    shortLabel: 'Sports, Gyms & Leisure',
+    supportTier: '1. Universal / 2. Targeted',
+    dcmsPillarId: 'pillar_5',
+    dcmsPillarLabel: '5. Community, Voluntary & Peer Support',
+    youthMattersPillar: 'Things to do / Places to go',
+    baBriefLink: 'Existing youth provision; Community facilities',
+    whatToCollate:
+      'Oldham Active (OCL) leisure centres & junior gyms, boxing/martial arts clubs, grassroots football/cricket/rugby/table tennis, StreetGames / targeted sports diversion, skateparks & MUGAs.',
+    whereToPull:
+      'Oldham Active (OCL) centres, Oldham Service Directory (S2), Action Together directory (S3), club listings.',
+    color: '#059669',
+  },
+  {
+    code: 'G03',
+    name: 'Arts, Culture, Libraries & Creative Spaces',
+    shortLabel: 'Arts, Culture & Libraries',
+    supportTier: '1. Universal (Open Access)',
+    dcmsPillarId: 'pillar_5',
+    dcmsPillarLabel: '5. Community, Voluntary & Peer Support',
+    youthMattersPillar: 'Things to do / Places to go',
+    baBriefLink: 'Libraries and community facilities; VCSE youth orgs',
+    whatToCollate:
+      'Oldham Libraries (12 branches + Homework/ Lego/ teen clubs), Gallery Oldham, Oldham Theatre Workshop, music/media/creative arts projects, museum & heritage youth groups.',
+    whereToPull:
+      'Oldham Libraries directory, Oldham Theatre Workshop, Cultural Quarter listings, Action Together (S3).',
+    color: '#db2777',
+  },
+  {
+    code: 'G04',
+    name: 'VCSE, Faith, Uniformed & Grassroots Youth Groups',
+    shortLabel: 'VCSE, Faith & Grassroots',
+    supportTier: '1. Universal / 2. Early Help',
+    dcmsPillarId: 'pillar_5',
+    dcmsPillarLabel: '5. Community, Voluntary & Peer Support',
+    youthMattersPillar: 'People who care / Community',
+    baBriefLink: 'VCSE youth organisations',
+    whatToCollate:
+      'Faith-based youth outreach (mosques, churches, interfaith), Scouts/Guides/Cadets, grassroots neighbourhood associations, youth social action, volunteering & peer-led groups.',
+    whereToPull:
+      'Action Together Community Activity Directory (S3 - filter 8–25), Strategic Youth Partnership survey.',
+    color: '#7c3aed',
+  },
+  {
+    code: 'G05',
+    name: 'Schools, Colleges, AP & Enrichment / HAF',
+    shortLabel: 'Schools, Colleges & HAF',
+    supportTier: '1. Universal / 2. Targeted',
+    dcmsPillarId: 'pillar_3',
+    dcmsPillarLabel: '3. Education, Employment & Enterprise',
+    youthMattersPillar: 'Places to go / Things to do',
+    baBriefLink: 'Schools and colleges; Alternative provision',
+    whatToCollate:
+      '135 mapped Oldham education sites (Primary, Secondary, Sixth Form, FE College, UCO, PRU/The Grove, Special schools) — specifically tracking after-school community access, enrichment & HAF holiday clubs.',
+    whereToPull: 'Pre-loaded in Tab 4 from DfE GIAS (Oldham-education-sites.csv) + Oldham HAF team returns.',
+    color: '#4f46e5',
+    relatedLayerHint:
+      'Full 135-site DfE GIAS footprint is also available in the Education places map layer.',
+  },
+  {
+    code: 'G06',
+    name: 'Community Hubs & Best Start Family Hubs',
+    shortLabel: 'Community & Family Hubs',
+    supportTier: '1. Universal / 2. Early Help',
+    dcmsPillarId: 'pillar_4',
+    dcmsPillarLabel: '4. Family, Housing & Systems Transformation',
+    youthMattersPillar: 'Places to go / People who care',
+    baBriefLink: 'Family Hubs; Existing building assets',
+    whatToCollate:
+      '4 District Community Hubs (Failsworth TH, Chadderton Wellbeing, Royton TH, Gallery Building + East feasibility) and Oldham Best Start Family Hubs footprint (separate youth age offer vs 0–5).',
+    whereToPull: 'Community Hub Brief (B2), Oldham Best Start Family Hubs site list (S22), Council Estates.',
+    color: '#0284c7',
+  },
+  {
+    code: 'G07',
+    name: 'Careers, NEET, Employability & Skills',
+    shortLabel: 'Careers, NEET & Skills',
+    supportTier: '1. Universal / 2. Targeted / 3. Specialist',
+    dcmsPillarId: 'pillar_3',
+    dcmsPillarLabel: '3. Education, Employment & Enterprise',
+    youthMattersPillar: 'Opportunities to thrive',
+    baBriefLink: 'Employability support; NEET levels',
+    whatToCollate:
+      'Positive Steps career guidance & post-16 transition, Get Oldham Working, DWP Youth Hub / Jobcentre youth offer, work-readiness, apprenticeships & lifelong learning centres.',
+    whereToPull: 'Positive Steps, Get Oldham Working, DWP Oldham, Lifelong Learning Centres (pre-seeded in Tabs 2 & 4).',
+    color: '#334155',
+  },
+  {
+    code: 'G08',
+    name: 'SEND, Inclusion & Neurodiversity Provision',
+    shortLabel: 'SEND & Neurodiversity',
+    supportTier: '2. Targeted / 3. Specialist',
+    dcmsPillarId: 'pillar_4',
+    dcmsPillarLabel: '4. Family, Housing & Systems Transformation',
+    youthMattersPillar: 'Someone who cares / Inclusion',
+    baBriefLink: 'SEND services',
+    whatToCollate:
+      'Short breaks & inclusive sessions (ages 10–25), POINT (Parents of Oldham In Touch), specialist SEND youth clubs, neurodiversity & sensory-friendly spaces, Preparing for Adulthood.',
+    whereToPull: 'Oldham SEND Local Offer directory (S4), POINT, Mahdlo Ability/Inclusion strand (S7).',
+    color: '#0d9488',
+  },
+  {
+    code: 'G09',
+    name: 'Mental Health, Emotional Wellbeing & Health',
+    shortLabel: 'Mental Health & Wellbeing',
+    supportTier: '2. Early Help / 3. Specialist Clinical',
+    dcmsPillarId: 'pillar_1',
+    dcmsPillarLabel: '1. Public Health, Wellbeing & Clinical',
+    youthMattersPillar: 'People who care / Wellbeing',
+    baBriefLink: 'CAMHS; School nursing; Substance misuse services',
+    whatToCollate:
+      'TOG Mind youth wellbeing, Kooth, Mental Health Support Teams (MHSTs) in schools, YIACS counselling, School Nursing, sexual health drop-ins, young people’s substance misuse support, NHS CAMHS.',
+    whereToPull: 'Public Health, NHS GM / Pennine Care CAMHS, TOG Mind, Oldham Service Directory (S2).',
+    color: '#dc2626',
+    relatedLayerHint:
+      'Additional verified GP, CAMHS, sexual health & recovery clinics are mapped in the Health services layer.',
+  },
+  {
+    code: 'G10',
+    name: 'Early Help, Mentoring, Care Experience & Housing',
+    shortLabel: 'Early Help, Care & Housing',
+    supportTier: '2. Early Help & Targeted Support',
+    dcmsPillarId: 'pillar_4',
+    dcmsPillarLabel: '4. Family, Housing & Systems Transformation',
+    youthMattersPillar: 'People who care',
+    baBriefLink: 'Targeted youth support; Early Help; Housing/homelessness',
+    whatToCollate:
+      'District Early Help / Family Help teams, 1:1 asset-based mentoring, Young Carers service (Positive Steps), Care Leavers offer, youth housing/homelessness advice (e.g. Depaul/council housing).',
+    whereToPull: 'Oldham Early Help / Family Help, Positive Steps Young Carers, Leaving Care & Housing Options.',
+    color: '#b45309',
+  },
+  {
+    code: 'G11',
+    name: 'Youth Justice, Safety & Violence Prevention',
+    shortLabel: 'Youth Justice & Safety',
+    supportTier: '2. Targeted / 3. Specialist Intensive',
+    dcmsPillarId: 'pillar_2',
+    dcmsPillarLabel: '2. Safety, Justice & Safeguarding',
+    youthMattersPillar: 'Safer communities / People who care',
+    baBriefLink: 'Youth Justice Service; Community safety',
+    whatToCollate:
+      'Oldham Youth Justice Service (Positive Steps), GM VRU / Young Futures Panel diversionary pathways, Turnaround, detached hotspot outreach, contextual safeguarding / MASH links.',
+    whereToPull: 'Oldham YJS, Community Safety Partnership, GM VRU / GMP neighbourhood youth leads.',
+    color: '#991b1b',
+    relatedLayerHint:
+      'No G11 records are collated in this first-pass public pack yet — confirm partner-shared routes via Oldham YJS, CSP & GM VRU (keep individual case files with BI).',
+  },
+  {
+    code: 'G12',
+    name: 'Youth Voice, Leadership & Participation',
+    shortLabel: 'Youth Voice & Leadership',
+    supportTier: '1. Universal / Cross-cutting',
+    dcmsPillarId: 'pillar_5',
+    dcmsPillarLabel: '5. Community, Voluntary & Peer Support',
+    youthMattersPillar: 'Voice in decisions',
+    baBriefLink: 'Young people’s lived experience',
+    whatToCollate:
+      'Oldham Youth Council, Make Your Mark, Barrier Breakers, SEND youth forum, Young Health/Safeguarding Champions, peer researchers & co-design panels.',
+    whereToPull: 'Oldham Youth Council (S12), Research & Engagement team, Big Oldham Convo / Over to Youth (S11).',
+    color: '#0369a1',
+  },
+] as const;
+
+export const EXISTING_OFFER_GROUPS_BY_CODE: Record<OfferGroupCode, ExistingOfferGroupMeta> =
+  EXISTING_OFFER_GROUPS.reduce(
+    (acc, group) => {
+      acc[group.code] = group;
+      return acc;
+    },
+    {} as Record<OfferGroupCode, ExistingOfferGroupMeta>
+  );
+
+export interface ExistingOfferBaGuardrail {
+  id: string;
+  title: string;
+  detail: string;
+}
+
+export const EXISTING_OFFER_BA_GUARDRAILS: readonly ExistingOfferBaGuardrail[] = [
+  {
+    id: 'public-facts-first',
+    title: '1. Stick to Public & Partner-Shared Offer Facts First',
+    detail:
+      'Capture WHAT exists, WHERE it is (venue/postcode/ward/district), WHO runs it, WHO can attend (age, open access vs referral, cost), and WHEN it runs (especially 4–6pm weekdays, weekends, holidays).',
+  },
+  {
+    id: 'separate-offer-vs-bi',
+    title: '2. Separate Offer Collation from BI Restricted Data',
+    detail:
+      'Do NOT chase raw individual-level safeguarding/CAMHS/police case files in this sheet. Leave caseloads, waiting-list snapshots, and disclosure-controlled crime/CSC rates to Business Intelligence (BI).',
+  },
+  {
+    id: 'reference-existing-work',
+    title: '3. Reference Existing Work (NYA Rule #1)',
+    detail:
+      'The Local Landscape Review states: “Start with what you already have — reference evidence rather than reproducing it.” Log whether a row came from Oldham Service Directory, Action Together, DfE GIAS, or Provider Return.',
+  },
+  {
+    id: 'venue-vs-activity',
+    title: '4. Distinguish Venue vs Activity',
+    detail:
+      'A school, gym, or library is a VENUE/ASSET. An after-school boxing session or homework club inside it is an OFFER/SESSION. Keep unverified items marked “Unverified - To Check” rather than guessing.',
+  },
+] as const;
+
 export type ScheduleType = 'programme' | 'opening_hours' | 'appointments';
 
 export const SCHEDULE_TYPE_LABEL: Record<ScheduleType, string> = {
@@ -241,6 +542,8 @@ export interface ExistingOfferRecord {
   provider: string;
   activity: string;
   category: ExistingOfferCategory;
+  primaryGroup: OfferGroupCode;
+  groups: readonly OfferGroupCode[];
   ageAndEligibility: string;
   scheduleType: ScheduleType;
   sessionOrOpening: string;
@@ -257,6 +560,8 @@ export interface OutreachReferralRecord {
   id: string;
   provider: string;
   activity: string;
+  primaryGroup: OfferGroupCode;
+  groups: readonly OfferGroupCode[];
   coverage: string;
   ageAndEligibility: string;
   scheduleType: ScheduleType;
@@ -454,6 +759,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Youth Service',
     activity: 'Royton Youth Club',
     category: 'Council youth',
+    primaryGroup: 'G01',
+    groups: ['G01', 'G06'],
     ageAndEligibility: 'Ages 11–18',
     scheduleType: 'programme',
     sessionOrOpening: 'Monday 18:00–20:00',
@@ -470,6 +777,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Youth Service',
     activity: 'Shaw Youth Club',
     category: 'Council youth',
+    primaryGroup: 'G01',
+    groups: ['G01'],
     ageAndEligibility: 'Ages 11–18',
     scheduleType: 'programme',
     sessionOrOpening: 'Tuesday 18:00–20:00',
@@ -486,6 +795,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Youth Service',
     activity: 'Alt Youth Club',
     category: 'Council youth',
+    primaryGroup: 'G01',
+    groups: ['G01'],
     ageAndEligibility: 'Ages 11–18',
     scheduleType: 'programme',
     sessionOrOpening: 'Wednesday 18:00–20:00',
@@ -502,6 +813,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Youth Service',
     activity: 'The Hub',
     category: 'School-based',
+    primaryGroup: 'G01',
+    groups: ['G01', 'G05'],
     ageAndEligibility: 'Ages 11–18',
     scheduleType: 'programme',
     sessionOrOpening: 'Wednesday 15:00–16:30',
@@ -518,6 +831,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Youth Service',
     activity: 'Hathershaw Sports',
     category: 'School-based',
+    primaryGroup: 'G02',
+    groups: ['G02', 'G01', 'G05'],
     ageAndEligibility: 'Ages 11–18',
     scheduleType: 'programme',
     sessionOrOpening: 'Thursday 15:30–17:30',
@@ -534,6 +849,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Youth Service',
     activity: 'Limeside Youth Club',
     category: 'Council youth',
+    primaryGroup: 'G01',
+    groups: ['G01', 'G06'],
     ageAndEligibility: 'Ages 11–18',
     scheduleType: 'programme',
     sessionOrOpening: 'Thursday 18:00–20:00',
@@ -550,6 +867,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Youth Service',
     activity: 'Failsworth Youth Session, school MUGA',
     category: 'School-based',
+    primaryGroup: 'G01',
+    groups: ['G01', 'G02', 'G05'],
     ageAndEligibility: 'Ages 11–18',
     scheduleType: 'programme',
     sessionOrOpening: 'Friday 18:00–20:00',
@@ -566,6 +885,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Youth Service',
     activity: 'Sholver Youth Club',
     category: 'Council youth',
+    primaryGroup: 'G01',
+    groups: ['G01'],
     ageAndEligibility: 'Ages 11–18',
     scheduleType: 'programme',
     sessionOrOpening: 'Friday 18:30–20:30',
@@ -584,6 +905,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Best Start Family Hubs',
     activity: 'Family information, advice and onward support',
     category: 'Family support',
+    primaryGroup: 'G06',
+    groups: ['G06'],
     ageAndEligibility:
       'Programme-level family advice covers ages 0–19, up to 25 with additional needs; individual activity ages vary',
     scheduleType: 'opening_hours',
@@ -601,6 +924,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Best Start Family Hubs',
     activity: 'Family information, advice and onward support',
     category: 'Family support',
+    primaryGroup: 'G06',
+    groups: ['G06'],
     ageAndEligibility:
       'Programme-level family advice covers ages 0–19, up to 25 with additional needs; individual activity ages vary',
     scheduleType: 'opening_hours',
@@ -618,6 +943,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Best Start Family Hubs',
     activity: 'Family information, advice and onward support',
     category: 'Family support',
+    primaryGroup: 'G06',
+    groups: ['G06'],
     ageAndEligibility:
       'Programme-level family advice covers ages 0–19, up to 25 with additional needs; individual activity ages vary',
     scheduleType: 'opening_hours',
@@ -635,6 +962,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Best Start Family Hubs',
     activity: 'Family information, advice and onward support',
     category: 'Family support',
+    primaryGroup: 'G06',
+    groups: ['G06', 'G03'],
     ageAndEligibility:
       'Programme-level family advice covers ages 0–19, up to 25 with additional needs; individual activity ages vary',
     scheduleType: 'opening_hours',
@@ -652,6 +981,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Best Start Family Hubs',
     activity: 'Family information, advice and onward support',
     category: 'Family support',
+    primaryGroup: 'G06',
+    groups: ['G06'],
     ageAndEligibility:
       'Programme-level family advice covers ages 0–19, up to 25 with additional needs; individual activity ages vary',
     scheduleType: 'opening_hours',
@@ -669,6 +1000,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Best Start Family Hubs',
     activity: 'Family information, advice and onward support',
     category: 'Family support',
+    primaryGroup: 'G06',
+    groups: ['G06'],
     ageAndEligibility:
       'Programme-level family advice covers ages 0–19, up to 25 with additional needs; individual activity ages vary',
     scheduleType: 'opening_hours',
@@ -686,6 +1019,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Best Start Family Hubs',
     activity: 'Family information, advice and onward support',
     category: 'Family support',
+    primaryGroup: 'G06',
+    groups: ['G06'],
     ageAndEligibility:
       'Programme-level family advice covers ages 0–19, up to 25 with additional needs; individual activity ages vary',
     scheduleType: 'opening_hours',
@@ -705,6 +1040,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Mahdlo Youth Zone',
     activity: 'Junior and Senior Zones, sport, arts and youth work',
     category: 'Voluntary and community',
+    primaryGroup: 'G01',
+    groups: ['G01', 'G02', 'G03', 'G04', 'G08'],
     ageAndEligibility: 'Ages 8–19; up to 25 with additional needs',
     scheduleType: 'programme',
     sessionOrOpening: 'Open seven days; consult session timetable',
@@ -721,6 +1058,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Theatre Workshop and Mahdlo',
     activity: 'Create as a Company',
     category: 'Arts and culture',
+    primaryGroup: 'G03',
+    groups: ['G03', 'G01'],
     ageAndEligibility: 'Ages 11+',
     scheduleType: 'programme',
     sessionOrOpening: 'Mondays 16:30–18:30 from 28 September 2026',
@@ -737,6 +1076,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Theatre Workshop and Mahdlo',
     activity: 'Performance Lab',
     category: 'Arts and culture',
+    primaryGroup: 'G03',
+    groups: ['G03', 'G01', 'G08'],
     ageAndEligibility: 'Ages 13–19; up to 25 with a disability',
     scheduleType: 'programme',
     sessionOrOpening: 'Mondays 19:00–21:00 from 28 September 2026',
@@ -753,6 +1094,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Theatre Workshop and Mahdlo',
     activity: 'Mahdlo Show Makers',
     category: 'Arts and culture',
+    primaryGroup: 'G03',
+    groups: ['G03', 'G01'],
     ageAndEligibility: 'Ages 8–13',
     scheduleType: 'programme',
     sessionOrOpening: 'Tuesdays 17:30–19:30 from 29 September 2026',
@@ -769,6 +1112,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Active',
     activity: 'Young-person gym, swim and fitness',
     category: 'Leisure',
+    primaryGroup: 'G02',
+    groups: ['G02'],
     ageAndEligibility: 'Membership ages 13–18; age-specific access rules',
     scheduleType: 'programme',
     sessionOrOpening: 'Use venue timetable',
@@ -785,6 +1130,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Active',
     activity: 'Young-person gym, swim and fitness',
     category: 'Leisure',
+    primaryGroup: 'G02',
+    groups: ['G02'],
     ageAndEligibility: 'Membership ages 13–18; age-specific access rules',
     scheduleType: 'programme',
     sessionOrOpening: 'Use venue timetable',
@@ -801,6 +1148,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Active',
     activity: 'Young-person gym, swim and fitness',
     category: 'Leisure',
+    primaryGroup: 'G02',
+    groups: ['G02'],
     ageAndEligibility: 'Membership ages 13–18; age-specific access rules',
     scheduleType: 'programme',
     sessionOrOpening: 'Use venue timetable',
@@ -817,6 +1166,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Active',
     activity: 'Young-person gym, swim and fitness',
     category: 'Leisure',
+    primaryGroup: 'G02',
+    groups: ['G02', 'G06'],
     ageAndEligibility: 'Membership ages 13–18; age-specific access rules',
     scheduleType: 'programme',
     sessionOrOpening: 'Use venue timetable',
@@ -833,6 +1184,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Active',
     activity: 'Failsworth Sports Centre gym, swim and fitness',
     category: 'Leisure',
+    primaryGroup: 'G02',
+    groups: ['G02'],
     ageAndEligibility: 'Membership ages 13–18; age-specific access rules',
     scheduleType: 'programme',
     sessionOrOpening: 'Use venue timetable',
@@ -849,6 +1202,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Active',
     activity: 'Athletics track and field',
     category: 'Leisure',
+    primaryGroup: 'G02',
+    groups: ['G02'],
     ageAndEligibility: 'Session-specific age and eligibility',
     scheduleType: 'programme',
     sessionOrOpening: 'Check venue or club timetable',
@@ -865,6 +1220,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'TOGS Mind',
     activity: 'Take 5 wellbeing hub',
     category: 'Health',
+    primaryGroup: 'G09',
+    groups: ['G09'],
     ageAndEligibility: 'Ages 8–18; under-13s accompanied at drop-in',
     scheduleType: 'opening_hours',
     sessionOrOpening: 'Hub Mon–Thu 15:00–20:00; assessment drop-in Thursday, arrive by 19:00',
@@ -881,6 +1238,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Pennine Care NHS Foundation Trust',
     activity: 'Oldham CAMHS',
     category: 'Health',
+    primaryGroup: 'G09',
+    groups: ['G09'],
     ageAndEligibility: 'Up to age 18',
     scheduleType: 'appointments',
     sessionOrOpening: 'Most appointments Mon–Fri 09:00–17:00',
@@ -897,6 +1256,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Positive Steps',
     activity: 'Careers guidance and transition support',
     category: 'Employment',
+    primaryGroup: 'G07',
+    groups: ['G07', 'G08'],
     ageAndEligibility: 'Young people; up to 25 if NEET with an EHCP, per service criteria',
     scheduleType: 'appointments',
     sessionOrOpening: 'Contact to arrange appointment',
@@ -913,6 +1274,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Positive Steps',
     activity: 'Oldham Young Carers project',
     category: 'Voluntary and community',
+    primaryGroup: 'G10',
+    groups: ['G10', 'G04'],
     ageAndEligibility: 'Ages 8–18 with caring responsibilities',
     scheduleType: 'appointments',
     sessionOrOpening: 'Contact for respite activity venues and times',
@@ -930,6 +1293,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Get Oldham Working, Oldham Council',
     activity: 'GOW Youth, careers and employability',
     category: 'Employment',
+    primaryGroup: 'G07',
+    groups: ['G07', 'G10'],
     ageAndEligibility: 'Ages 16–25 including care leavers',
     scheduleType: 'appointments',
     sessionOrOpening: 'Contact for appointment',
@@ -946,6 +1311,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham Council and Oldham Advice Service',
     activity: 'Housing advice and signposting',
     category: 'Housing',
+    primaryGroup: 'G10',
+    groups: ['G10'],
     ageAndEligibility: 'General public contact point; includes families and young people seeking advice',
     scheduleType: 'opening_hours',
     sessionOrOpening:
@@ -965,6 +1332,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'European Islamic Centre',
     activity: 'Youth Club',
     category: 'Faith',
+    primaryGroup: 'G04',
+    groups: ['G04', 'G01'],
     ageAndEligibility: 'Age limits to confirm',
     scheduleType: 'programme',
     sessionOrOpening:
@@ -982,6 +1351,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'SJ Dance Academy',
     activity: 'Saddleworth street dance',
     category: 'Arts and culture',
+    primaryGroup: 'G03',
+    groups: ['G03', 'G02'],
     ageAndEligibility: 'Ages 5–18 in separate classes',
     scheduleType: 'programme',
     sessionOrOpening:
@@ -999,6 +1370,8 @@ export const EXISTING_OFFER_RECORDS: readonly ExistingOfferRecord[] = [
     provider: 'Oldham College',
     activity: 'Personalised post-16 SEND courses',
     category: 'School and college',
+    primaryGroup: 'G08',
+    groups: ['G08', 'G05'],
     ageAndEligibility: '16+; admissions criteria apply',
     scheduleType: 'programme',
     sessionOrOpening: 'Course timetable via college',
@@ -1016,6 +1389,8 @@ export const EXISTING_OFFER_OUTREACH_RECORDS: readonly OutreachReferralRecord[] 
     id: 'outreach-detached-youth',
     provider: 'Oldham Youth Service',
     activity: 'Detached youth work',
+    primaryGroup: 'G01',
+    groups: ['G01'],
     coverage: 'Borough outreach (unpinned)',
     ageAndEligibility: 'To confirm',
     scheduleType: 'programme',
@@ -1031,6 +1406,8 @@ export const EXISTING_OFFER_OUTREACH_RECORDS: readonly OutreachReferralRecord[] 
     id: 'outreach-barrier-breakers',
     provider: 'Oldham Youth Service',
     activity: 'Barrier Breakers',
+    primaryGroup: 'G08',
+    groups: ['G08', 'G12'],
     coverage: 'Borough-wide targeted group (unpinned)',
     ageAndEligibility: 'Ages 11–21 with additional needs or disabilities',
     scheduleType: 'programme',
@@ -1046,6 +1423,8 @@ export const EXISTING_OFFER_OUTREACH_RECORDS: readonly OutreachReferralRecord[] 
     id: 'outreach-man-project',
     provider: 'Oldham Youth Service',
     activity: 'MAN Project',
+    primaryGroup: 'G01',
+    groups: ['G01', 'G10'],
     coverage: 'Targeted youth group (venue on contact, unpinned)',
     ageAndEligibility: 'Contact Youth Service for eligibility',
     scheduleType: 'programme',
@@ -1061,6 +1440,8 @@ export const EXISTING_OFFER_OUTREACH_RECORDS: readonly OutreachReferralRecord[] 
     id: 'outreach-lgbtqia',
     provider: 'Oldham Youth Service',
     activity: 'LGBTQIA+ Group',
+    primaryGroup: 'G01',
+    groups: ['G01', 'G08'],
     coverage: 'Targeted youth group (unpinned)',
     ageAndEligibility: 'Ages 13–18',
     scheduleType: 'programme',
@@ -1076,6 +1457,8 @@ export const EXISTING_OFFER_OUTREACH_RECORDS: readonly OutreachReferralRecord[] 
     id: 'outreach-youth-council',
     provider: 'Oldham Youth Service',
     activity: 'Oldham Youth Council',
+    primaryGroup: 'G12',
+    groups: ['G12', 'G01'],
     coverage: 'Borough-wide elected youth voice (unpinned)',
     ageAndEligibility: 'Ages 11–21; up to 25 with additional needs or care experience (elected members)',
     scheduleType: 'programme',
@@ -1091,6 +1474,8 @@ export const EXISTING_OFFER_OUTREACH_RECORDS: readonly OutreachReferralRecord[] 
     id: 'outreach-that-thursday-thing',
     provider: 'Oldham Youth Service',
     activity: 'That Thursday Thing',
+    primaryGroup: 'G10',
+    groups: ['G10', 'G01'],
     coverage: 'Targeted care-experienced group (unpinned)',
     ageAndEligibility: 'Care-experienced young people ages 11–21',
     scheduleType: 'programme',
@@ -1106,6 +1491,8 @@ export const EXISTING_OFFER_OUTREACH_RECORDS: readonly OutreachReferralRecord[] 
     id: 'outreach-autism-youth-club',
     provider: 'Oldham Youth Service',
     activity: 'Autism Youth Club',
+    primaryGroup: 'G08',
+    groups: ['G08', 'G01'],
     coverage: 'Targeted youth group (unpinned)',
     ageAndEligibility: 'To confirm (contact before attending)',
     scheduleType: 'programme',
@@ -1121,6 +1508,8 @@ export const EXISTING_OFFER_OUTREACH_RECORDS: readonly OutreachReferralRecord[] 
     id: 'outreach-haf',
     provider: 'Oldham Council',
     activity: 'Holiday Activities and Food (HAF)',
+    primaryGroup: 'G05',
+    groups: ['G05'],
     coverage: 'Borough-wide school holiday programme (locations via booking link, unpinned)',
     ageAndEligibility: 'Ages 5–16 with benefits-related free school meals',
     scheduleType: 'programme',
@@ -1136,6 +1525,8 @@ export const EXISTING_OFFER_OUTREACH_RECORDS: readonly OutreachReferralRecord[] 
     id: 'outreach-depaul-pathway',
     provider: 'Depaul UK',
     activity: 'Oldham Young People’s Pathway',
+    primaryGroup: 'G10',
+    groups: ['G10'],
     coverage: 'Borough pathway (no private accommodation locations pinned)',
     ageAndEligibility: 'Young single people aged 16–25 needing homelessness support',
     scheduleType: 'appointments',
@@ -1191,15 +1582,94 @@ export interface ExistingOfferVenueWithOffers {
   venue: ExistingOfferVenue;
   offers: ExistingOfferRecord[];
   categories: ExistingOfferCategory[];
+  groupCodes: OfferGroupCode[];
   hasPublicContactPoint: boolean;
+}
+
+export interface ExistingOfferGroupCountSummary {
+  code: OfferGroupCode;
+  pinnedVenues: number;
+  pinnedOffers: number;
+  outreachCount: number;
+  totalRecords: number;
+}
+
+function recordMatchesGroups(
+  primaryGroup: OfferGroupCode,
+  groups: readonly OfferGroupCode[],
+  selectedGroups: readonly OfferGroupCode[],
+  primaryGroupOnly: boolean
+): boolean {
+  if (selectedGroups.length === 0) return true;
+  if (primaryGroupOnly) {
+    return selectedGroups.includes(primaryGroup);
+  }
+  return groups.some((g) => selectedGroups.includes(g));
+}
+
+function recordMatchesPillar(
+  primaryGroup: OfferGroupCode,
+  groups: readonly OfferGroupCode[],
+  pillarFilter: OfferDcmsPillarId | 'all',
+  primaryGroupOnly: boolean
+): boolean {
+  if (pillarFilter === 'all') return true;
+  if (primaryGroupOnly) {
+    return EXISTING_OFFER_GROUPS_BY_CODE[primaryGroup].dcmsPillarId === pillarFilter;
+  }
+  return groups.some((g) => EXISTING_OFFER_GROUPS_BY_CODE[g].dcmsPillarId === pillarFilter);
+}
+
+function offerMatchesSearch(offer: ExistingOfferRecord, normalizedQuery: string): boolean {
+  if (!normalizedQuery) return true;
+  const venue = EXISTING_OFFER_VENUES_BY_ID[offer.venueId];
+  const groupText = offer.groups
+    .map((code) => `${code} ${EXISTING_OFFER_GROUPS_BY_CODE[code].name}`)
+    .join(' ');
+  const haystack = [
+    venue?.name ?? '',
+    venue?.postcode ?? '',
+    offer.provider,
+    offer.activity,
+    offer.category,
+    groupText,
+    offer.ageAndEligibility,
+    offer.sessionOrOpening,
+  ]
+    .join(' ')
+    .toLowerCase();
+  return haystack.includes(normalizedQuery);
+}
+
+function outreachMatchesSearch(record: OutreachReferralRecord, normalizedQuery: string): boolean {
+  if (!normalizedQuery) return true;
+  const groupText = record.groups
+    .map((code) => `${code} ${EXISTING_OFFER_GROUPS_BY_CODE[code].name}`)
+    .join(' ');
+  const haystack = [
+    record.provider,
+    record.activity,
+    record.coverage,
+    groupText,
+    record.ageAndEligibility,
+    record.sessionOrOpening,
+    record.contactOrReferralRoute,
+  ]
+    .join(' ')
+    .toLowerCase();
+  return haystack.includes(normalizedQuery);
 }
 
 export function getFilteredExistingOfferVenues(
   category: ExistingOfferCategory | 'all',
-  searchQuery: string
+  searchQuery: string,
+  selectedGroups: readonly OfferGroupCode[] = [],
+  pillarFilter: OfferDcmsPillarId | 'all' = 'all',
+  primaryGroupOnly = false
 ): {
   venues: ExistingOfferVenueWithOffers[];
   totalOffers: number;
+  outreachRecords: OutreachReferralRecord[];
 } {
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -1207,22 +1677,25 @@ export function getFilteredExistingOfferVenues(
     if (category !== 'all' && offer.category !== category) {
       return false;
     }
-    if (!normalizedQuery) {
-      return true;
+    if (!recordMatchesPillar(offer.primaryGroup, offer.groups, pillarFilter, primaryGroupOnly)) {
+      return false;
     }
-    const venue = EXISTING_OFFER_VENUES_BY_ID[offer.venueId];
-    const haystack = [
-      venue?.name ?? '',
-      venue?.postcode ?? '',
-      offer.provider,
-      offer.activity,
-      offer.category,
-      offer.ageAndEligibility,
-      offer.sessionOrOpening,
-    ]
-      .join(' ')
-      .toLowerCase();
-    return haystack.includes(normalizedQuery);
+    if (!recordMatchesGroups(offer.primaryGroup, offer.groups, selectedGroups, primaryGroupOnly)) {
+      return false;
+    }
+    return offerMatchesSearch(offer, normalizedQuery);
+  });
+
+  const matchingOutreach = EXISTING_OFFER_OUTREACH_RECORDS.filter((record) => {
+    if (!recordMatchesPillar(record.primaryGroup, record.groups, pillarFilter, primaryGroupOnly)) {
+      return false;
+    }
+    if (
+      !recordMatchesGroups(record.primaryGroup, record.groups, selectedGroups, primaryGroupOnly)
+    ) {
+      return false;
+    }
+    return outreachMatchesSearch(record, normalizedQuery);
   });
 
   const grouped = new Map<string, ExistingOfferRecord[]>();
@@ -1240,10 +1713,16 @@ export function getFilteredExistingOfferVenues(
     const offers = grouped.get(venue.venueId);
     if (!offers || offers.length === 0) continue;
     const categorySet = Array.from(new Set(offers.map((o) => o.category)));
+    const groupSet = Array.from(
+      new Set(
+        offers.flatMap((o) => (primaryGroupOnly ? [o.primaryGroup] : o.groups))
+      )
+    ).sort();
     venues.push({
       venue,
       offers,
       categories: categorySet,
+      groupCodes: groupSet,
       hasPublicContactPoint: offers.some((o) => Boolean(o.isPublicContactPoint)),
     });
   }
@@ -1251,7 +1730,57 @@ export function getFilteredExistingOfferVenues(
   return {
     venues,
     totalOffers: matchingOffers.length,
+    outreachRecords: matchingOutreach,
   };
+}
+
+export function getExistingOfferGroupCounts(
+  category: ExistingOfferCategory | 'all' = 'all',
+  searchQuery = '',
+  primaryGroupOnly = false
+): Record<OfferGroupCode, ExistingOfferGroupCountSummary> {
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const baseOffers = EXISTING_OFFER_RECORDS.filter((offer) => {
+    if (category !== 'all' && offer.category !== category) return false;
+    return offerMatchesSearch(offer, normalizedQuery);
+  });
+  const baseOutreach = EXISTING_OFFER_OUTREACH_RECORDS.filter((record) =>
+    outreachMatchesSearch(record, normalizedQuery)
+  );
+
+  const result = {} as Record<OfferGroupCode, ExistingOfferGroupCountSummary>;
+
+  for (const group of EXISTING_OFFER_GROUPS) {
+    const venueIds = new Set<string>();
+    let pinnedOffers = 0;
+    for (const offer of baseOffers) {
+      const matches = primaryGroupOnly
+        ? offer.primaryGroup === group.code
+        : offer.groups.includes(group.code);
+      if (matches) {
+        pinnedOffers += 1;
+        venueIds.add(offer.venueId);
+      }
+    }
+    let outreachCount = 0;
+    for (const record of baseOutreach) {
+      const matches = primaryGroupOnly
+        ? record.primaryGroup === group.code
+        : record.groups.includes(group.code);
+      if (matches) {
+        outreachCount += 1;
+      }
+    }
+    result[group.code] = {
+      code: group.code,
+      pinnedVenues: venueIds.size,
+      pinnedOffers,
+      outreachCount,
+      totalRecords: pinnedOffers + outreachCount,
+    };
+  }
+
+  return result;
 }
 
 export function getExistingOfferCategoryCounts(): Record<ExistingOfferCategory, number> {

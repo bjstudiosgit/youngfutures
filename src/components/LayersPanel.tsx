@@ -68,6 +68,9 @@ import {
   EXISTING_OFFER_SUBTITLE,
   type ExistingOfferCategory,
   type ExistingOfferVenueWithOffers,
+  type OfferDcmsPillarId,
+  type OfferGroupCode,
+  type OutreachReferralRecord,
 } from '../data/existingOfferData';
 import { ExistingOfferPinIcon, ExistingOfferSection } from './ExistingOfferSection';
 import {
@@ -258,12 +261,19 @@ export interface LayersPanelProps {
   onToggleAsylumVisible: (next: boolean) => void;
   existingOfferVisible: boolean;
   onToggleExistingOfferVisible: (next: boolean) => void;
+  existingOfferSelectedGroups: readonly OfferGroupCode[];
+  onChangeExistingOfferSelectedGroups: (next: OfferGroupCode[]) => void;
+  existingOfferPillar: OfferDcmsPillarId | 'all';
+  onChangeExistingOfferPillar: (next: OfferDcmsPillarId | 'all') => void;
+  existingOfferPrimaryGroupOnly: boolean;
+  onChangeExistingOfferPrimaryGroupOnly: (next: boolean) => void;
   existingOfferCategory: ExistingOfferCategory | 'all';
   onChangeExistingOfferCategory: (next: ExistingOfferCategory | 'all') => void;
   existingOfferSearch: string;
   onChangeExistingOfferSearch: (next: string) => void;
   filteredExistingOfferVenues: ExistingOfferVenueWithOffers[];
   totalFilteredOffers: number;
+  filteredExistingOfferOutreach: OutreachReferralRecord[];
   selectedOfferVenueWithOffers: ExistingOfferVenueWithOffers | null;
   onSelectOfferVenueId: (venueId: string) => void;
   onHoverOfferVenueId?: (venueId: string | null) => void;
@@ -520,12 +530,19 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   onToggleAsylumVisible,
   existingOfferVisible,
   onToggleExistingOfferVisible,
+  existingOfferSelectedGroups,
+  onChangeExistingOfferSelectedGroups,
+  existingOfferPillar,
+  onChangeExistingOfferPillar,
+  existingOfferPrimaryGroupOnly,
+  onChangeExistingOfferPrimaryGroupOnly,
   existingOfferCategory,
   onChangeExistingOfferCategory,
   existingOfferSearch,
   onChangeExistingOfferSearch,
   filteredExistingOfferVenues,
   totalFilteredOffers,
+  filteredExistingOfferOutreach,
   selectedOfferVenueWithOffers,
   onSelectOfferVenueId,
   onHoverOfferVenueId,
@@ -1897,7 +1914,9 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     </div>
                     <div className="text-[10px] text-slate-500 truncate">
                       {existingOfferVisible
-                        ? `${filteredExistingOfferVenues.length} venues · ${totalFilteredOffers} offers · 26 Nov 2026`
+                        ? existingOfferSelectedGroups.length > 0
+                          ? `${existingOfferSelectedGroups.join(', ')} · ${filteredExistingOfferVenues.length} venues · ${totalFilteredOffers} offers`
+                          : `${filteredExistingOfferVenues.length} venues · ${totalFilteredOffers} offers · ${filteredExistingOfferOutreach.length} routes`
                         : EXISTING_OFFER_SUBTITLE}
                     </div>
                   </label>
@@ -4697,12 +4716,19 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                 {(existingOfferOpen || Boolean(selectedOfferVenueWithOffers)) && (
                   <div className="border-t border-slate-200 px-2.5 pb-2.5">
                     <ExistingOfferSection
+                      selectedGroups={existingOfferSelectedGroups}
+                      onChangeSelectedGroups={onChangeExistingOfferSelectedGroups}
+                      pillarFilter={existingOfferPillar}
+                      onChangePillarFilter={onChangeExistingOfferPillar}
+                      primaryGroupOnly={existingOfferPrimaryGroupOnly}
+                      onChangePrimaryGroupOnly={onChangeExistingOfferPrimaryGroupOnly}
                       categoryFilter={existingOfferCategory}
                       onChangeCategoryFilter={onChangeExistingOfferCategory}
                       searchQuery={existingOfferSearch}
                       onChangeSearchQuery={onChangeExistingOfferSearch}
                       filteredVenues={filteredExistingOfferVenues}
                       totalFilteredOffers={totalFilteredOffers}
+                      filteredOutreachRecords={filteredExistingOfferOutreach}
                       selectedVenueWithOffers={selectedOfferVenueWithOffers}
                       onSelectVenueId={onSelectOfferVenueId}
                       onHoverVenueId={onHoverOfferVenueId}

@@ -66,9 +66,12 @@ import {
 import { ONS_MID_2025_SOURCE_URL } from '../data/oldhamPopulation2025';
 import {
   EXISTING_OFFER_SUBTITLE,
+  OFFER_DCMS_PILLARS,
   getFilteredExistingOfferVenues,
   type ExistingOfferCategory,
   type ExistingOfferVenueWithOffers,
+  type OfferDcmsPillarId,
+  type OfferGroupCode,
 } from '../data/existingOfferData';
 import { ExistingOfferPinIcon } from './ExistingOfferSection';
 import {
@@ -884,6 +887,11 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [selectedVenueId, setSelectedVenueId] = useState<string>('');
   const [hoveredVenueId, setHoveredVenueId] = useState<string | null>(null);
+  const [existingOfferSelectedGroups, setExistingOfferSelectedGroups] = useState<
+    OfferGroupCode[]
+  >([]);
+  const [existingOfferPillar, setExistingOfferPillar] = useState<OfferDcmsPillarId | 'all'>('all');
+  const [existingOfferPrimaryGroupOnly, setExistingOfferPrimaryGroupOnly] = useState<boolean>(false);
   const [existingOfferCategory, setExistingOfferCategory] = useState<
     ExistingOfferCategory | 'all'
   >('all');
@@ -3011,8 +3019,21 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
   );
 
   const filteredExistingOffer = useMemo(
-    () => getFilteredExistingOfferVenues(existingOfferCategory, existingOfferSearch),
-    [existingOfferCategory, existingOfferSearch]
+    () =>
+      getFilteredExistingOfferVenues(
+        existingOfferCategory,
+        existingOfferSearch,
+        existingOfferSelectedGroups,
+        existingOfferPillar,
+        existingOfferPrimaryGroupOnly
+      ),
+    [
+      existingOfferCategory,
+      existingOfferSearch,
+      existingOfferSelectedGroups,
+      existingOfferPillar,
+      existingOfferPrimaryGroupOnly,
+    ]
   );
 
   const filteredExistingOfferByVenueId = useMemo(() => {
@@ -3835,13 +3856,23 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
       }
       const totalVenues = filteredExistingOffer.venues.length;
       const sharePct = totalVenues > 0 ? (venueCount / totalVenues) * 100 : 0;
+      const offerFilterParts: string[] = [];
+      if (existingOfferSelectedGroups.length > 0) {
+        offerFilterParts.push(`Groups: ${existingOfferSelectedGroups.join(', ')}`);
+      } else if (existingOfferPillar !== 'all') {
+        const pillarMeta = OFFER_DCMS_PILLARS.find((p) => p.id === existingOfferPillar);
+        if (pillarMeta) offerFilterParts.push(pillarMeta.shortLabel);
+      }
+      if (existingOfferCategory !== 'all') {
+        offerFilterParts.push(existingOfferCategory);
+      }
       rows.push({
         id: 'existing-offer',
         label: 'Existing youth & family offer',
         context:
-          existingOfferCategory === 'all'
-            ? 'Filtered mapped venues in area'
-            : `Filter: ${existingOfferCategory}`,
+          offerFilterParts.length > 0
+            ? offerFilterParts.join(' · ')
+            : 'Filtered mapped venues in area',
         countValue: `${venueCount}`,
         countSub: `${offerCount} ${offerCount === 1 ? 'offer' : 'offers'}`,
         pctValue: totalVenues > 0 ? `${sharePct.toFixed(0)}%` : '—',
@@ -4168,6 +4199,8 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     existingOfferVisible,
     filteredExistingOffer.venues,
     offerVenueWardById,
+    existingOfferSelectedGroups,
+    existingOfferPillar,
     existingOfferCategory,
     healthServicesVisible,
     filteredHealthData.venues,
@@ -5836,6 +5869,21 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         onToggleAsylumVisible={handleToggleAsylumVisible}
         existingOfferVisible={existingOfferVisible}
         onToggleExistingOfferVisible={handleToggleExistingOfferVisible}
+        existingOfferSelectedGroups={existingOfferSelectedGroups}
+        onChangeExistingOfferSelectedGroups={(next) => {
+          setExistingOfferSelectedGroups(next);
+          setHoveredOfferVenueId(null);
+        }}
+        existingOfferPillar={existingOfferPillar}
+        onChangeExistingOfferPillar={(next) => {
+          setExistingOfferPillar(next);
+          setHoveredOfferVenueId(null);
+        }}
+        existingOfferPrimaryGroupOnly={existingOfferPrimaryGroupOnly}
+        onChangeExistingOfferPrimaryGroupOnly={(next) => {
+          setExistingOfferPrimaryGroupOnly(next);
+          setHoveredOfferVenueId(null);
+        }}
         existingOfferCategory={existingOfferCategory}
         onChangeExistingOfferCategory={(next) => {
           setExistingOfferCategory(next);
@@ -5845,6 +5893,7 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         onChangeExistingOfferSearch={setExistingOfferSearch}
         filteredExistingOfferVenues={filteredExistingOffer.venues}
         totalFilteredOffers={filteredExistingOffer.totalOffers}
+        filteredExistingOfferOutreach={filteredExistingOffer.outreachRecords}
         selectedOfferVenueWithOffers={selectedOfferVenueWithOffers}
         onSelectOfferVenueId={handleSelectOfferVenue}
         onHoverOfferVenueId={setHoveredOfferVenueId}
