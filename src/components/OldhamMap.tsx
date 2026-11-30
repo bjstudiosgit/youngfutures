@@ -148,6 +148,19 @@ import {
   type TransitStopRecord,
 } from '../lib/transitTypes';
 import {
+  fetchAccessHeatmap,
+  fetchAccessJourney,
+  fetchActivityGapMap,
+  fetchDailySchedule,
+  fetchPupilProfilesDataset,
+  fetchSessionCellJourney,
+  fetchSessionRoundTripAccess,
+  fetchTransitDataset,
+  parsePupilProfileCsvInBrowser,
+  resetClientTransitCaches,
+  safeParseJsonResponse,
+} from '../lib/clientTransitEngine';
+import {
   addDaysToIsoDate,
   computeNearbyStopDepartures,
   evaluateTripAtTime,
@@ -1052,11 +1065,7 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     setTransitLoading(true);
     setTransitError(null);
     try {
-      const res = await fetch('/api/transit/data', { cache: 'no-store' });
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
-      const data = (await res.json()) as OldhamTransitDataset;
+      const data = await fetchTransitDataset();
       setTransitDataset(data);
     } catch (err) {
       setTransitError(
@@ -1108,15 +1117,7 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     setPupilProfileLoading(true);
     setPupilProfileError(null);
     try {
-      const res = await fetch('/api/pupil-profiles/data', { cache: 'no-store' });
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
-      const ct = res.headers.get('content-type') ?? '';
-      if (!ct.includes('application/json')) {
-        throw new Error('Unexpected response format');
-      }
-      const data = (await res.json()) as OldhamPupilProfileDataset;
+      const data = await fetchPupilProfilesDataset();
       setPupilProfileDataset(data);
     } catch (err) {
       setPupilProfileDataset(null);
@@ -1137,22 +1138,39 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
   const handleRefreshPupilProfiles = useCallback(async () => {
     try {
       const res = await fetch('/api/pupil-profiles/refresh', { method: 'POST' });
-      const body = (await res.json()) as {
+      const body = await safeParseJsonResponse<{
         ok?: boolean;
         error?: string;
+        meta?: OldhamPupilProfileDataset['meta'];
         dataset?: OldhamPupilProfileDataset;
-      };
-      if (!res.ok || !body.dataset) {
+      }>(res);
+      if (!body) {
+        return {
+          ok: false,
+          message:
+            'Live DfE download requires the server backend. The bundled Jan 2026 school census snapshot is active, or upload a DfE CSV below.',
+        };
+      }
+      if (!res.ok || !body.ok) {
         return {
           ok: false,
           message: body.error ?? `DfE download failed (HTTP ${res.status}). Upload CSV instead.`,
         };
       }
-      setPupilProfileDataset(body.dataset);
-      setPupilProfileError(null);
+      if (body.dataset) {
+        setPupilProfileDataset(body.dataset);
+        setPupilProfileError(null);
+        return {
+          ok: true,
+          message: `Loaded ${body.dataset.meta.matchedEducationSites} matched Oldham schools (Jan 2026).`,
+        };
+      }
+      await loadPupilProfiles();
       return {
         ok: true,
-        message: `Loaded ${body.dataset.meta.matchedEducationSites} matched Oldham schools (Jan 2026).`,
+        message: body.meta
+          ? `Loaded ${body.meta.matchedEducationSites} matched Oldham schools (Jan 2026).`
+          : 'Refreshed Oldham school census dataset.',
       };
     } catch (err) {
       return {
@@ -1163,41 +1181,76 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
             : 'DfE refresh failed.',
       };
     }
-  }, []);
+  }, [loadPupilProfiles]);
 
-  const handleUploadPupilProfileCsv = useCallback(async (file: File) => {
-    try {
-      const text = await file.text();
-      const res = await fetch('/api/pupil-profiles/upload', {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-        body: text,
-      });
-      const body = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-        dataset?: OldhamPupilProfileDataset;
-      };
-      if (!res.ok || !body.dataset) {
+  const handleUploadPupilProfileCsv = useCallback(
+    async (file: File) => {
+      try {
+        const text = await file.text();
+        let parsedLocally: OldhamPupilProfileDataset | null = null;
+        try {
+          const res = await fetch('/api/pupil-profiles/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+            body: text,
+          });
+          const body = await safeParseJsonResponse<{
+            ok?: boolean;
+            error?: string;
+            meta?: OldhamPupilProfileDataset['meta'];
+            dataset?: OldhamPupilProfileDataset;
+          }>(res);
+          if (body) {
+            if (!res.ok || !body.ok) {
+              return {
+                ok: false,
+                message: body.error ?? `CSV import failed (HTTP ${res.status}).`,
+              };
+            }
+            if (body.dataset) {
+              setPupilProfileDataset(body.dataset);
+              setPupilProfileError(null);
+              return {
+                ok: true,
+                message: `Imported ${body.dataset.meta.matchedEducationSites} matched schools (${body.dataset.meta.totalOldhamSourceRows} Oldham rows).`,
+              };
+            }
+            await loadPupilProfiles();
+            return {
+              ok: true,
+              message: body.meta
+                ? `Imported ${body.meta.matchedEducationSites} matched schools (${body.meta.totalOldhamSourceRows} Oldham rows).`
+                : 'Imported school census CSV.',
+            };
+          }
+        } catch {
+          // Fall back to in-browser CSV parsing on static deployments
+        }
+
+        parsedLocally = await parsePupilProfileCsvInBrowser(text);
+        if (parsedLocally.meta.totalOldhamSourceRows === 0) {
+          return {
+            ok: false,
+            message:
+              'No Oldham (E08000004) rows found in uploaded CSV. Check that this is the official DfE school level underlying data CSV.',
+          };
+        }
+        setPupilProfileDataset(parsedLocally);
+        setPupilProfileError(null);
+        return {
+          ok: true,
+          message: `Imported ${parsedLocally.meta.matchedEducationSites} matched schools (${parsedLocally.meta.totalOldhamSourceRows} Oldham rows) in browser.`,
+        };
+      } catch (err) {
         return {
           ok: false,
-          message: body.error ?? `CSV import failed (HTTP ${res.status}).`,
+          message:
+            err instanceof Error ? `CSV upload failed (${err.message}).` : 'CSV upload failed.',
         };
       }
-      setPupilProfileDataset(body.dataset);
-      setPupilProfileError(null);
-      return {
-        ok: true,
-        message: `Imported ${body.dataset.meta.matchedEducationSites} matched schools (${body.dataset.meta.totalOldhamSourceRows} Oldham rows).`,
-      };
-    } catch (err) {
-      return {
-        ok: false,
-        message:
-          err instanceof Error ? `CSV upload failed (${err.message}).` : 'CSV upload failed.',
-      };
-    }
-  }, []);
+    },
+    [loadPupilProfiles]
+  );
 
   // Persist layer visibility and filter state whenever prefs change
   useEffect(() => {
@@ -2153,23 +2206,14 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     setActivitySessionAccessLoading(true);
     setActivitySessionAccessError(null);
 
-    fetch('/api/transit/activities/session-access', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+    fetchSessionRoundTripAccess(
+      {
         date: selectedActivitySessionDate,
         maxTravelMin: activitiesMaxTravelMin,
         session: selectedActivitySession,
-      }),
-      signal: controller.signal,
-    })
-      .then(async (res) => {
-        const body = (await res.json()) as SessionRoundTripResponse & { error?: string };
-        if (!res.ok) {
-          throw new Error(body.error ?? `HTTP ${res.status}`);
-        }
-        return body;
-      })
+      },
+      controller.signal
+    )
       .then((data) => {
         setActivitySessionAccess(data);
         setActivitySessionAccessError(null);
@@ -2226,24 +2270,15 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     }
     gapMapSessionsByIdRef.current = mapById;
 
-    fetch('/api/transit/activities/gap-map', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+    fetchActivityGapMap(
+      {
         date: activitiesDate,
         maxTravelMin: activitiesMaxTravelMin,
         sessions: capped,
         unconfirmedMatchingCount,
-      }),
-      signal: controller.signal,
-    })
-      .then(async (res) => {
-        const body = (await res.json()) as ActivityGapMapResponse & { error?: string };
-        if (!res.ok) {
-          throw new Error(body.error ?? `HTTP ${res.status}`);
-        }
-        return body;
-      })
+      },
+      controller.signal
+    )
       .then((data) => {
         setActivityGapMap(data);
         setActivityGapMapError(null);
@@ -2321,21 +2356,13 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
       }
 
       setActivityCellBreakdownLoading(true);
-      fetch('/api/transit/activities/session-journey', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          date: targetDate,
-          maxTravelMin: activitiesMaxTravelMin,
-          cellLat: cell.lat,
-          cellLng: cell.lng,
-          session: targetSession,
-        }),
+      fetchSessionCellJourney({
+        date: targetDate,
+        maxTravelMin: activitiesMaxTravelMin,
+        cellLat: cell.lat,
+        cellLng: cell.lng,
+        session: targetSession,
       })
-        .then(async (res) => {
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          return (await res.json()) as SessionCellJourneyBreakdownResponse;
-        })
         .then((data) => {
           setActivityCellBreakdown(data);
           openPanelOnTab('data');
@@ -2786,7 +2813,18 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
   const handleRefreshOfficialTransitFeeds = useCallback(async () => {
     try {
       const res = await fetch('/api/transit/refresh', { method: 'POST' });
-      const body = (await res.json()) as { ok?: boolean; error?: string; meta?: OldhamTransitDataset['meta'] };
+      const body = await safeParseJsonResponse<{
+        ok?: boolean;
+        error?: string;
+        meta?: OldhamTransitDataset['meta'];
+      }>(res);
+      if (!body) {
+        return {
+          ok: false,
+          message:
+            'Live TfGM/NaPTAN feed refresh requires the Node.js server backend. The pre-bundled official Oldham timetable snapshot is active on this static deployment.',
+        };
+      }
       if (!res.ok || !body.ok) {
         return {
           ok: false,
@@ -2795,6 +2833,7 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
             'Could not fetch official TfGM / NaPTAN feeds directly. Download the ZIP/CSV files and use local import below.',
         };
       }
+      resetClientTransitCaches();
       scheduleCacheRef.current.clear();
       await loadTransitDataset();
       return {
@@ -2837,7 +2876,14 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
             },
             body: buf,
           });
-          const upBody = (await upRes.json()) as { ok?: boolean; error?: string };
+          const upBody = await safeParseJsonResponse<{ ok?: boolean; error?: string }>(upRes);
+          if (!upBody) {
+            return {
+              ok: false,
+              message:
+                'Local GTFS/TXC ZIP upload requires the Node.js server backend. This static deployment uses the pre-bundled official Oldham timetable snapshot.',
+            };
+          }
           if (!upRes.ok || !upBody.ok) {
             return {
               ok: false,
@@ -2847,18 +2893,19 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         }
 
         const runRes = await fetch('/api/transit/run-import', { method: 'POST' });
-        const runBody = (await runRes.json()) as {
+        const runBody = await safeParseJsonResponse<{
           ok?: boolean;
           error?: string;
           meta?: OldhamTransitDataset['meta'];
-        };
-        if (!runRes.ok || !runBody.ok) {
+        }>(runRes);
+        if (!runBody || !runRes.ok || !runBody.ok) {
           return {
             ok: false,
-            message: runBody.error || 'Import processing failed.',
+            message: runBody?.error || 'Import processing failed.',
           };
         }
 
+        resetClientTransitCaches();
         scheduleCacheRef.current.clear();
         await loadTransitDataset();
         return {
@@ -3191,24 +3238,7 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     setScheduleLoading(true);
     setScheduleError(null);
 
-    fetch(`/api/transit/schedule?date=${encodeURIComponent(simDate)}`, {
-      cache: 'no-store',
-      signal: controller.signal,
-    })
-      .then(async (res) => {
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-        const ct = res.headers.get('content-type') ?? '';
-        if (!ct.includes('application/json')) {
-          throw new Error('Schedule endpoint did not return valid JSON');
-        }
-        const parsed = (await res.json()) as DailySimulationScheduleResponse;
-        if (!parsed || !Array.isArray(parsed.trips)) {
-          throw new Error('Invalid schedule payload');
-        }
-        return parsed;
-      })
+    fetchDailySchedule(simDate, controller.signal)
       .then((data) => {
         scheduleCacheRef.current.set(simDate, data);
         setDailySchedule(data);
@@ -3351,27 +3381,15 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     setSelectedAccessCell(null);
     setSelectedAccessJourney(null);
 
-    fetch('/api/transit/access/heatmap', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+    fetchAccessHeatmap(
+      {
         place: accessPlace,
         direction: accessDirection,
         date: accessDate,
         departureTimeSec: accessDepartureTimeSec,
-      }),
-      signal: controller.signal,
-    })
-      .then(async (res) => {
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-        const ct = res.headers.get('content-type') ?? '';
-        if (!ct.includes('application/json')) {
-          throw new Error('Unexpected response format');
-        }
-        return (await res.json()) as AccessHeatmapResponse;
-      })
+      },
+      controller.signal
+    )
       .then((data) => {
         setAccessHeatmap(data);
         setAccessError(null);
@@ -3424,22 +3442,14 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         openPanelOnTab('layers');
       }
 
-      fetch('/api/transit/access/journey', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          place: accessPlace,
-          direction: accessDirection,
-          date: accessDate,
-          departureTimeSec: accessDepartureTimeSec,
-          cellLat: cell.lat,
-          cellLng: cell.lng,
-        }),
+      fetchAccessJourney({
+        place: accessPlace,
+        direction: accessDirection,
+        date: accessDate,
+        departureTimeSec: accessDepartureTimeSec,
+        cellLat: cell.lat,
+        cellLng: cell.lng,
       })
-        .then(async (res) => {
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          return (await res.json()) as AccessJourneyBreakdownResponse;
-        })
         .then((data) => {
           setSelectedAccessJourney(data);
         })
