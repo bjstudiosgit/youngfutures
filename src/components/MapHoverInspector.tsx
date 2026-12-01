@@ -28,6 +28,33 @@ import {
   type LowIncomeMeasureId,
 } from '../lib/lowIncome2025Metrics';
 import {
+  DISABILITY_MEASURE_MAP,
+  SEND_MEASURE_MAP,
+  type DisabilityAreaSummary,
+  type DisabilitySendDomain,
+  type SchoolSendAreaSummary,
+} from '../lib/disabilitySendMetrics';
+import {
+  FSM_PHASE_OPTIONS,
+  GENDER_AGE_BAND_MAP,
+  type FsmAreaSummary,
+  type GenderAreaSummary,
+  type LgbtqAreaSummary,
+} from '../lib/additionalDemographicMetrics';
+import {
+  POP_PROJ_AGE_BAND_MAP,
+  YOUNG_CARERS_AGE_MAP,
+  YOUNG_CARERS_INTENSITY_OPTIONS,
+  type PopProjAreaSummary,
+  type YoungCarersAreaSummary,
+} from '../lib/projectionsAndCarersMetrics';
+import type { OldhamParkSite } from '../data/oldhamParksOpenSpaceData';
+import type { OldhamLibraryBranch } from '../data/oldhamLibrariesData';
+import {
+  OPEN_SPACE_TYPOLOGY_MAP,
+  type ParksOpenSpaceAreaSummary,
+} from '../lib/parksOpenSpaceMetrics';
+import {
   formatDfeCell,
   getNeetBandStyle,
   type ExclusionsPeriodId,
@@ -124,6 +151,8 @@ export interface MapHoverInspectorProps {
   hoveredEducationHasSharedOffer: boolean;
   hoveredOfferVenue: ExistingOfferVenueWithOffers | null;
   hoveredAsylumVenue: PublicSupportVenue | null;
+  hoveredParkSite?: OldhamParkSite | null;
+  hoveredLibrary?: OldhamLibraryBranch | null;
 }
 
 function InspectorTableShell({
@@ -343,6 +372,8 @@ export const MapHoverInspector: React.FC<MapHoverInspectorProps> = ({
   hoveredEducationHasSharedOffer,
   hoveredOfferVenue,
   hoveredAsylumVenue,
+  hoveredParkSite,
+  hoveredLibrary,
 }) => {
   // 1. Activities Gap Map / Round-Trip Cell hover
   if (activitiesOverlayVisible && activityHoveredCell) {
@@ -787,12 +818,157 @@ export const MapHoverInspector: React.FC<MapHoverInspectorProps> = ({
           row={{
             id: 'asylum-district',
             label: 'Support venue location',
-            context: 'Home Office total (30 Jun 2026) is borough-wide',
+            context: 'Home Office Sep 2026 total (775) & 25 UASC are borough-wide',
             countValue: hoveredAsylumVenue.district,
-            pctValue: '733',
+            pctValue: '775',
             pctSub: 'Oldham total',
             pctColorClass: 'text-amber-700',
             swatchHex: '#d97706',
+          }}
+        />
+      </InspectorTableShell>
+    );
+  }
+
+  // 7b. Park / Open Space / Youth Facility site hover
+  if (hoveredParkSite) {
+    const catLabel =
+      hoveredParkSite.category === 'skate_youth'
+        ? 'Skatepark / Youth facility'
+        : hoveredParkSite.category === 'country_park'
+          ? 'Country Park / Countryside'
+          : hoveredParkSite.category === 'nature_reserve'
+            ? 'Nature Reserve'
+            : 'Park / Open Space';
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker={`Hover preview · ${catLabel}`}
+        title={hoveredParkSite.name}
+        subtitle={`${hoveredParkSite.wardName} · ${hoveredParkSite.district} District`}
+        swatchHex={
+          hoveredParkSite.category === 'skate_youth'
+            ? '#d97706'
+            : hoveredParkSite.category === 'country_park' ||
+                hoveredParkSite.category === 'nature_reserve'
+              ? '#115e59'
+              : '#059669'
+        }
+        col2Label="Detail"
+        col3Label="Audit / Status"
+        footerHint="Click pin to focus · Ownership, access & youth facilities"
+      >
+        <InspectorTableRow
+          row={{
+            id: 'park-owner-access',
+            label: 'Ownership & access',
+            context: hoveredParkSite.access,
+            countValue: hoveredParkSite.ownership,
+            pctValue:
+              hoveredParkSite.qualityScore !== null
+                ? `Q ${hoveredParkSite.qualityScore}/100`
+                : 'Open',
+            pctSub:
+              hoveredParkSite.qualityBand
+                ? `${hoveredParkSite.qualityBand} (OSS)`
+                : 'Public space',
+            pctColorClass: 'text-emerald-700',
+            swatchHex: '#059669',
+          }}
+        />
+        <InspectorTableRow
+          row={{
+            id: 'park-youth-facilities',
+            label: 'Youth & park facilities',
+            context: hoveredParkSite.facilities.join(' · '),
+            countValue: `${hoveredParkSite.facilities.length}`,
+            countSub: hoveredParkSite.facilities.length === 1 ? 'feature' : 'features',
+            pctValue:
+              hoveredParkSite.valueScore !== null
+                ? `V ${hoveredParkSite.valueScore}`
+                : hoveredParkSite.hasSkatePark
+                  ? 'Skate'
+                  : hoveredParkSite.hasPlayArea
+                    ? 'Play'
+                    : 'Green',
+            pctSub: hoveredParkSite.valueBand ? `${hoveredParkSite.valueBand} value` : 'Youth asset',
+            pctColorClass: 'text-teal-700',
+            swatchHex: '#0d9488',
+          }}
+        />
+      </InspectorTableShell>
+    );
+  }
+
+  // 7c. Oldham Library branch hover
+  if (hoveredLibrary) {
+    const tierLabel =
+      hoveredLibrary.status === 'temp_relocated'
+        ? 'Temporary Relocation (Works)'
+        : hoveredLibrary.tier === 'central'
+          ? 'Central Library'
+          : hoveredLibrary.tier === 'hub_branch'
+            ? 'District Hub Library'
+            : 'Community Branch Library';
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker={`Hover preview · Oldham Libraries · ${tierLabel}`}
+        title={hoveredLibrary.name}
+        subtitle={`${hoveredLibrary.address}, ${hoveredLibrary.postcode} · ${hoveredLibrary.wardName}`}
+        swatchHex={
+          hoveredLibrary.status === 'temp_relocated'
+            ? '#d97706'
+            : hoveredLibrary.tier === 'central'
+              ? '#3730a3'
+              : hoveredLibrary.tier === 'hub_branch'
+                ? '#2563eb'
+                : '#0ea5e9'
+        }
+        col2Label="Detail"
+        col3Label="Status"
+        footerHint="Click pin to focus · Postcode, hours, accessibility & youth activities"
+      >
+        <InspectorTableRow
+          row={{
+            id: 'lib-hours',
+            label: 'Opening times',
+            context: hoveredLibrary.openingHoursSummary,
+            countValue: `${hoveredLibrary.weeklyHours}h/wk`,
+            countSub: hoveredLibrary.openWeekdayEvening ? 'Evening 7pm+' : 'Daytime only',
+            pctValue: hoveredLibrary.status === 'temp_relocated' ? 'Temp' : 'Open',
+            pctSub: hoveredLibrary.postcode,
+            pctColorClass:
+              hoveredLibrary.status === 'temp_relocated' ? 'text-amber-700' : 'text-indigo-700',
+            swatchHex: '#4338ca',
+          }}
+        />
+        <InspectorTableRow
+          row={{
+            id: 'lib-access',
+            label: 'Accessibility',
+            context: hoveredLibrary.accessibilityNote,
+            countValue: hoveredLibrary.accessStatus === 'step_free' ? 'Step-free' : 'Steps',
+            pctValue: hoveredLibrary.accessStatus === 'step_free' ? 'Accessible' : 'Flagged',
+            pctSub: hoveredLibrary.accessStatus === 'step_free' ? 'entrance' : 'steps to door',
+            pctColorClass:
+              hoveredLibrary.accessStatus === 'step_free' ? 'text-emerald-700' : 'text-amber-700',
+            swatchHex: hoveredLibrary.accessStatus === 'step_free' ? '#059669' : '#d97706',
+          }}
+        />
+        <InspectorTableRow
+          row={{
+            id: 'lib-youth',
+            label: 'Youth & family offer',
+            context: hoveredLibrary.youthActivities.join(' · '),
+            countValue: `${hoveredLibrary.youthActivities.length + hoveredLibrary.familyAndDigitalActivities.length}`,
+            countSub: 'activities',
+            pctValue: hoveredLibrary.hasYouthClub ? 'Youth club' : 'Study/PCs',
+            pctSub: hoveredLibrary.offerMatrixRef.split(' ')[0],
+            pctColorClass: hoveredLibrary.hasYouthClub ? 'text-blue-700' : 'text-slate-700',
+            swatchHex: '#2563eb',
           }}
         />
       </InspectorTableShell>
@@ -896,7 +1072,7 @@ export function buildEthnicityHoverRow(params: {
     const largest = summary.largestBroadGroup;
     return {
       id: 'ethnicity',
-      label: 'Ethnicity (Census 2021)',
+      label: 'Ethnicity Profile',
       context: `Composition · ${ageLabel}`,
       countValue: formatCount(summary.denominator),
       countSub: largest ? `${formatCount(largest.count)} ${largest.compactLabel}` : undefined,
@@ -960,6 +1136,190 @@ export function buildLowIncomeHoverRow(params: {
     pctSub: 'rate',
     pctColorClass: 'text-amber-700',
     swatchHex: '#d97706',
+  };
+}
+
+export function buildDisabilitySendHoverRow(params: {
+  domain: DisabilitySendDomain;
+  disabilitySummary: DisabilityAreaSummary | null;
+  sendSummary: SchoolSendAreaSummary | null;
+}): HoverInspectorMetricRow | null {
+  const { domain, disabilitySummary, sendSummary } = params;
+  if (domain === 'disability') {
+    if (!disabilitySummary) return null;
+    const mCfg = DISABILITY_MEASURE_MAP[disabilitySummary.measure];
+    return {
+      id: 'disability-send',
+      label: 'Disability & SEND · Resident',
+      context: `Census 2021 TS038 · ${mCfg.shortLabel}`,
+      countValue: formatCount(disabilitySummary.count),
+      countSub: `of ${formatCount(disabilitySummary.totalResidents)}`,
+      pctValue: `${disabilitySummary.ratePct.toFixed(1)}%`,
+      pctSub: disabilitySummary.oldhamRateRank ? `#${disabilitySummary.oldhamRateRank}/20` : 'of area',
+      pctColorClass: 'text-purple-800',
+      swatchHex: '#7e22ce',
+    };
+  }
+
+  if (!sendSummary) return null;
+  const sCfg = SEND_MEASURE_MAP[sendSummary.measure];
+  return {
+    id: 'disability-send',
+    label: 'Disability & SEND · Schools',
+    context: `DfE Jan 2026 · ${sCfg.shortLabel} (${sendSummary.schoolCount} schools)`,
+    countValue: formatCount(sendSummary.count),
+    countSub: `of ${formatCount(sendSummary.totalPupils)} roll`,
+    pctValue: `${sendSummary.ratePct.toFixed(1)}%`,
+    pctSub: sendSummary.oldhamRateRank ? `#${sendSummary.oldhamRateRank}/20` : 'of roll',
+    pctColorClass: 'text-purple-800',
+    swatchHex: '#7e22ce',
+  };
+}
+
+export function buildGenderHoverRow(summary: GenderAreaSummary | null): HoverInspectorMetricRow | null {
+  if (!summary) return null;
+  const ageCfg = GENDER_AGE_BAND_MAP[summary.ageBand];
+  return {
+    id: 'gender-profile',
+    label: 'Gender profile',
+    context: `ONS Mid-2024 · ${ageCfg.shortLabel} (F ${summary.femalePct.toFixed(1)}% / M ${summary.malePct.toFixed(1)}%)`,
+    countValue: `${formatCount(summary.femaleCount)} F`,
+    countSub: `${formatCount(summary.maleCount)} M`,
+    pctValue:
+      summary.measure === 'sex_ratio'
+        ? `${summary.malesPer100Females.toFixed(1)}`
+        : `${summary.value.toFixed(1)}%`,
+    pctSub: summary.measure === 'sex_ratio' ? 'M/100F' : summary.measure === 'female_share' ? 'female' : 'male',
+    pctColorClass: summary.measure === 'male_share' ? 'text-sky-800' : 'text-pink-800',
+    swatchHex: summary.measure === 'male_share' ? '#0369a1' : '#be185d',
+  };
+}
+
+export function buildLgbtqHoverRow(summary: LgbtqAreaSummary | null): HoverInspectorMetricRow | null {
+  if (!summary) return null;
+  const isSo = summary.domain === 'sexual_orientation';
+  return {
+    id: 'lgbtq-estimates',
+    label: isSo ? 'LGBTQ+ · Sexual orientation' : 'LGBTQ+ · Gender identity',
+    context: `Census 2021 ${isSo ? 'TS077' : 'TS078'} · ages 16+`,
+    countValue: formatCount(summary.count),
+    countSub: `of ${formatCount(summary.total16Plus)}`,
+    pctValue: `${summary.ratePct.toFixed(2)}%`,
+    pctSub: summary.oldhamRateRank ? `#${summary.oldhamRateRank}/20` : 'of 16+',
+    pctColorClass: 'text-fuchsia-800',
+    swatchHex: '#a21caf',
+  };
+}
+
+export function buildFsmHoverRow(summary: FsmAreaSummary | null): HoverInspectorMetricRow | null {
+  if (!summary) return null;
+  const phaseLabel = FSM_PHASE_OPTIONS.find((p) => p.id === summary.phase)?.shortLabel ?? 'All';
+  return {
+    id: 'free-school-meals',
+    label: 'Free school meals',
+    context: `DfE Jan 2026 · ${phaseLabel} (${summary.schoolCount} schools)`,
+    countValue: summary.pupils > 0 ? formatCount(summary.fsmCount) : '—',
+    countSub: summary.pupils > 0 ? `of ${formatCount(summary.pupils)} roll` : 'no schools',
+    pctValue: summary.pupils > 0 ? `${summary.fsmRatePct.toFixed(1)}%` : '—',
+    pctSub: summary.oldhamRateRank ? `#${summary.oldhamRateRank}/20` : 'of roll',
+    pctColorClass: 'text-orange-800',
+    swatchHex: '#c2410c',
+  };
+}
+
+export function buildPopProjectionsHoverRow(
+  summary: PopProjAreaSummary | null
+): HoverInspectorMetricRow | null {
+  if (!summary) return null;
+  const band = POP_PROJ_AGE_BAND_MAP[summary.ageBand].shortLabel;
+  const sign = summary.changePct > 0 ? '+' : '';
+  const deltaSign = summary.deltaCount > 0 ? '+' : '';
+  return {
+    id: 'pop-projections',
+    label: `Population proj. (${summary.targetYear})`,
+    context: `ONS 2022 SNPP · ${band} (2024: ${formatCount(summary.base2024Count)})`,
+    countValue: formatCount(summary.projectedCount),
+    countSub: `${deltaSign}${formatCount(summary.deltaCount)}`,
+    pctValue: `${sign}${summary.changePct.toFixed(1)}%`,
+    pctSub: 'vs 2024',
+    pctColorClass:
+      summary.changePct > 0.3
+        ? 'text-teal-700'
+        : summary.changePct < -0.3
+          ? 'text-rose-700'
+          : 'text-slate-700',
+    swatchHex: '#4338ca',
+  };
+}
+
+export function buildYoungCarersHoverRow(
+  summary: YoungCarersAreaSummary | null
+): HoverInspectorMetricRow | null {
+  if (!summary) return null;
+  const ageLbl = YOUNG_CARERS_AGE_MAP[summary.ageGroup].shortLabel;
+  const intLbl =
+    YOUNG_CARERS_INTENSITY_OPTIONS.find((i) => i.id === summary.intensity)?.shortLabel ?? 'All';
+  return {
+    id: 'young-carers',
+    label: 'Young carers',
+    context: `Census 2021 RM113 · ${ageLbl} · ${intLbl}`,
+    countValue: formatCount(summary.count),
+    countSub: `of ${formatCount(summary.totalResidents)}`,
+    pctValue: `${summary.ratePct.toFixed(2)}%`,
+    pctSub: summary.oldhamRateRank ? `#${summary.oldhamRateRank}/20` : 'prevalence',
+    pctColorClass: 'text-amber-800',
+    swatchHex: '#b45309',
+  };
+}
+
+export function buildParksOpenSpaceHoverRow(
+  summary: ParksOpenSpaceAreaSummary | null
+): HoverInspectorMetricRow | null {
+  if (!summary) return null;
+  const meta = OPEN_SPACE_TYPOLOGY_MAP[summary.typology];
+  const r = summary.activeRecord;
+  const gap = r.surplus2021;
+  return {
+    id: 'parks-open-space',
+    label: `Parks & open space`,
+    context: `OSS 2022 · ${meta.shortLabel} (${formatCount(r.count)} sites, ${r.areaHa.toFixed(1)} Ha)`,
+    countValue: `${r.haPer1000_2021.toFixed(2)}`,
+    countSub: 'ha / 1,000',
+    pctValue:
+      gap !== null
+        ? `${gap > 0 ? '+' : ''}${gap.toFixed(2)}`
+        : `Q ${summary.avgQualityScore}`,
+    pctSub: gap !== null ? 'vs std' : 'avg quality',
+    pctColorClass:
+      gap === null
+        ? 'text-emerald-700'
+        : gap < 0
+          ? 'text-rose-700'
+          : 'text-emerald-700',
+    swatchHex: '#15803d',
+  };
+}
+
+export function buildLibrariesHoverRow(
+  branchesInArea: OldhamLibraryBranch[],
+  totalFiltered: number
+): HoverInspectorMetricRow {
+  const youthCount = branchesInArea.filter((b) => b.hasYouthClub).length;
+  const eveningCount = branchesInArea.filter((b) => b.openWeekdayEvening).length;
+  const sharePct = totalFiltered > 0 ? (branchesInArea.length / totalFiltered) * 100 : 0;
+  return {
+    id: 'oldham-libraries',
+    label: 'Oldham Libraries',
+    context:
+      branchesInArea.length > 0
+        ? `${branchesInArea.map((b) => b.shortName).join(', ')} (${eveningCount} evening · ${youthCount} youth club)`
+        : 'No library branch located inside this area',
+    countValue: `${branchesInArea.length}`,
+    countSub: branchesInArea.length === 1 ? 'branch' : 'branches',
+    pctValue: totalFiltered > 0 ? `${sharePct.toFixed(0)}%` : '—',
+    pctSub: 'of network',
+    pctColorClass: branchesInArea.length > 0 ? 'text-indigo-700' : 'text-slate-400',
+    swatchHex: '#4338ca',
   };
 }
 

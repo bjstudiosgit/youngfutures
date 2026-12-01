@@ -118,6 +118,7 @@ import {
 import {
   ASYLUM_SUPPORT_VENUES,
   ASYLUM_VENUES_BY_ID,
+  OLDHAM_ASYLUM_SUPPORT_SEP_2026_TOTAL,
 } from '../data/asylumProvisionVenues';
 import {
   loadLayerPreferences,
@@ -273,6 +274,92 @@ import {
   type LowIncomeAreaSummary,
   type LowIncomeMeasureId,
 } from '../lib/lowIncome2025Metrics';
+import { OLDHAM_DISABILITY_SEND_DATA } from '../data/oldhamDisabilitySendData';
+import {
+  buildDisabilitySendChoroplethScale,
+  getDisabilityBoroughSummary,
+  getDisabilityDistrictSummary,
+  getDisabilityWardSummary,
+  getSchoolSendBoroughSummary,
+  getSchoolSendDistrictSummary,
+  getSchoolSendWardSummary,
+  type DisabilityAreaSummary,
+  type DisabilityMeasureId,
+  type DisabilitySendDomain,
+  type SchoolSendAreaSummary,
+  type SendMeasureId,
+} from '../lib/disabilitySendMetrics';
+import { OLDHAM_LGBTQ_2021_DATA } from '../data/oldhamLgbtq2021Data';
+import { OLDHAM_FSM_2026_DATA } from '../data/oldhamFsm2026Data';
+import {
+  OLDHAM_EARLY_HELP_CSC_DATA,
+  type EarlyHelpHubSite,
+} from '../data/oldhamEarlyHelpCscData';
+import {
+  buildFsmChoroplethScale,
+  buildGenderChoroplethScale,
+  buildLgbtqChoroplethScale,
+  getFsmBoroughSummary,
+  getFsmDistrictSummary,
+  getFsmWardSummary,
+  getGenderBoroughSummary,
+  getGenderDistrictSummary,
+  getGenderWardSummary,
+  getLgbtqBoroughSummary,
+  getLgbtqDistrictSummary,
+  getLgbtqWardSummary,
+  type FsmAreaSummary,
+  type FsmPhaseFilter,
+  type GenderAgeBandId,
+  type GenderAreaSummary,
+  type GenderMeasureId,
+  type LgbtqAreaSummary,
+  type LgbtqDomain,
+} from '../lib/additionalDemographicMetrics';
+import {
+  buildPopProjChoroplethScale,
+  buildYoungCarersChoroplethScale,
+  getPopProjBoroughSummary,
+  getPopProjDistrictSummary,
+  getPopProjWardSummary,
+  getYoungCarersBoroughSummary,
+  getYoungCarersDistrictSummary,
+  getYoungCarersWardSummary,
+  type PopProjAgeBandId,
+  type PopProjAreaSummary,
+  type PopProjTargetYear,
+  type PopProjViewMode,
+  type YoungCarersAgeGroup,
+  type YoungCarersAreaSummary,
+  type YoungCarersIntensity,
+} from '../lib/projectionsAndCarersMetrics';
+import { OLDHAM_POP_PROJECTIONS_2022_DATA } from '../data/oldhamPopProjections2022Data';
+import { OLDHAM_YOUNG_CARERS_DATA } from '../data/oldhamYoungCarersData';
+import {
+  OLDHAM_PARKS_OPEN_SPACE_DATA,
+  type OldhamParkSite,
+  type OpenSpaceTypologyId,
+} from '../data/oldhamParksOpenSpaceData';
+import {
+  buildParksChoroplethScale,
+  filterOldhamParkSites,
+  getParksBoroughSummary,
+  getParksDistrictSummary,
+  getParksMetricNumeric,
+  getParksWardSummary,
+  type OpenSpaceMetricMode,
+  type ParkPinFilter,
+  type ParksOpenSpaceAreaSummary,
+} from '../lib/parksOpenSpaceMetrics';
+import { ParksOpenSpaceOverlay } from './ParksOpenSpaceComponents';
+import {
+  OLDHAM_LIBRARIES_DATA,
+  filterOldhamLibraries,
+  type LibraryFilterMode,
+  type OldhamLibraryBranch,
+} from '../data/oldhamLibrariesData';
+import { LibrariesOverlay } from './LibrariesComponents';
+import { EarlyHelpCscOverlay } from './EarlyHelpCscOverlay';
 import { NeetOverlay } from './NeetOverlay';
 import {
   ExclusionsOverlay,
@@ -292,10 +379,18 @@ import {
 import {
   MapHoverInspector,
   buildDeprivationWardHoverRow,
+  buildDisabilitySendHoverRow,
   buildEthnicityHoverRow,
+  buildFsmHoverRow,
+  buildGenderHoverRow,
+  buildLgbtqHoverRow,
+  buildLibrariesHoverRow,
   buildLowIncomeHoverRow,
   buildNeetWardHoverRow,
+  buildParksOpenSpaceHoverRow,
+  buildPopProjectionsHoverRow,
   buildPopulationHoverRow,
+  buildYoungCarersHoverRow,
   formatExclusionsPeriodShort,
   getDistrictSwatchHex,
   type HoverInspectorMetricRow,
@@ -571,6 +666,13 @@ type PolygonShadingMode =
   | 'population'
   | 'deprivation'
   | 'ethnicity'
+  | 'disabilitySend'
+  | 'genderProfile'
+  | 'lgbtq'
+  | 'fsm'
+  | 'popProjections'
+  | 'youngCarers'
+  | 'parksOpenSpace'
   | 'lowIncome'
   | 'neet';
 
@@ -1030,8 +1132,23 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
   const [methodologyOpen, setMethodologyOpen] = useState<boolean>(false);
   const [dataCoverageOpen, setDataCoverageOpen] = useState<boolean>(false);
   const [enabledCoverageOverlays, setEnabledCoverageOverlays] = useState<Record<string, boolean>>({});
+  const [hoveredParkSite, setHoveredParkSite] = useState<OldhamParkSite | null>(null);
+  const [selectedParkSiteId, setSelectedParkSiteId] = useState<string>('');
+  const [hoveredLibrary, setHoveredLibrary] = useState<OldhamLibraryBranch | null>(null);
+  const [selectedLibraryId, setSelectedLibraryId] = useState<string>('');
   const [lastActivatedFillLayer, setLastActivatedFillLayer] = useState<
-    'districts' | 'deprivation' | 'ethnicity' | 'lowIncome' | 'neet'
+    | 'districts'
+    | 'deprivation'
+    | 'ethnicity'
+    | 'disabilitySend'
+    | 'genderProfile'
+    | 'lgbtq'
+    | 'fsm'
+    | 'popProjections'
+    | 'youngCarers'
+    | 'parksOpenSpace'
+    | 'lowIncome'
+    | 'neet'
   >('deprivation');
 
   const [panelOpen, setPanelOpen] = useState<boolean>(() =>
@@ -1064,6 +1181,15 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     if (prefs.population2024Visible) n += 1;
     if (prefs.deprivationVisible) n += 1;
     if (prefs.ethnicityVisible) n += 1;
+    if (prefs.disabilitySendVisible) n += 1;
+    if (prefs.genderProfileVisible) n += 1;
+    if (prefs.lgbtqVisible) n += 1;
+    if (prefs.fsmVisible) n += 1;
+    if (prefs.earlyHelpCscVisible) n += 1;
+    if (prefs.popProjectionsVisible) n += 1;
+    if (prefs.youngCarersVisible) n += 1;
+    if (prefs.parksOpenSpaceVisible) n += 1;
+    if (prefs.librariesVisible) n += 1;
     if (prefs.lowIncomeVisible) n += 1;
     if (prefs.neetVisible) n += 1;
     if (prefs.exclusionsVisible) n += 1;
@@ -1295,6 +1421,13 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     population2024Visible,
     deprivationVisible,
     ethnicityVisible,
+    disabilitySendVisible,
+    genderProfileVisible,
+    lgbtqVisible,
+    fsmVisible,
+    earlyHelpCscVisible,
+    popProjectionsVisible,
+    youngCarersVisible,
     lowIncomeVisible,
     neetVisible,
     neetPeriod,
@@ -1342,6 +1475,38 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     lowIncomeMeasure,
     lowIncomeGeography,
     lowIncomeMetric,
+    disabilitySendDomain,
+    disabilitySendDisabilityMeasure,
+    disabilitySendSendMeasure,
+    disabilitySendGeography,
+    disabilitySendMetric,
+    genderProfileMeasure,
+    genderProfileAgeBand,
+    genderProfileGeography,
+    lgbtqDomain,
+    lgbtqGeography,
+    lgbtqMetric,
+    fsmPhase,
+    fsmGeography,
+    fsmMetric,
+    popProjTargetYear,
+    popProjAgeBand,
+    popProjView,
+    popProjGeography,
+    youngCarersAgeGroup,
+    youngCarersIntensity,
+    youngCarersGeography,
+    youngCarersMetric,
+    parksOpenSpaceVisible,
+    parksTypology,
+    parksMetric,
+    parksGeography,
+    parksPinFilter,
+    parksShowPins,
+    parksShowPlaygrounds,
+    librariesVisible,
+    librariesFilter,
+    librariesShowCatchment,
   } = prefs;
 
   const activePopVintage: '2025' | '2024' | null = population2025Visible
@@ -1363,6 +1528,13 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     !showEthnicityDonuts &&
     (deprivationVisible ||
       ethnicityUsesPolygonFill ||
+      disabilitySendVisible ||
+      genderProfileVisible ||
+      lgbtqVisible ||
+      fsmVisible ||
+      popProjectionsVisible ||
+      youngCarersVisible ||
+      parksOpenSpaceVisible ||
       lowIncomeVisible ||
       (neetVisible && !publicTransportAccessVisible));
 
@@ -1371,10 +1543,28 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
       return 'neet';
     if (lastActivatedFillLayer === 'districts' && districtsVisible) return 'districts';
     if (lastActivatedFillLayer === 'ethnicity' && ethnicityUsesPolygonFill) return 'ethnicity';
+    if (lastActivatedFillLayer === 'disabilitySend' && disabilitySendVisible)
+      return 'disabilitySend';
+    if (lastActivatedFillLayer === 'genderProfile' && genderProfileVisible)
+      return 'genderProfile';
+    if (lastActivatedFillLayer === 'lgbtq' && lgbtqVisible) return 'lgbtq';
+    if (lastActivatedFillLayer === 'fsm' && fsmVisible) return 'fsm';
+    if (lastActivatedFillLayer === 'popProjections' && popProjectionsVisible)
+      return 'popProjections';
+    if (lastActivatedFillLayer === 'youngCarers' && youngCarersVisible) return 'youngCarers';
+    if (lastActivatedFillLayer === 'parksOpenSpace' && parksOpenSpaceVisible)
+      return 'parksOpenSpace';
     if (lastActivatedFillLayer === 'lowIncome' && lowIncomeVisible) return 'lowIncome';
     if (lastActivatedFillLayer === 'deprivation' && deprivationVisible) return 'deprivation';
     if (neetVisible && !publicTransportAccessVisible) return 'neet';
     if (deprivationVisible) return 'deprivation';
+    if (disabilitySendVisible) return 'disabilitySend';
+    if (genderProfileVisible) return 'genderProfile';
+    if (lgbtqVisible) return 'lgbtq';
+    if (fsmVisible) return 'fsm';
+    if (popProjectionsVisible) return 'popProjections';
+    if (youngCarersVisible) return 'youngCarers';
+    if (parksOpenSpaceVisible) return 'parksOpenSpace';
     if (lowIncomeVisible) return 'lowIncome';
     if (ethnicityUsesPolygonFill) return 'ethnicity';
     if (anyPopulationVisible) return 'population';
@@ -1390,9 +1580,23 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         ? activeGeography
         : polygonShadingMode === 'ethnicity'
           ? ethnicityGeography
-          : polygonShadingMode === 'lowIncome'
-            ? lowIncomeGeography
-            : 'wards';
+          : polygonShadingMode === 'disabilitySend'
+            ? disabilitySendGeography
+            : polygonShadingMode === 'genderProfile'
+              ? genderProfileGeography
+              : polygonShadingMode === 'lgbtq'
+                ? lgbtqGeography
+                : polygonShadingMode === 'fsm'
+                  ? fsmGeography
+                  : polygonShadingMode === 'popProjections'
+                    ? popProjGeography
+                    : polygonShadingMode === 'youngCarers'
+                      ? youngCarersGeography
+                      : polygonShadingMode === 'parksOpenSpace'
+                        ? parksGeography
+                        : polygonShadingMode === 'lowIncome'
+                          ? lowIncomeGeography
+                          : 'wards';
 
   const isDistrictOnlyMode =
     !deprivationVisible && activePolygonGeography === 'districts';
@@ -1683,6 +1887,452 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     lowIncomeScale,
   ]);
 
+  // --- Disability & SEND Prevalence summaries (ONS Census 2021 TS038/RM073 + DfE Jan 2026 SEND/EHCP) ---
+  const disabilityBoroughSummary = useMemo(
+    () => getDisabilityBoroughSummary(disabilitySendDisabilityMeasure),
+    [disabilitySendDisabilityMeasure]
+  );
+
+  const disabilityWardSummariesByCode = useMemo(() => {
+    const out: Record<string, DisabilityAreaSummary> = {};
+    for (const ward of WARDS) {
+      const s = getDisabilityWardSummary(ward.wardCode, disabilitySendDisabilityMeasure);
+      if (s) out[ward.wardCode] = s;
+    }
+    return out;
+  }, [disabilitySendDisabilityMeasure]);
+
+  const disabilityDistrictSummariesByName = useMemo(() => {
+    const out: Record<string, DisabilityAreaSummary> = {};
+    for (const dist of DISTRICTS) {
+      const s = getDisabilityDistrictSummary(dist.district, disabilitySendDisabilityMeasure);
+      if (s) out[dist.district] = s;
+    }
+    return out;
+  }, [disabilitySendDisabilityMeasure]);
+
+  const sendBoroughSummary = useMemo(
+    () => getSchoolSendBoroughSummary(disabilitySendSendMeasure),
+    [disabilitySendSendMeasure]
+  );
+
+  const sendWardSummariesByCode = useMemo(() => {
+    const out: Record<string, SchoolSendAreaSummary> = {};
+    for (const ward of WARDS) {
+      const s = getSchoolSendWardSummary(ward.wardCode, disabilitySendSendMeasure);
+      if (s) out[ward.wardCode] = s;
+    }
+    return out;
+  }, [disabilitySendSendMeasure]);
+
+  const sendDistrictSummariesByName = useMemo(() => {
+    const out: Record<string, SchoolSendAreaSummary> = {};
+    for (const dist of DISTRICTS) {
+      const s = getSchoolSendDistrictSummary(dist.district, disabilitySendSendMeasure);
+      if (s) out[dist.district] = s;
+    }
+    return out;
+  }, [disabilitySendSendMeasure]);
+
+  const disabilitySendScale: ChoroplethScale = useMemo(() => {
+    const getVal = (s: { ratePct: number; count: number } | undefined) =>
+      !s ? 0 : disabilitySendMetric === 'share' ? s.ratePct : s.count;
+
+    const values =
+      disabilitySendDomain === 'disability'
+        ? disabilitySendGeography === 'wards'
+          ? WARDS.map((w) => getVal(disabilityWardSummariesByCode[w.wardCode]))
+          : DISTRICTS.map((d) => getVal(disabilityDistrictSummariesByName[d.district]))
+        : disabilitySendGeography === 'wards'
+          ? WARDS.map((w) => getVal(sendWardSummariesByCode[w.wardCode]))
+          : DISTRICTS.map((d) => getVal(sendDistrictSummariesByName[d.district]));
+
+    return buildDisabilitySendChoroplethScale(values, disabilitySendMetric);
+  }, [
+    disabilitySendDomain,
+    disabilitySendGeography,
+    disabilitySendMetric,
+    disabilityWardSummariesByCode,
+    disabilityDistrictSummariesByName,
+    sendWardSummariesByCode,
+    sendDistrictSummariesByName,
+  ]);
+
+  const disabilitySendWardColorsByCode = useMemo(() => {
+    const colors: Record<string, string> = {};
+    for (const ward of WARDS) {
+      const s =
+        disabilitySendDomain === 'disability'
+          ? disabilitySendGeography === 'wards'
+            ? disabilityWardSummariesByCode[ward.wardCode]
+            : disabilityDistrictSummariesByName[ward.district]
+          : disabilitySendGeography === 'wards'
+            ? sendWardSummariesByCode[ward.wardCode]
+            : sendDistrictSummariesByName[ward.district];
+      const val = !s ? 0 : disabilitySendMetric === 'share' ? s.ratePct : s.count;
+      colors[ward.wardCode] = disabilitySendScale.getColor(val);
+    }
+    return colors;
+  }, [
+    disabilitySendDomain,
+    disabilitySendGeography,
+    disabilitySendMetric,
+    disabilityWardSummariesByCode,
+    disabilityDistrictSummariesByName,
+    sendWardSummariesByCode,
+    sendDistrictSummariesByName,
+    disabilitySendScale,
+  ]);
+
+  // --- Gender Profile (ONS Mid-2024 MYE) ---
+  const genderBoroughSummary = useMemo(
+    () => getGenderBoroughSummary(genderProfileAgeBand, genderProfileMeasure),
+    [genderProfileAgeBand, genderProfileMeasure]
+  );
+
+  const genderWardSummariesByCode = useMemo(() => {
+    const out: Record<string, GenderAreaSummary> = {};
+    for (const ward of WARDS) {
+      const s = getGenderWardSummary(ward.wardCode, genderProfileAgeBand, genderProfileMeasure);
+      if (s) out[ward.wardCode] = s;
+    }
+    return out;
+  }, [genderProfileAgeBand, genderProfileMeasure]);
+
+  const genderDistrictSummariesByName = useMemo(() => {
+    const out: Record<string, GenderAreaSummary> = {};
+    for (const dist of DISTRICTS) {
+      const s = getGenderDistrictSummary(dist.district, genderProfileAgeBand, genderProfileMeasure);
+      if (s) out[dist.district] = s;
+    }
+    return out;
+  }, [genderProfileAgeBand, genderProfileMeasure]);
+
+  const genderScale = useMemo(() => {
+    const values =
+      genderProfileGeography === 'wards'
+        ? WARDS.map((w) => genderWardSummariesByCode[w.wardCode]?.value ?? 0)
+        : DISTRICTS.map((d) => genderDistrictSummariesByName[d.district]?.value ?? 0);
+    return buildGenderChoroplethScale(values, genderProfileMeasure);
+  }, [
+    genderProfileGeography,
+    genderWardSummariesByCode,
+    genderDistrictSummariesByName,
+    genderProfileMeasure,
+  ]);
+
+  const genderWardColorsByCode = useMemo(() => {
+    const colors: Record<string, string> = {};
+    for (const ward of WARDS) {
+      const s =
+        genderProfileGeography === 'wards'
+          ? genderWardSummariesByCode[ward.wardCode]
+          : genderDistrictSummariesByName[ward.district];
+      colors[ward.wardCode] = genderScale.getColor(s?.value ?? 0);
+    }
+    return colors;
+  }, [
+    genderProfileGeography,
+    genderWardSummariesByCode,
+    genderDistrictSummariesByName,
+    genderScale,
+  ]);
+
+  // --- LGBTQ+ Estimates (ONS Census 2021 TS077 Sexual Orientation & TS078 Gender Identity) ---
+  const lgbtqBoroughSummary = useMemo(
+    () => getLgbtqBoroughSummary(lgbtqDomain),
+    [lgbtqDomain]
+  );
+
+  const lgbtqWardSummariesByCode = useMemo(() => {
+    const out: Record<string, LgbtqAreaSummary> = {};
+    for (const ward of WARDS) {
+      const s = getLgbtqWardSummary(ward.wardCode, lgbtqDomain);
+      if (s) out[ward.wardCode] = s;
+    }
+    return out;
+  }, [lgbtqDomain]);
+
+  const lgbtqDistrictSummariesByName = useMemo(() => {
+    const out: Record<string, LgbtqAreaSummary> = {};
+    for (const dist of DISTRICTS) {
+      const s = getLgbtqDistrictSummary(dist.district, lgbtqDomain);
+      if (s) out[dist.district] = s;
+    }
+    return out;
+  }, [lgbtqDomain]);
+
+  const lgbtqScale = useMemo(() => {
+    const values =
+      lgbtqGeography === 'wards'
+        ? WARDS.map((w) => {
+            const s = lgbtqWardSummariesByCode[w.wardCode];
+            return !s ? 0 : lgbtqMetric === 'share' ? s.ratePct : s.count;
+          })
+        : DISTRICTS.map((d) => {
+            const s = lgbtqDistrictSummariesByName[d.district];
+            return !s ? 0 : lgbtqMetric === 'share' ? s.ratePct : s.count;
+          });
+    return buildLgbtqChoroplethScale(values, lgbtqMetric);
+  }, [lgbtqGeography, lgbtqWardSummariesByCode, lgbtqDistrictSummariesByName, lgbtqMetric]);
+
+  const lgbtqWardColorsByCode = useMemo(() => {
+    const colors: Record<string, string> = {};
+    for (const ward of WARDS) {
+      const s =
+        lgbtqGeography === 'wards'
+          ? lgbtqWardSummariesByCode[ward.wardCode]
+          : lgbtqDistrictSummariesByName[ward.district];
+      const val = !s ? 0 : lgbtqMetric === 'share' ? s.ratePct : s.count;
+      colors[ward.wardCode] = lgbtqScale.getColor(val);
+    }
+    return colors;
+  }, [lgbtqGeography, lgbtqMetric, lgbtqWardSummariesByCode, lgbtqDistrictSummariesByName, lgbtqScale]);
+
+  // --- Free School Meals (DfE Jan 2026 School Census · SPC 2025/26) ---
+  const fsmBoroughSummary = useMemo(() => getFsmBoroughSummary(fsmPhase), [fsmPhase]);
+
+  const fsmWardSummariesByCode = useMemo(() => {
+    const out: Record<string, FsmAreaSummary> = {};
+    for (const ward of WARDS) {
+      const s = getFsmWardSummary(ward.wardCode, fsmPhase);
+      if (s) out[ward.wardCode] = s;
+    }
+    return out;
+  }, [fsmPhase]);
+
+  const fsmDistrictSummariesByName = useMemo(() => {
+    const out: Record<string, FsmAreaSummary> = {};
+    for (const dist of DISTRICTS) {
+      const s = getFsmDistrictSummary(dist.district, fsmPhase);
+      if (s) out[dist.district] = s;
+    }
+    return out;
+  }, [fsmPhase]);
+
+  const fsmScale = useMemo(() => {
+    const values =
+      fsmGeography === 'wards'
+        ? WARDS.map((w) => {
+            const s = fsmWardSummariesByCode[w.wardCode];
+            return !s || s.pupils <= 0 ? 0 : fsmMetric === 'share' ? s.fsmRatePct : s.fsmCount;
+          })
+        : DISTRICTS.map((d) => {
+            const s = fsmDistrictSummariesByName[d.district];
+            return !s || s.pupils <= 0 ? 0 : fsmMetric === 'share' ? s.fsmRatePct : s.fsmCount;
+          });
+    return buildFsmChoroplethScale(values, fsmMetric);
+  }, [fsmGeography, fsmWardSummariesByCode, fsmDistrictSummariesByName, fsmMetric]);
+
+  const fsmWardColorsByCode = useMemo(() => {
+    const colors: Record<string, string> = {};
+    for (const ward of WARDS) {
+      const s =
+        fsmGeography === 'wards'
+          ? fsmWardSummariesByCode[ward.wardCode]
+          : fsmDistrictSummariesByName[ward.district];
+      const val = !s || s.pupils <= 0 ? 0 : fsmMetric === 'share' ? s.fsmRatePct : s.fsmCount;
+      colors[ward.wardCode] = fsmScale.getColor(val);
+    }
+    return colors;
+  }, [fsmGeography, fsmMetric, fsmWardSummariesByCode, fsmDistrictSummariesByName, fsmScale]);
+
+  // --- Population Projections (ONS 2022-based SNPP · NM_2006_1 · 2024–2040) ---
+  const popProjBoroughSummary = useMemo(
+    () => getPopProjBoroughSummary(popProjTargetYear, popProjAgeBand),
+    [popProjTargetYear, popProjAgeBand]
+  );
+
+  const popProjWardSummariesByCode = useMemo(() => {
+    const out: Record<string, PopProjAreaSummary> = {};
+    for (const ward of WARDS) {
+      const s = getPopProjWardSummary(ward.wardCode, popProjTargetYear, popProjAgeBand, popProjView);
+      if (s) out[ward.wardCode] = s;
+    }
+    return out;
+  }, [popProjTargetYear, popProjAgeBand, popProjView]);
+
+  const popProjDistrictSummariesByName = useMemo(() => {
+    const out: Record<string, PopProjAreaSummary> = {};
+    for (const dist of DISTRICTS) {
+      const s = getPopProjDistrictSummary(dist.district, popProjTargetYear, popProjAgeBand);
+      if (s) out[dist.district] = s;
+    }
+    return out;
+  }, [popProjTargetYear, popProjAgeBand]);
+
+  const popProjScale = useMemo(() => {
+    const values =
+      popProjGeography === 'wards'
+        ? WARDS.map((w) => {
+            const s = popProjWardSummariesByCode[w.wardCode];
+            return !s ? 0 : popProjView === 'change_pct' ? s.changePct : s.projectedCount;
+          })
+        : DISTRICTS.map((d) => {
+            const s = popProjDistrictSummariesByName[d.district];
+            return !s ? 0 : popProjView === 'change_pct' ? s.changePct : s.projectedCount;
+          });
+    return buildPopProjChoroplethScale(values, popProjView);
+  }, [popProjGeography, popProjWardSummariesByCode, popProjDistrictSummariesByName, popProjView]);
+
+  const popProjWardColorsByCode = useMemo(() => {
+    const colors: Record<string, string> = {};
+    for (const ward of WARDS) {
+      const s =
+        popProjGeography === 'wards'
+          ? popProjWardSummariesByCode[ward.wardCode]
+          : popProjDistrictSummariesByName[ward.district];
+      const val = !s ? 0 : popProjView === 'change_pct' ? s.changePct : s.projectedCount;
+      colors[ward.wardCode] = popProjScale.getColor(val);
+    }
+    return colors;
+  }, [
+    popProjGeography,
+    popProjView,
+    popProjWardSummariesByCode,
+    popProjDistrictSummariesByName,
+    popProjScale,
+  ]);
+
+  // --- Young Carers (ONS Census 2021 RM113 · 142 LSOAs + DfE Jan 2026 SPC) ---
+  const youngCarersBoroughSummary = useMemo(
+    () => getYoungCarersBoroughSummary(youngCarersAgeGroup, youngCarersIntensity),
+    [youngCarersAgeGroup, youngCarersIntensity]
+  );
+
+  const youngCarersWardSummariesByCode = useMemo(() => {
+    const out: Record<string, YoungCarersAreaSummary> = {};
+    for (const ward of WARDS) {
+      const s = getYoungCarersWardSummary(ward.wardCode, youngCarersAgeGroup, youngCarersIntensity);
+      if (s) out[ward.wardCode] = s;
+    }
+    return out;
+  }, [youngCarersAgeGroup, youngCarersIntensity]);
+
+  const youngCarersDistrictSummariesByName = useMemo(() => {
+    const out: Record<string, YoungCarersAreaSummary> = {};
+    for (const dist of DISTRICTS) {
+      const s = getYoungCarersDistrictSummary(
+        dist.district,
+        youngCarersAgeGroup,
+        youngCarersIntensity
+      );
+      if (s) out[dist.district] = s;
+    }
+    return out;
+  }, [youngCarersAgeGroup, youngCarersIntensity]);
+
+  const youngCarersScale = useMemo(() => {
+    const values =
+      youngCarersGeography === 'wards'
+        ? WARDS.map((w) => {
+            const s = youngCarersWardSummariesByCode[w.wardCode];
+            return !s ? 0 : youngCarersMetric === 'share' ? s.ratePct : s.count;
+          })
+        : DISTRICTS.map((d) => {
+            const s = youngCarersDistrictSummariesByName[d.district];
+            return !s ? 0 : youngCarersMetric === 'share' ? s.ratePct : s.count;
+          });
+    return buildYoungCarersChoroplethScale(values, youngCarersMetric);
+  }, [
+    youngCarersGeography,
+    youngCarersWardSummariesByCode,
+    youngCarersDistrictSummariesByName,
+    youngCarersMetric,
+  ]);
+
+  const youngCarersWardColorsByCode = useMemo(() => {
+    const colors: Record<string, string> = {};
+    for (const ward of WARDS) {
+      const s =
+        youngCarersGeography === 'wards'
+          ? youngCarersWardSummariesByCode[ward.wardCode]
+          : youngCarersDistrictSummariesByName[ward.district];
+      const val = !s ? 0 : youngCarersMetric === 'share' ? s.ratePct : s.count;
+      colors[ward.wardCode] = youngCarersScale.getColor(val);
+    }
+    return colors;
+  }, [
+    youngCarersGeography,
+    youngCarersMetric,
+    youngCarersWardSummariesByCode,
+    youngCarersDistrictSummariesByName,
+    youngCarersScale,
+  ]);
+
+  // --- Parks & Open Spaces (Oldham Council Open Space Study 2022 + Green Infrastructure) ---
+  const parksBoroughSummary = useMemo(
+    () => getParksBoroughSummary(parksTypology),
+    [parksTypology]
+  );
+
+  const parksWardSummariesByCode = useMemo(() => {
+    const out: Record<string, ParksOpenSpaceAreaSummary> = {};
+    for (const ward of WARDS) {
+      const s = getParksWardSummary(ward.wardCode, parksTypology, parksMetric);
+      if (s) out[ward.wardCode] = s;
+    }
+    return out;
+  }, [parksTypology, parksMetric]);
+
+  const parksDistrictSummariesByName = useMemo(() => {
+    const out: Record<string, ParksOpenSpaceAreaSummary> = {};
+    for (const dist of DISTRICTS) {
+      const s = getParksDistrictSummary(dist.district, parksTypology);
+      if (s) out[dist.district] = s;
+    }
+    return out;
+  }, [parksTypology]);
+
+  const parksScale = useMemo(() => {
+    const values =
+      parksGeography === 'wards'
+        ? WARDS.map((w) => {
+            const s = parksWardSummariesByCode[w.wardCode];
+            return s ? getParksMetricNumeric(s.activeRecord, parksMetric) : 0;
+          })
+        : DISTRICTS.map((d) => {
+            const s = parksDistrictSummariesByName[d.district];
+            return s ? getParksMetricNumeric(s.activeRecord, parksMetric) : 0;
+          });
+    return buildParksChoroplethScale(values, parksMetric, parksTypology);
+  }, [
+    parksGeography,
+    parksWardSummariesByCode,
+    parksDistrictSummariesByName,
+    parksTypology,
+    parksMetric,
+  ]);
+
+  const parksWardColorsByCode = useMemo(() => {
+    const colors: Record<string, string> = {};
+    for (const ward of WARDS) {
+      const s =
+        parksGeography === 'wards'
+          ? parksWardSummariesByCode[ward.wardCode]
+          : parksDistrictSummariesByName[ward.district];
+      const val = s ? getParksMetricNumeric(s.activeRecord, parksMetric) : 0;
+      colors[ward.wardCode] = parksScale.getColor(val);
+    }
+    return colors;
+  }, [
+    parksGeography,
+    parksMetric,
+    parksWardSummariesByCode,
+    parksDistrictSummariesByName,
+    parksScale,
+  ]);
+
+  const filteredParkSites = useMemo(
+    () => filterOldhamParkSites(parksPinFilter),
+    [parksPinFilter]
+  );
+
+  const filteredLibraries = useMemo(
+    () => filterOldhamLibraries(librariesFilter),
+    [librariesFilter]
+  );
+
   const districtsWardColorsByCode = useMemo(() => {
     const colors: Record<string, string> = {};
     for (const ward of WARDS) {
@@ -1698,9 +2348,23 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         ? deprivationWardColorsByCode
         : polygonShadingMode === 'ethnicity'
           ? ethnicityWardColorsByCode
-          : polygonShadingMode === 'lowIncome'
-            ? lowIncomeWardColorsByCode
-            : populationWardColorsByCode;
+          : polygonShadingMode === 'disabilitySend'
+            ? disabilitySendWardColorsByCode
+            : polygonShadingMode === 'genderProfile'
+              ? genderWardColorsByCode
+              : polygonShadingMode === 'lgbtq'
+                ? lgbtqWardColorsByCode
+                : polygonShadingMode === 'fsm'
+                  ? fsmWardColorsByCode
+                  : polygonShadingMode === 'popProjections'
+                    ? popProjWardColorsByCode
+                    : polygonShadingMode === 'youngCarers'
+                      ? youngCarersWardColorsByCode
+                      : polygonShadingMode === 'parksOpenSpace'
+                        ? parksWardColorsByCode
+                        : polygonShadingMode === 'lowIncome'
+                          ? lowIncomeWardColorsByCode
+                          : populationWardColorsByCode;
 
   const activePolygonSelectedKey = isDistrictOnlyMode ? selectedDistrict : selectedWardCode;
 
@@ -2062,6 +2726,229 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     setPrefs((prev) => ({ ...prev, ethnicityVisible: next }));
   }, []);
 
+  const handleToggleDisabilitySendVisible = useCallback((next: boolean) => {
+    setHoveredKey(null);
+    if (next) setLastActivatedFillLayer('disabilitySend');
+    setPrefs((prev) => ({ ...prev, disabilitySendVisible: next }));
+  }, []);
+
+  const handleChangeDisabilitySendDomain = useCallback((next: DisabilitySendDomain) => {
+    setHoveredKey(null);
+    setPrefs((prev) => ({ ...prev, disabilitySendDomain: next }));
+  }, []);
+
+  const handleChangeDisabilitySendDisabilityMeasure = useCallback((next: DisabilityMeasureId) => {
+    setPrefs((prev) => ({ ...prev, disabilitySendDisabilityMeasure: next }));
+  }, []);
+
+  const handleChangeDisabilitySendSendMeasure = useCallback((next: SendMeasureId) => {
+    setPrefs((prev) => ({ ...prev, disabilitySendSendMeasure: next }));
+  }, []);
+
+  const handleChangeDisabilitySendGeography = useCallback((next: GeographyMode) => {
+    setHoveredKey(null);
+    setPrefs((prev) => ({ ...prev, disabilitySendGeography: next }));
+  }, []);
+
+  const handleChangeDisabilitySendMetric = useCallback((next: MetricMode) => {
+    setPrefs((prev) => ({ ...prev, disabilitySendMetric: next }));
+  }, []);
+
+  const handleToggleGenderProfileVisible = useCallback((next: boolean) => {
+    setHoveredKey(null);
+    if (next) setLastActivatedFillLayer('genderProfile');
+    setPrefs((prev) => ({ ...prev, genderProfileVisible: next }));
+  }, []);
+
+  const handleChangeGenderProfileMeasure = useCallback((next: GenderMeasureId) => {
+    setPrefs((prev) => ({ ...prev, genderProfileMeasure: next }));
+  }, []);
+
+  const handleChangeGenderProfileAgeBand = useCallback((next: GenderAgeBandId) => {
+    setPrefs((prev) => ({ ...prev, genderProfileAgeBand: next }));
+  }, []);
+
+  const handleChangeGenderProfileGeography = useCallback((next: GeographyMode) => {
+    setHoveredKey(null);
+    setPrefs((prev) => ({ ...prev, genderProfileGeography: next }));
+  }, []);
+
+  const handleToggleLgbtqVisible = useCallback((next: boolean) => {
+    setHoveredKey(null);
+    if (next) setLastActivatedFillLayer('lgbtq');
+    setPrefs((prev) => ({ ...prev, lgbtqVisible: next }));
+  }, []);
+
+  const handleChangeLgbtqDomain = useCallback((next: LgbtqDomain) => {
+    setHoveredKey(null);
+    setPrefs((prev) => ({ ...prev, lgbtqDomain: next }));
+  }, []);
+
+  const handleChangeLgbtqGeography = useCallback((next: GeographyMode) => {
+    setHoveredKey(null);
+    setPrefs((prev) => ({ ...prev, lgbtqGeography: next }));
+  }, []);
+
+  const handleChangeLgbtqMetric = useCallback((next: MetricMode) => {
+    setPrefs((prev) => ({ ...prev, lgbtqMetric: next }));
+  }, []);
+
+  const handleToggleFsmVisible = useCallback((next: boolean) => {
+    setHoveredKey(null);
+    if (next) setLastActivatedFillLayer('fsm');
+    setPrefs((prev) => ({ ...prev, fsmVisible: next }));
+  }, []);
+
+  const handleChangeFsmPhase = useCallback((next: FsmPhaseFilter) => {
+    setHoveredKey(null);
+    setPrefs((prev) => ({ ...prev, fsmPhase: next }));
+  }, []);
+
+  const handleChangeFsmGeography = useCallback((next: GeographyMode) => {
+    setHoveredKey(null);
+    setPrefs((prev) => ({ ...prev, fsmGeography: next }));
+  }, []);
+
+  const handleChangeFsmMetric = useCallback((next: MetricMode) => {
+    setPrefs((prev) => ({ ...prev, fsmMetric: next }));
+  }, []);
+
+  const handleToggleEarlyHelpCscVisible = useCallback((next: boolean) => {
+    setPrefs((prev) => ({ ...prev, earlyHelpCscVisible: next }));
+  }, []);
+
+  const handleFocusEarlyHelpHub = useCallback((hub: EarlyHelpHubSite) => {
+    mapCameraRef.current?.focusPosition({ lat: hub.lat, lng: hub.lng }, 15);
+  }, []);
+
+  const handleTogglePopProjectionsVisible = useCallback((next: boolean) => {
+    setHoveredKey(null);
+    if (next) setLastActivatedFillLayer('popProjections');
+    setPrefs((prev) => ({ ...prev, popProjectionsVisible: next }));
+  }, []);
+
+  const handleChangePopProjTargetYear = useCallback((next: PopProjTargetYear) => {
+    setPrefs((prev) => ({ ...prev, popProjTargetYear: next }));
+  }, []);
+
+  const handleChangePopProjAgeBand = useCallback((next: PopProjAgeBandId) => {
+    setPrefs((prev) => ({ ...prev, popProjAgeBand: next }));
+  }, []);
+
+  const handleChangePopProjView = useCallback((next: PopProjViewMode) => {
+    setPrefs((prev) => ({ ...prev, popProjView: next }));
+  }, []);
+
+  const handleChangePopProjGeography = useCallback((next: GeographyMode) => {
+    setHoveredKey(null);
+    setPrefs((prev) => ({ ...prev, popProjGeography: next }));
+  }, []);
+
+  const handleToggleYoungCarersVisible = useCallback((next: boolean) => {
+    setHoveredKey(null);
+    if (next) setLastActivatedFillLayer('youngCarers');
+    setPrefs((prev) => ({ ...prev, youngCarersVisible: next }));
+  }, []);
+
+  const handleChangeYoungCarersAgeGroup = useCallback((next: YoungCarersAgeGroup) => {
+    setPrefs((prev) => ({ ...prev, youngCarersAgeGroup: next }));
+  }, []);
+
+  const handleChangeYoungCarersIntensity = useCallback((next: YoungCarersIntensity) => {
+    setPrefs((prev) => ({ ...prev, youngCarersIntensity: next }));
+  }, []);
+
+  const handleChangeYoungCarersGeography = useCallback((next: GeographyMode) => {
+    setHoveredKey(null);
+    setPrefs((prev) => ({ ...prev, youngCarersGeography: next }));
+  }, []);
+
+  const handleChangeYoungCarersMetric = useCallback((next: MetricMode) => {
+    setPrefs((prev) => ({ ...prev, youngCarersMetric: next }));
+  }, []);
+
+  const handleToggleParksOpenSpaceVisible = useCallback((next: boolean) => {
+    setHoveredKey(null);
+    setHoveredParkSite(null);
+    if (!next) {
+      setSelectedParkSiteId('');
+    } else {
+      setLastActivatedFillLayer('parksOpenSpace');
+    }
+    setPrefs((prev) => ({ ...prev, parksOpenSpaceVisible: next }));
+  }, []);
+
+  const handleChangeParksTypology = useCallback((next: OpenSpaceTypologyId) => {
+    setPrefs((prev) => ({ ...prev, parksTypology: next }));
+  }, []);
+
+  const handleChangeParksMetric = useCallback((next: OpenSpaceMetricMode) => {
+    setPrefs((prev) => ({ ...prev, parksMetric: next }));
+  }, []);
+
+  const handleChangeParksGeography = useCallback((next: GeographyMode) => {
+    setHoveredKey(null);
+    setPrefs((prev) => ({ ...prev, parksGeography: next }));
+  }, []);
+
+  const handleChangeParksPinFilter = useCallback((next: ParkPinFilter) => {
+    setHoveredParkSite(null);
+    setPrefs((prev) => ({ ...prev, parksPinFilter: next }));
+  }, []);
+
+  const handleToggleParksShowPins = useCallback((next: boolean) => {
+    setHoveredParkSite(null);
+    if (!next) setSelectedParkSiteId('');
+    setPrefs((prev) => ({ ...prev, parksShowPins: next }));
+  }, []);
+
+  const handleToggleParksShowPlaygrounds = useCallback((next: boolean) => {
+    setPrefs((prev) => ({ ...prev, parksShowPlaygrounds: next }));
+  }, []);
+
+  const handleFocusParkSite = useCallback(
+    (site: OldhamParkSite) => {
+      setSelectedParkSiteId(site.id);
+      setHoveredParkSite(site);
+      if (site.wardCode) {
+        setSelectedDistrict('');
+        setSelectedWardCode(site.wardCode);
+      }
+      mapCameraRef.current?.focusPosition({ lat: site.lat, lng: site.lng }, 15);
+      openPanelOnTab('data');
+    },
+    [openPanelOnTab]
+  );
+
+  const handleToggleLibrariesVisible = useCallback((next: boolean) => {
+    setHoveredLibrary(null);
+    if (!next) setSelectedLibraryId('');
+    setPrefs((prev) => ({ ...prev, librariesVisible: next }));
+  }, []);
+
+  const handleChangeLibrariesFilter = useCallback((next: LibraryFilterMode) => {
+    setHoveredLibrary(null);
+    setPrefs((prev) => ({ ...prev, librariesFilter: next }));
+  }, []);
+
+  const handleToggleLibrariesShowCatchment = useCallback((next: boolean) => {
+    setPrefs((prev) => ({ ...prev, librariesShowCatchment: next }));
+  }, []);
+
+  const handleFocusLibrary = useCallback(
+    (branch: OldhamLibraryBranch) => {
+      setSelectedLibraryId(branch.id);
+      setHoveredLibrary(branch);
+      if (branch.wardCode) {
+        setSelectedDistrict('');
+        setSelectedWardCode(branch.wardCode);
+      }
+      mapCameraRef.current?.focusPosition({ lat: branch.lat, lng: branch.lng }, 15);
+      openPanelOnTab('data');
+    },
+    [openPanelOnTab]
+  );
+
   const handleToggleLowIncomeVisible = useCallback((next: boolean) => {
     setHoveredKey(null);
     if (next) setLastActivatedFillLayer('lowIncome');
@@ -2109,7 +2996,21 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
   }, []);
 
   const handleFocusPolygonLayer = useCallback(
-    (layer: 'districts' | 'deprivation' | 'ethnicity' | 'lowIncome' | 'neet') => {
+    (
+      layer:
+        | 'districts'
+        | 'deprivation'
+        | 'ethnicity'
+        | 'disabilitySend'
+        | 'genderProfile'
+        | 'lgbtq'
+        | 'fsm'
+        | 'popProjections'
+        | 'youngCarers'
+        | 'parksOpenSpace'
+        | 'lowIncome'
+        | 'neet'
+    ) => {
       setHoveredKey(null);
       setLastActivatedFillLayer(layer);
     },
@@ -2594,6 +3495,15 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
       population2024Visible: false,
       deprivationVisible: false,
       ethnicityVisible: false,
+      disabilitySendVisible: false,
+      genderProfileVisible: false,
+      lgbtqVisible: false,
+      fsmVisible: false,
+      earlyHelpCscVisible: false,
+      popProjectionsVisible: false,
+      youngCarersVisible: false,
+      parksOpenSpaceVisible: false,
+      librariesVisible: false,
       lowIncomeVisible: false,
       neetVisible: false,
       exclusionsVisible: false,
@@ -2615,6 +3525,10 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     setHoveredKey(null);
     setSelectedWardCode('');
     setSelectedDistrict('');
+    setHoveredParkSite(null);
+    setSelectedParkSiteId('');
+    setHoveredLibrary(null);
+    setSelectedLibraryId('');
     setHoveredExclusionPin(null);
     setSelectedExclusionUrn('');
     setHoveredVenueId(null);
@@ -3791,6 +4705,102 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
       }
     }
 
+    // 3b. Disability & SEND Prevalence (ONS Census 2021 TS038/RM073 + DfE Jan 2026 SEND/EHCP)
+    if (disabilitySendVisible) {
+      const disSummary = distRec
+        ? (disabilityDistrictSummariesByName[distRec.district] ?? null)
+        : wardRec
+          ? (disabilityWardSummariesByCode[wardRec.wardCode] ?? null)
+          : null;
+      const sendSummary = distRec
+        ? (sendDistrictSummariesByName[distRec.district] ?? null)
+        : wardRec
+          ? (sendWardSummariesByCode[wardRec.wardCode] ?? null)
+          : null;
+      const disSendRow = buildDisabilitySendHoverRow({
+        domain: disabilitySendDomain,
+        disabilitySummary: disSummary,
+        sendSummary,
+      });
+      if (disSendRow) {
+        rows.push(disSendRow);
+      }
+    }
+
+    // 3c. Gender Profile (ONS Mid-2024 MYE)
+    if (genderProfileVisible) {
+      const gSummary = distRec
+        ? (genderDistrictSummariesByName[distRec.district] ?? null)
+        : wardRec
+          ? (genderWardSummariesByCode[wardRec.wardCode] ?? null)
+          : null;
+      const gRow = buildGenderHoverRow(gSummary);
+      if (gRow) rows.push(gRow);
+    }
+
+    // 3d. LGBTQ+ Estimates (ONS Census 2021 TS077/TS078)
+    if (lgbtqVisible) {
+      const lSummary = distRec
+        ? (lgbtqDistrictSummariesByName[distRec.district] ?? null)
+        : wardRec
+          ? (lgbtqWardSummariesByCode[wardRec.wardCode] ?? null)
+          : null;
+      const lRow = buildLgbtqHoverRow(lSummary);
+      if (lRow) rows.push(lRow);
+    }
+
+    // 3e. Free School Meals (DfE Jan 2026 SPC)
+    if (fsmVisible) {
+      const fSummary = distRec
+        ? (fsmDistrictSummariesByName[distRec.district] ?? null)
+        : wardRec
+          ? (fsmWardSummariesByCode[wardRec.wardCode] ?? null)
+          : null;
+      const fRow = buildFsmHoverRow(fSummary);
+      if (fRow) rows.push(fRow);
+    }
+
+    // 3f. Population Projections (ONS 2022-based SNPP)
+    if (popProjectionsVisible) {
+      const pSummary = distRec
+        ? (popProjDistrictSummariesByName[distRec.district] ?? null)
+        : wardRec
+          ? (popProjWardSummariesByCode[wardRec.wardCode] ?? null)
+          : null;
+      const pRow = buildPopProjectionsHoverRow(pSummary);
+      if (pRow) rows.push(pRow);
+    }
+
+    // 3g. Young Carers (ONS Census 2021 RM113)
+    if (youngCarersVisible) {
+      const ycSummary = distRec
+        ? (youngCarersDistrictSummariesByName[distRec.district] ?? null)
+        : wardRec
+          ? (youngCarersWardSummariesByCode[wardRec.wardCode] ?? null)
+          : null;
+      const ycRow = buildYoungCarersHoverRow(ycSummary);
+      if (ycRow) rows.push(ycRow);
+    }
+
+    // 3h. Parks & Open Spaces (Oldham Open Space Study 2022)
+    if (parksOpenSpaceVisible) {
+      const parksSummary = distRec
+        ? (parksDistrictSummariesByName[distRec.district] ?? null)
+        : wardRec
+          ? (parksWardSummariesByCode[wardRec.wardCode] ?? null)
+          : null;
+      const parksRow = buildParksOpenSpaceHoverRow(parksSummary);
+      if (parksRow) rows.push(parksRow);
+    }
+
+    // 3i. Oldham Libraries (Central + 11 district branches)
+    if (librariesVisible) {
+      const areaLibs = filteredLibraries.filter(
+        (b) => areaWardCodes.has(b.wardCode) || areaWardNames.has(b.wardName)
+      );
+      rows.push(buildLibrariesHoverRow(areaLibs, filteredLibraries.length));
+    }
+
     // 4. Children in low-income families (DWP FYE 2025)
     if (lowIncomeVisible) {
       const lowIncSummary = distRec
@@ -4131,7 +5141,7 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
       rows.push({
         id: 'asylum-venues',
         label: 'Asylum support venues',
-        context: 'Mapped sites (733 total is borough-wide)',
+        context: `Mapped sites (${OLDHAM_ASYLUM_SUPPORT_SEP_2026_TOTAL} total & 25 UASC are borough-wide)`,
         countValue: `${venuesInArea}`,
         countSub: venuesInArea === 1 ? 'venue' : 'venues',
         pctValue: ASYLUM_SUPPORT_VENUES.length > 0 ? `${sharePct.toFixed(0)}%` : '—',
@@ -4189,6 +5199,32 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     ethnicityView,
     ethnicityGroup,
     ethnicityAgeBand,
+    disabilitySendVisible,
+    disabilitySendDomain,
+    disabilityDistrictSummariesByName,
+    disabilityWardSummariesByCode,
+    sendDistrictSummariesByName,
+    sendWardSummariesByCode,
+    genderProfileVisible,
+    genderDistrictSummariesByName,
+    genderWardSummariesByCode,
+    lgbtqVisible,
+    lgbtqDistrictSummariesByName,
+    lgbtqWardSummariesByCode,
+    fsmVisible,
+    fsmDistrictSummariesByName,
+    fsmWardSummariesByCode,
+    popProjectionsVisible,
+    popProjDistrictSummariesByName,
+    popProjWardSummariesByCode,
+    youngCarersVisible,
+    youngCarersDistrictSummariesByName,
+    youngCarersWardSummariesByCode,
+    parksOpenSpaceVisible,
+    parksDistrictSummariesByName,
+    parksWardSummariesByCode,
+    librariesVisible,
+    filteredLibraries,
     lowIncomeVisible,
     lowIncomeDistrictSummariesByName,
     lowIncomeWardSummariesByCode,
@@ -4814,6 +5850,32 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
             }
           }}
           onHoverWardCode={setHoveredKey}
+        />
+
+        {/* Early Help & CSC Family Hubs, District Hubs & MASH Front Door pins */}
+        <EarlyHelpCscOverlay visible={earlyHelpCscVisible} />
+
+        {/* Parks & Open Spaces: mapped parks, country parks, nature reserves, skateparks & public playgrounds */}
+        <ParksOpenSpaceOverlay
+          visible={parksOpenSpaceVisible}
+          showPins={parksShowPins}
+          showPlaygrounds={parksShowPlaygrounds}
+          sites={filteredParkSites}
+          selectedSiteId={selectedParkSiteId}
+          hoveredSiteId={hoveredParkSite?.id ?? null}
+          onHoverSite={setHoveredParkSite}
+          onSelectSite={handleFocusParkSite}
+        />
+
+        {/* Oldham Libraries: Central Library + 11 district/community branches & optional 800m walking catchment rings */}
+        <LibrariesOverlay
+          visible={librariesVisible}
+          branches={filteredLibraries}
+          showCatchment={librariesShowCatchment}
+          selectedLibraryId={selectedLibraryId}
+          hoveredLibraryId={hoveredLibrary?.id ?? null}
+          onHoverLibrary={setHoveredLibrary}
+          onSelectLibrary={handleFocusLibrary}
         />
 
         {/* Independent school-level Suspensions and exclusions heat map layer */}
@@ -5749,21 +6811,21 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         })}
       </div>
 
-      {/* Floating text-only map title (no bar, zero vertical space lost) */}
+      {/* Floating text-only map title positioned cleanly at bottom right (clear of Google Maps controls, attribution & mobile dock) */}
       {!accessPickPointMode && !outsideNotice && (
         <div
           className={`pointer-events-none absolute z-20 ${
             asylumVisible ? 'hidden md:flex' : 'flex'
-          } left-2.5 right-14 top-13 items-center md:left-[208px] md:right-[410px] md:top-3 md:justify-center xl:inset-x-0`}
+          } bottom-[76px] right-2.5 left-2.5 items-center justify-end md:bottom-6 md:left-auto md:right-14`}
         >
           <h1
-            className={`truncate text-[14px] font-bold tracking-tight whitespace-nowrap md:text-[17px] lg:text-[19px] ${
+            className={`truncate text-right text-[12px] font-bold tracking-tight whitespace-nowrap sm:text-[13px] md:text-[14.5px] lg:text-[15.5px] ${
               basemapMode === 'satellite'
-                ? 'text-white [text-shadow:0_1px_4px_rgba(15,23,42,0.9),0_0_12px_rgba(15,23,42,0.65)]'
-                : 'text-slate-900 [text-shadow:0_0_8px_rgba(255,255,255,0.98),0_1px_2px_rgba(255,255,255,0.95)]'
+                ? 'text-white [text-shadow:0_1px_4px_rgba(15,23,42,0.92),0_0_12px_rgba(15,23,42,0.7)]'
+                : 'text-slate-900 [text-shadow:0_0_8px_rgba(255,255,255,0.98),0_1px_2px_rgba(255,255,255,0.96)]'
             }`}
           >
-            Oldham - Young Futures Intelligence Hub
+            Oldham Council - Transformation Team - Bradley.Smith@oldham.gov.uk
           </h1>
         </div>
       )}
@@ -5776,9 +6838,9 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
           className="pointer-events-auto absolute left-2.5 right-14 top-13 z-10 flex items-center justify-between gap-2 rounded-lg border border-slate-200/90 bg-white/95 px-2.5 py-1.5 text-[11px] text-slate-800 shadow-sm backdrop-blur-sm md:hidden"
         >
           <span className="truncate font-semibold tabular-nums">
-            733 receiving Home Office asylum support
+            {OLDHAM_ASYLUM_SUPPORT_SEP_2026_TOTAL} Home Office asylum support · 25 UASC
           </span>
-          <span className="shrink-0 text-[10px] text-slate-500">30 Jun 2026</span>
+          <span className="shrink-0 text-[10px] text-slate-500">Sep 2026</span>
         </div>
       )}
 
@@ -5830,6 +6892,153 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         selectedWardEthnicitySummary={selectedWardEthnicitySummary}
         selectedDistrictEthnicitySummary={selectedDistrictEthnicitySummary}
         ethnicityScale={ethnicityScale}
+        disabilitySendVisible={disabilitySendVisible}
+        onToggleDisabilitySendVisible={handleToggleDisabilitySendVisible}
+        disabilitySendDomain={disabilitySendDomain}
+        onChangeDisabilitySendDomain={handleChangeDisabilitySendDomain}
+        disabilitySendDisabilityMeasure={disabilitySendDisabilityMeasure}
+        onChangeDisabilitySendDisabilityMeasure={handleChangeDisabilitySendDisabilityMeasure}
+        disabilitySendSendMeasure={disabilitySendSendMeasure}
+        onChangeDisabilitySendSendMeasure={handleChangeDisabilitySendSendMeasure}
+        disabilitySendGeography={disabilitySendGeography}
+        onChangeDisabilitySendGeography={handleChangeDisabilitySendGeography}
+        disabilitySendMetric={disabilitySendMetric}
+        onChangeDisabilitySendMetric={handleChangeDisabilitySendMetric}
+        disabilityBoroughSummary={disabilityBoroughSummary}
+        selectedWardDisabilitySummary={
+          selectedWardCode ? (disabilityWardSummariesByCode[selectedWardCode] ?? null) : null
+        }
+        selectedDistrictDisabilitySummary={
+          selectedDistrict ? (disabilityDistrictSummariesByName[selectedDistrict] ?? null) : null
+        }
+        sendBoroughSummary={sendBoroughSummary}
+        selectedWardSendSummary={
+          selectedWardCode ? (sendWardSummariesByCode[selectedWardCode] ?? null) : null
+        }
+        selectedDistrictSendSummary={
+          selectedDistrict ? (sendDistrictSummariesByName[selectedDistrict] ?? null) : null
+        }
+        disabilitySendScale={disabilitySendScale}
+        genderProfileVisible={genderProfileVisible}
+        onToggleGenderProfileVisible={handleToggleGenderProfileVisible}
+        genderProfileMeasure={genderProfileMeasure}
+        onChangeGenderProfileMeasure={handleChangeGenderProfileMeasure}
+        genderProfileAgeBand={genderProfileAgeBand}
+        onChangeGenderProfileAgeBand={handleChangeGenderProfileAgeBand}
+        genderProfileGeography={genderProfileGeography}
+        onChangeGenderProfileGeography={handleChangeGenderProfileGeography}
+        genderBoroughSummary={genderBoroughSummary}
+        selectedWardGenderSummary={
+          selectedWardCode ? (genderWardSummariesByCode[selectedWardCode] ?? null) : null
+        }
+        selectedDistrictGenderSummary={
+          selectedDistrict ? (genderDistrictSummariesByName[selectedDistrict] ?? null) : null
+        }
+        genderScale={genderScale}
+        lgbtqVisible={lgbtqVisible}
+        onToggleLgbtqVisible={handleToggleLgbtqVisible}
+        lgbtqDomain={lgbtqDomain}
+        onChangeLgbtqDomain={handleChangeLgbtqDomain}
+        lgbtqGeography={lgbtqGeography}
+        onChangeLgbtqGeography={handleChangeLgbtqGeography}
+        lgbtqMetric={lgbtqMetric}
+        onChangeLgbtqMetric={handleChangeLgbtqMetric}
+        lgbtqBoroughSummary={lgbtqBoroughSummary}
+        selectedWardLgbtqSummary={
+          selectedWardCode ? (lgbtqWardSummariesByCode[selectedWardCode] ?? null) : null
+        }
+        selectedDistrictLgbtqSummary={
+          selectedDistrict ? (lgbtqDistrictSummariesByName[selectedDistrict] ?? null) : null
+        }
+        lgbtqScale={lgbtqScale}
+        fsmVisible={fsmVisible}
+        onToggleFsmVisible={handleToggleFsmVisible}
+        fsmPhase={fsmPhase}
+        onChangeFsmPhase={handleChangeFsmPhase}
+        fsmGeography={fsmGeography}
+        onChangeFsmGeography={handleChangeFsmGeography}
+        fsmMetric={fsmMetric}
+        onChangeFsmMetric={handleChangeFsmMetric}
+        fsmBoroughSummary={fsmBoroughSummary}
+        selectedWardFsmSummary={
+          selectedWardCode ? (fsmWardSummariesByCode[selectedWardCode] ?? null) : null
+        }
+        selectedDistrictFsmSummary={
+          selectedDistrict ? (fsmDistrictSummariesByName[selectedDistrict] ?? null) : null
+        }
+        fsmScale={fsmScale}
+        earlyHelpCscVisible={earlyHelpCscVisible}
+        onToggleEarlyHelpCscVisible={handleToggleEarlyHelpCscVisible}
+        onFocusEarlyHelpHub={handleFocusEarlyHelpHub}
+        popProjectionsVisible={popProjectionsVisible}
+        onTogglePopProjectionsVisible={handleTogglePopProjectionsVisible}
+        popProjTargetYear={popProjTargetYear}
+        onChangePopProjTargetYear={handleChangePopProjTargetYear}
+        popProjAgeBand={popProjAgeBand}
+        onChangePopProjAgeBand={handleChangePopProjAgeBand}
+        popProjView={popProjView}
+        onChangePopProjView={handleChangePopProjView}
+        popProjGeography={popProjGeography}
+        onChangePopProjGeography={handleChangePopProjGeography}
+        popProjBoroughSummary={popProjBoroughSummary}
+        selectedWardPopProjSummary={
+          selectedWardCode ? (popProjWardSummariesByCode[selectedWardCode] ?? null) : null
+        }
+        selectedDistrictPopProjSummary={
+          selectedDistrict ? (popProjDistrictSummariesByName[selectedDistrict] ?? null) : null
+        }
+        popProjScale={popProjScale}
+        youngCarersVisible={youngCarersVisible}
+        onToggleYoungCarersVisible={handleToggleYoungCarersVisible}
+        youngCarersAgeGroup={youngCarersAgeGroup}
+        onChangeYoungCarersAgeGroup={handleChangeYoungCarersAgeGroup}
+        youngCarersIntensity={youngCarersIntensity}
+        onChangeYoungCarersIntensity={handleChangeYoungCarersIntensity}
+        youngCarersGeography={youngCarersGeography}
+        onChangeYoungCarersGeography={handleChangeYoungCarersGeography}
+        youngCarersMetric={youngCarersMetric}
+        onChangeYoungCarersMetric={handleChangeYoungCarersMetric}
+        youngCarersBoroughSummary={youngCarersBoroughSummary}
+        selectedWardYoungCarersSummary={
+          selectedWardCode ? (youngCarersWardSummariesByCode[selectedWardCode] ?? null) : null
+        }
+        selectedDistrictYoungCarersSummary={
+          selectedDistrict ? (youngCarersDistrictSummariesByName[selectedDistrict] ?? null) : null
+        }
+        youngCarersScale={youngCarersScale}
+        parksOpenSpaceVisible={parksOpenSpaceVisible}
+        onToggleParksOpenSpaceVisible={handleToggleParksOpenSpaceVisible}
+        parksTypology={parksTypology}
+        onChangeParksTypology={handleChangeParksTypology}
+        parksMetric={parksMetric}
+        onChangeParksMetric={handleChangeParksMetric}
+        parksGeography={parksGeography}
+        onChangeParksGeography={handleChangeParksGeography}
+        parksPinFilter={parksPinFilter}
+        onChangeParksPinFilter={handleChangeParksPinFilter}
+        parksShowPins={parksShowPins}
+        onToggleParksShowPins={handleToggleParksShowPins}
+        parksShowPlaygrounds={parksShowPlaygrounds}
+        onToggleParksShowPlaygrounds={handleToggleParksShowPlaygrounds}
+        parksFilteredSiteCount={filteredParkSites.length}
+        parksBoroughSummary={parksBoroughSummary}
+        selectedWardParksSummary={
+          selectedWardCode ? (parksWardSummariesByCode[selectedWardCode] ?? null) : null
+        }
+        selectedDistrictParksSummary={
+          selectedDistrict ? (parksDistrictSummariesByName[selectedDistrict] ?? null) : null
+        }
+        parksScale={parksScale}
+        onFocusParkSite={handleFocusParkSite}
+        librariesVisible={librariesVisible}
+        onToggleLibrariesVisible={handleToggleLibrariesVisible}
+        librariesFilter={librariesFilter}
+        onChangeLibrariesFilter={handleChangeLibrariesFilter}
+        librariesShowCatchment={librariesShowCatchment}
+        onToggleLibrariesShowCatchment={handleToggleLibrariesShowCatchment}
+        filteredLibraries={filteredLibraries}
+        selectedLibraryId={selectedLibraryId}
+        onFocusLibrary={handleFocusLibrary}
         lowIncomeVisible={lowIncomeVisible}
         onToggleLowIncomeVisible={handleToggleLowIncomeVisible}
         lowIncomeMeasure={lowIncomeMeasure}
@@ -6333,7 +7542,7 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
                 Ranks and national deciles show relative deprivation across England&rsquo;s 6,793 wards (1 = most deprived) and are not percentages of children or residents in poverty. Source: Oldham Council JSNA 2025; neighbourhoods allocated to wards on a best-fit basis.
               </p>
               <p>
-                <strong className="text-slate-800">Ethnicity (Census 2021):</strong>{' '}
+                <strong className="text-slate-800">Ethnicity Profile:</strong>{' '}
                 ONS Census 2021 table RM032 (ethnic group × sex × age). Borough figures are official LTLA E08000004 totals (242,086 usual residents). Ward and district figures aggregate all 142 Oldham Census 2021 LSOAs via the official ONS{' '}
                 <span className="font-mono">LSOA21_WD24_LAD24_EW_LU</span> best-fit lookup (0 blocked areas). Unscaled Census 2021 counts only—school ethnicity shares and 2025 population scaling are not applied.{' '}
                 <a
@@ -6343,6 +7552,100 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
                   className="font-semibold text-blue-800 hover:underline"
                 >
                   ONS RM032
+                </a>
+                .
+              </p>
+              <p>
+                <strong className="text-slate-800">Disability &amp; SEND prevalence:</strong>{' '}
+                Combines two official datasets kept clearly distinct: (1) Resident Disability under the Equality Act from ONS Census 2021 table TS038 (all 142 Oldham LSOAs mapped to 20 May 2024 wards via{' '}
+                <span className="font-mono">LSOA21_WD24_LAD24_EW_LU</span>; Oldham LTLA 44,249 disabled, 18.3% vs 17.3% England) alongside youth &amp; adult age-by-sex rates from ONS table RM073; and (2) DfE Special Educational Needs in England 2025/26 (Jan 2026 school census across 124 Oldham LA schools: 9,475 Total SEND, 3,575 EHC Plans, 5,900 SEN Support, aggregated by school location across 123 in-borough schools + 1 cross-border school in the borough total) plus DfE Jan 2026 0–25 EHC Plans caseload (3,959 plans).{' '}
+                <a
+                  href={OLDHAM_DISABILITY_SEND_DATA.sources.onsTs038Url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-purple-800 hover:underline"
+                >
+                  ONS TS038
+                </a>
+                {' · '}
+                <a
+                  href={OLDHAM_DISABILITY_SEND_DATA.sources.dfeSenUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-purple-800 hover:underline"
+                >
+                  DfE SEN 2025/26
+                </a>
+                {' · '}
+                <a
+                  href={OLDHAM_DISABILITY_SEND_DATA.sources.dfeEhcpUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-purple-800 hover:underline"
+                >
+                  DfE EHC Plans 2026
+                </a>
+                .
+              </p>
+              <p>
+                <strong className="text-slate-800">Gender profile (ONS Mid-2024 MYE):</strong>{' '}
+                Official ONS Mid-2024 ward population estimates by sex and single year of age across all 20 May 2024 Oldham wards and 5 districts (Female share %, Male share %, and sex ratio — males per 100 females — across All ages, 10–18, 10–25, 16–24, and 8–25).
+              </p>
+              <p>
+                <strong className="text-slate-800">LGBTQ+ estimates (ONS Census 2021):</strong>{' '}
+                Official ONS Census 2021 tables TS077 (Sexual orientation, ages 16+: 4,180 / 2.23% LGB+ in Oldham vs 3.17% England; RM177 ages 16–24: 1,047 / 3.90%) and TS078 (Gender identity different from sex registered at birth, ages 16+: 1,302 / 0.70% vs 0.55% England; RM035 ages 16–24: 240 / 0.89%). Ward figures are population-weighted apportionments from all 34 Oldham MSOAs using official ONS LSOA TS001 counts and{' '}
+                <span className="font-mono">LSOA21_WD24_LAD24_EW_LU</span>.{' '}
+                <a
+                  href={OLDHAM_LGBTQ_2021_DATA.sources.onsTs077Url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-fuchsia-800 hover:underline"
+                >
+                  ONS TS077
+                </a>
+                {' · '}
+                <a
+                  href={OLDHAM_LGBTQ_2021_DATA.sources.onsTs078Url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-fuchsia-800 hover:underline"
+                >
+                  ONS TS078
+                </a>
+                .
+              </p>
+              <p>
+                <strong className="text-slate-800">Free school meals (DfE Jan 2026):</strong>{' '}
+                DfE Schools, Pupils and their Characteristics 2025/26 (Jan 2026 school census) covering 107 state-funded, special and PRU schools in Oldham (16,283 of 45,794 pupils eligible = 35.6% vs 26.5% England), aggregated by school ward across Primary, Secondary, and Special/AP phases.{' '}
+                <a
+                  href={OLDHAM_FSM_2026_DATA.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-orange-800 hover:underline"
+                >
+                  DfE SPC 2025/26
+                </a>
+                .
+              </p>
+              <p>
+                <strong className="text-slate-800">Early Help &amp; Children&rsquo;s Social Care:</strong>{' '}
+                Official DfE statutory local authority returns: Characteristics of Children in Need 2024/25 (2,653 CIN, 441 CPP, 4,196 referrals, 1,846 S47 enquiries, 543 ICPCs) and Children Looked After &amp; Care Leavers 2025/26 (622 CLA, 98/10k vs 69/10k England; 224 care leavers aged 19–21, 50% NEET), paired with 9 verified Oldham Best Start Family Hubs, District Early Help Hubs, and the MASH Front Door. Ward-level Early Help &amp; CSC caseloads are restricted to Oldham Council BI.{' '}
+                <a
+                  href={OLDHAM_EARLY_HELP_CSC_DATA.sources.dfeCinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-emerald-800 hover:underline"
+                >
+                  DfE CIN 2024/25
+                </a>
+                {' · '}
+                <a
+                  href={OLDHAM_EARLY_HELP_CSC_DATA.sources.dfeClaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-emerald-800 hover:underline"
+                >
+                  DfE CLA 2025/26
                 </a>
                 .
               </p>
@@ -6502,6 +7805,74 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
                 <span className="font-mono">/data/health-services/</span>. Ward labels denote
                 physical venue location only, not patient catchment.
               </p>
+              <p className="border-t border-slate-100 pt-2">
+                <strong className="font-semibold text-slate-900">
+                  Population Projections (ONS 2022-based SNPP):
+                </strong>{' '}
+                Official ONS Subnational Population Projections (<span className="font-mono">NM_2006_1</span>,
+                2022–2040) for Oldham (<span className="font-mono">E08000004</span>), North West and
+                England across youth age cohorts. Ward and district projections scale ONS Mid-2024
+                single-year-of-age profiles by Oldham&apos;s official ONS age-specific growth ratios.{' '}
+                <a
+                  href={OLDHAM_POP_PROJECTIONS_2022_DATA.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-indigo-800 hover:underline"
+                >
+                  ONS 2022-based SNPP
+                </a>
+                .
+              </p>
+              <p className="border-t border-slate-100 pt-2">
+                <strong className="font-semibold text-slate-900">
+                  Young Carers (ONS Census 2021 RM113 &amp; DfE Jan 2026):
+                </strong>{' '}
+                Unpaid care by age (5–15, 16–24, 5–24) and weekly hours aggregated directly from all{' '}
+                {OLDHAM_YOUNG_CARERS_DATA.lsoaCountTotal} Oldham LSOAs onto all 20 May 2024 wards
+                (ONS <span className="font-mono">NM_2213_1</span>), paired with DfE Jan 2026 School
+                Census young carers (173 pupils / 0.38% vs 1.08% England) and DfE CIN 2024/25
+                assessment factor (113 / 2.6%).
+              </p>
+              <p className="border-t border-slate-100 pt-2">
+                <strong className="font-semibold text-slate-900">
+                  Parks &amp; Open Spaces (Oldham Open Space Study 2022 &amp; Green Infrastructure):
+                </strong>{' '}
+                Ward and borough open space provision across all 9 typologies (1,159 sites, 1,578.09 Ha)
+                and 387 audited site Quality &amp; Value scores extracted directly from Oldham Council&apos;s
+                official Open Space Study 2022 (Appendix C &amp; Appendix F), paired with{' '}
+                {OLDHAM_PARKS_OPEN_SPACE_DATA.sites.length} mapped parks, country parks,
+                nature reserves and skateparks (ownership, access and verified youth facilities) plus{' '}
+                {OLDHAM_PARKS_OPEN_SPACE_DATA.playgrounds.length} public playgrounds verified inside
+                Oldham&apos;s 20 ward polygons.{' '}
+                <a
+                  href={OLDHAM_PARKS_OPEN_SPACE_DATA.openSpaceStudyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-emerald-800 hover:underline"
+                >
+                  Oldham Open Space Study 2022
+                </a>
+                .
+              </p>
+              <p className="border-t border-slate-100 pt-2">
+                <strong className="font-semibold text-slate-900">
+                  Oldham Libraries ({OLDHAM_LIBRARIES_DATA.checkedDate}):
+                </strong>{' '}
+                Oldham Central Library and all 11 district/community branches verified directly from
+                Oldham Council Heritage, Libraries &amp; Arts (postcodes, current opening times,
+                physical accessibility, live HLA youth &amp; family activities, Digital Offer, and
+                Royton Library&apos;s temporary relocation to Downey House{' '}
+                <span className="font-mono">OL2 5JS</span> during essential building works).{' '}
+                <a
+                  href={OLDHAM_LIBRARIES_DATA.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-indigo-800 hover:underline"
+                >
+                  Oldham HLA Local Libraries
+                </a>
+                .
+              </p>
               </div>
             </section>
           )}
@@ -6515,10 +7886,10 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
             className="pointer-events-auto hidden max-w-[264px] rounded-xl border border-slate-200/90 bg-white/95 px-3.5 py-2.5 text-slate-900 shadow-md backdrop-blur-sm md:block"
           >
             <p className="text-xs font-semibold leading-snug text-slate-900 tabular-nums">
-              733 people receiving Home Office asylum support in Oldham
+              {OLDHAM_ASYLUM_SUPPORT_SEP_2026_TOTAL} people receiving Home Office asylum support in Oldham
             </p>
             <p className="mt-1 text-[11px] leading-tight text-slate-500">
-              30 June 2026 · Borough total
+              30 Sep 2026 · 25 UASC in care (DfE Mar 2026)
             </p>
           </div>
         )}
@@ -6556,6 +7927,8 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
             )}
             hoveredOfferVenue={hoveredOfferVenue}
             hoveredAsylumVenue={hoveredVenue}
+            hoveredParkSite={hoveredParkSite}
+            hoveredLibrary={hoveredLibrary}
           />
         )}
       </div>
@@ -6620,9 +7993,9 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         </nav>
       )}
 
-      {/* Selected pin coordinates readout (kept clear of LayersPanel, mobile dock, and recenter controls) */}
+      {/* Selected pin coordinates readout (kept clear of LayersPanel, mobile dock, bottom-right title, and recenter controls) */}
       {selectedPoint && (
-        <div className="pointer-events-auto absolute bottom-24 left-2.5 z-10 flex items-center gap-2 rounded-lg bg-white/95 px-2.5 py-1.5 text-xs text-slate-800 shadow-md ring-1 ring-black/10 backdrop-blur-sm md:bottom-7 md:left-auto md:right-16 md:px-3 md:py-2">
+        <div className="pointer-events-auto absolute bottom-24 left-2.5 z-10 flex items-center gap-2 rounded-lg bg-white/95 px-2.5 py-1.5 text-xs text-slate-800 shadow-md ring-1 ring-black/10 backdrop-blur-sm md:bottom-14 md:left-auto md:right-16 md:px-3 md:py-2">
           <MapPin className="h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
           <div className="leading-tight">
             <div className="font-semibold text-slate-900">Selected Pin</div>

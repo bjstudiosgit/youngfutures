@@ -1,0 +1,218 @@
+﻿School attendance and persistent absence,,,,,,,,,,,,,,,,
+School absence,,Overview,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+Combined autumn and spring terms. Persistent = at least 10% of sessions missed. Severe = at least 50%. Use the Total characteristic and phase for the borough headline. School ward is establishment location. Source extract: Oldham-school-absence.csv.,Combined autumn and spring terms. Persistent = at least 10% of sessions missed. Severe = at least 50%. Use the Total characteristic and phase for the borough headline. School ward is establishment location. Source extract: Oldham-school-absence.csv.,Combined autumn and spring terms. Persistent = at least 10% of sessions missed. Severe = at least 50%. Use the Total characteristic and phase for the borough headline. School ward is establishment location. Source extract: Oldham-school-absence.csv.,Combined autumn and spring terms. Persistent = at least 10% of sessions missed. Severe = at least 50%. Use the Total characteristic and phase for the borough headline. School ward is establishment location. Source extract: Oldham-school-absence.csv.,Combined autumn and spring terms. Persistent = at least 10% of sessions missed. Severe = at least 50%. Use the Total characteristic and phase for the borough headline. School ward is establishment location. Source extract: Oldham-school-absence.csv.,Combined autumn and spring terms. Persistent = at least 10% of sessions missed. Severe = at least 50%. Use the Total characteristic and phase for the borough headline. School ward is establishment location. Source extract: Oldham-school-absence.csv.,Combined autumn and spring terms. Persistent = at least 10% of sessions missed. Severe = at least 50%. Use the Total characteristic and phase for the borough headline. School ward is establishment location. Source extract: Oldham-school-absence.csv.,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+DfE period code,Period basis,Phase,URN,School,School ward,School district,Map join status,Enrolments,Possible sessions,Sessions missed,Overall absence rate,Persistent absence enrolments,Persistent absence rate,Severe absence enrolments,Severe absence rate,DfE source URL
+202526,Autumn and spring term,Special,140388,Hollinwood Academy,Failsworth East,South,matched,272,"67,518","7,709",11.4%,88,32.4%,10,3.7%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105627,Beever Primary School,St Mary's,Central,matched,184,"44,906","2,514",5.6%,28,15.2%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,136825,St. Theresa's RC Primary School,,,unmatched,165,"39,640","1,938",4.9%,26,15.8%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,139651,Richmond Academy,Coldhurst,Central,matched,321,"72,739","4,518",6.2%,60,18.7%,3,0.9%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,142425,Freehold Community Academy,Werneth,West,matched,367,"88,998","5,423",6.1%,73,19.9%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,139704,Coppice Primary Academy,Medlock Vale,South,matched,424,"101,612","5,406",5.3%,72,17.0%,3,0.7%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,145537,Greenacres Primary Academy,Waterhead,East,matched,188,"46,144","2,046",4.4%,21,11.2%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,141333,Alt Academy,Alexandra,Central,matched,271,"65,643","3,406",5.2%,45,16.6%,1,0.4%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,141401,Westwood Academy,Coldhurst,Central,matched,181,"44,993","2,183",4.9%,23,12.7%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,142412,Northmoor Academy,Coldhurst,Central,matched,294,"67,618","4,767",7.0%,70,23.8%,9,3.1%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,137479,Oasis Academy Limeside,Hollinwood,South,matched,369,"86,240","5,153",6.0%,65,17.6%,3,0.8%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,142471,Lyndhurst Primary and Nursery School,Hollinwood,South,matched,370,"87,862","4,403",5.0%,48,13.0%,5,1.4%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,144025,Woodlands Primary Academy,St James',East,matched,235,"57,750","4,188",7.3%,50,21.3%,1,0.4%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,140100,Roundthorn Primary Academy,St Mary's,Central,matched,183,"45,167","2,373",5.3%,33,18.0%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,144507,Willowpark Primary Academy,St James',East,matched,172,"40,885","2,726",6.7%,40,23.3%,3,1.7%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,146670,St John's Church of England Primary School,Failsworth East,South,matched,218,"52,952","3,005",5.7%,38,17.4%,4,1.8%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,146767,Oasis Academy Clarksfield,Waterhead,East,matched,376,"89,076","5,322",6.0%,79,21.0%,8,2.1%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,147453,Medlock Valley Primary School,Medlock Vale,South,matched,283,"67,621","4,959",7.3%,65,23.0%,4,1.4%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,150121,Blackshaw Lane Primary & Nursery School,Royton South,North,matched,156,"37,748","2,388",6.3%,30,19.2%,1,0.6%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,150694,Alexandra Park Junior School,Alexandra,Central,matched,366,"87,600","4,055",4.6%,40,10.9%,2,0.5%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105638,Limehurst Community Primary School,Hollinwood,South,matched,260,"61,038","3,598",5.9%,43,16.5%,4,1.5%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,142550,Mayfield Primary School,St James',East,matched,320,"77,898","5,236",6.7%,66,20.6%,3,0.9%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,148848,Littlemoor Primary School,Waterhead,East,matched,267,"62,125","4,120",6.6%,52,19.5%,10,3.7%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105645,Glodwick Infant and Nursery School,St Mary's,Central,matched,184,"44,936","2,613",5.8%,29,15.8%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105648,Mills Hill Primary School,Chadderton North,West,matched,517,"129,584","6,796",5.2%,78,15.1%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105649,Mather Street Primary School,Failsworth West,South,matched,168,"41,886","3,070",7.3%,36,21.4%,1,0.6%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105656,South Failsworth Community Primary School,Failsworth West,South,matched,356,"88,906","4,134",4.6%,45,12.6%,1,0.3%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105658,Whitegate End Primary and Nursery School,Chadderton South,West,matched,190,"46,392","2,332",5.0%,28,14.7%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105659,Rushcroft Primary School,Crompton,North,matched,153,"37,238","1,748",4.7%,18,11.8%,1,0.7%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,146813,Fir Bank Primary School,Royton North,North,matched,181,"44,442","2,247",5.1%,27,14.9%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105663,Propps Hall Junior Infant and Nursery School,Failsworth West,South,matched,180,"44,450","1,832",4.1%,12,6.7%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105665,Diggle School,Saddleworth North,East,matched,151,"36,614","1,127",3.1%,8,5.3%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105666,Friezland Primary School,Saddleworth South,East,matched,84,"21,060",800,3.8%,5,6.0%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105667,Greenfield Primary School,Saddleworth South,East,matched,268,"68,142","3,229",4.7%,28,10.4%,4,1.5%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105668,Springhead Infant and Nursery School,Saddleworth West & Lees,East,matched,95,"23,604",850,3.6%,5,5.3%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105669,Delph Primary School,Saddleworth North,East,matched,181,"44,852","1,929",4.3%,17,9.4%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105670,Knowsley Junior School,Saddleworth West & Lees,East,matched,223,"54,803","2,763",5.0%,32,14.3%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105671,Buckstones Primary School,Shaw,North,matched,180,"45,802","1,612",3.5%,6,3.3%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,147368,Beal Vale Primary School,Shaw,North,matched,178,"43,120","2,239",5.2%,30,16.9%,1,0.6%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,146811,Thorp Primary School,Royton North,North,matched,165,"39,339","1,602",4.1%,15,9.1%,1,0.6%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,149609,Broadfield Primary School,Alexandra,Central,matched,275,"67,952","3,531",5.2%,39,14.2%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,140579,Greenhill Academy,St Mary's,Central,matched,382,"94,646","7,143",7.5%,95,24.9%,3,0.8%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105679,Horton Mill Community Primary School,St Mary's,Central,matched,185,"44,386","2,732",6.2%,32,17.3%,4,2.2%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105680,Burnley Brow Community School,Chadderton Central,West,matched,361,"91,410","4,793",5.2%,55,15.2%,1,0.3%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105686,Stanley Road Primary School,Chadderton South,West,matched,365,"86,604","3,914",4.5%,51,14.0%,2,0.5%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,133286,Crompton Primary School,Crompton,North,matched,176,"44,764","1,690",3.8%,18,10.2%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,133712,Yew Tree Community School,Chadderton South,West,matched,531,"128,872","7,586",5.9%,94,17.7%,2,0.4%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105688,Woodhouses Voluntary Primary School,Failsworth East,South,matched,115,"28,251","1,018",3.6%,6,5.2%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,144000,St Anne's CofE Lydgate Primary School,Saddleworth South,East,matched,179,"45,216","1,305",2.9%,2,1.1%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,140589,St Chad's Church of England Primary School,Saddleworth South,East,matched,203,"51,374","1,936",3.8%,18,8.9%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,152193,Holy Trinity CofE Dobcross Primary School,Saddleworth North,East,matched,174,"44,002","1,665",3.8%,9,5.2%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,151315,Thornham St. James CofE Primary School,Royton North,North,matched,173,"41,740","1,605",3.8%,12,6.9%,2,1.2%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105693,Christ Church CofE Primary School,Saddleworth North,East,matched,46,"10,909",566,5.2%,7,15.2%,1,2.2%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,150562,Hey-with-Zion Primary School,Saddleworth West & Lees,East,matched,243,"57,900","3,533",6.1%,35,14.4%,5,2.1%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105695,St Thomas Moorside CofE (VA) Primary School,St James',East,matched,189,"46,850","2,956",6.3%,32,16.9%,2,1.1%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,150014,St Thomas CofE Primary School,Werneth,West,matched,369,"88,006","4,087",4.6%,46,12.5%,4,1.1%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,150039,St Hugh's CofE Primary School,Alexandra,Central,matched,179,"42,691","2,957",6.9%,47,26.3%,5,2.8%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105700,St Agnes CofE Primary School,Saddleworth West & Lees,East,matched,92,"23,964","1,436",6.0%,19,20.7%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,151821,"Holy Rosary RC Primary School, a Voluntary Academy",Medlock Vale,South,matched,190,"46,136","2,716",5.9%,44,23.2%,1,0.5%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105702,St Hilda's CofE Primary School,Coldhurst,Central,matched,318,"75,208","4,055",5.4%,50,15.7%,5,1.6%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105703,St Martin's CofE Junior Infant and Nursery School,Medlock Vale,South,matched,189,"47,558","2,076",4.4%,22,11.6%,1,0.5%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105705,St Margaret's CofE Junior Infant and Nursery School,Hollinwood,South,matched,265,"65,256","3,892",6.0%,46,17.4%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105707,Christ Church CofE Primary School,Chadderton Central,West,matched,235,"61,318","2,476",4.0%,21,8.9%,1,0.4%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105708,St Luke's CofE Primary School,Chadderton Central,West,matched,182,"43,692","2,838",6.5%,41,22.5%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,151460,St Matthew's CofE Primary School,Chadderton North,West,matched,348,"86,104","4,235",4.9%,48,13.8%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105710,East Crompton St James CofE Primary School,Shaw,North,matched,170,"41,076","2,099",5.1%,25,14.7%,2,1.2%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105711,St Mary's CofE Primary School High Crompton,,,unmatched,184,"46,280","1,364",2.9%,7,3.8%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105714,St Thomas' Leesfield CofE Primary School,Saddleworth West & Lees,East,matched,177,"43,889","2,479",5.6%,33,18.6%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105715,St Anne's CofE (Aided) Primary School,,,unmatched,232,"57,766","2,939",5.1%,32,13.8%,1,0.4%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,142271,East Crompton St George's CofE School,Shaw,North,matched,124,"29,026","1,347",4.6%,17,13.7%,2,1.6%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105718,Corpus Christi RC Primary School,,,unmatched,271,"68,266","3,270",4.8%,37,13.7%,1,0.4%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105719,St Joseph's RC Junior Infant and Nursery School,,,unmatched,182,"46,868","1,773",3.8%,14,7.7%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,149868,"St Edwards Roman Catholic Primary, a Voluntary Academy",Saddleworth West & Lees,East,matched,199,"50,946","2,507",4.9%,25,12.6%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105721,Ss Aidan and Oswald's Roman Catholic Primary School,,,unmatched,329,"82,577","4,349",5.3%,49,14.9%,1,0.3%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,151822,"St Herbert's RC Primary School, a Voluntary Academy",Chadderton North,West,matched,261,"65,394","3,087",4.7%,27,10.3%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105723,Greenfield St Mary's CofE School,Saddleworth South,East,matched,144,"36,274","1,013",2.8%,6,4.2%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,135720,Holy Cross Ceva Primary School,Coldhurst,Central,matched,348,"86,361","5,684",6.6%,71,20.4%,6,1.7%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,149454,Holy Family RC Primary School,Hollinwood,South,matched,179,"42,276","2,657",6.3%,39,21.8%,5,2.8%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,105725,St Anne's RC Primary School,,,unmatched,183,"45,307","1,836",4.1%,17,9.3%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,151455,"St Patrick's RC Primary School, a Voluntary Academy",Werneth,West,matched,153,"38,205","1,830",4.8%,19,12.4%,2,1.3%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,151360,"St Mary's RC Primary School, a Voluntary Academy",Failsworth West,South,matched,354,"91,012","3,996",4.4%,41,11.6%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,151472,St. Paul's CofE Primary School,Royton North,North,matched,191,"48,688","2,920",6.0%,32,16.8%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,134784,Higher Failsworth Primary School,Failsworth East,South,matched,338,"82,386","4,274",5.2%,47,13.9%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,135258,Bare Trees Primary School,Chadderton Central,West,matched,529,"128,186","7,111",5.5%,82,15.5%,2,0.4%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,135341,Royton Hall Primary School,Royton South,North,matched,253,"62,580","3,067",4.9%,34,13.4%,0,0.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,140597,Werneth Primary School,Werneth,West,matched,369,"85,959","4,688",5.5%,62,16.8%,1,0.3%,DfE data catalogue
+202526,Autumn and spring term,State-funded primary,136223,Hodge Clough Primary School,St James',East,matched,359,"89,006","5,124",5.8%,59,16.4%,3,0.8%,DfE data catalogue
+202526,Autumn and spring term,State-funded secondary,144508,Waterhead Academy,Saddleworth North,East,matched,815,"190,856","15,840",8.3%,221,27.1%,28,3.4%,DfE data catalogue
+202526,Autumn and spring term,State-funded secondary,144627,Co-op Academy Failsworth,Failsworth East,South,matched,"1,457","337,852","29,644",8.8%,419,28.8%,37,2.5%,DfE data catalogue
+202526,Autumn and spring term,State-funded secondary,145723,Oasis Academy Leesbrook,St Mary's,Central,matched,"1,402","326,633","26,810",8.2%,376,26.8%,39,2.8%,DfE data catalogue
+202526,Autumn and spring term,State-funded secondary,146316,E-ACT Royton and Crompton Academy,Crompton,North,matched,"1,010","241,513","18,863",7.8%,197,19.5%,55,5.4%,DfE data catalogue
+202526,Autumn and spring term,State-funded secondary,137039,The Hathershaw College,Medlock Vale,South,matched,"1,072","256,947","22,862",8.9%,277,25.8%,28,2.6%,DfE data catalogue
+202526,Autumn and spring term,State-funded secondary,149137,The Brian Clarke Church of England Academy,Coldhurst,Central,matched,974,"236,402","11,661",4.9%,99,10.2%,16,1.6%,DfE data catalogue
+202526,Autumn and spring term,State-funded secondary,151361,Saddleworth School,Saddleworth South,East,matched,"1,468","362,397","33,113",9.1%,357,24.3%,57,3.9%,DfE data catalogue
+202526,Autumn and spring term,State-funded secondary,141248,North Chadderton School,Chadderton North,West,matched,"1,366","329,070","26,370",8.0%,313,22.9%,31,2.3%,DfE data catalogue
+202526,Autumn and spring term,State-funded secondary,151610,The Radclyffe School,Chadderton North,West,matched,"1,467","360,092","27,645",7.7%,318,21.7%,34,2.3%,DfE data catalogue
+202526,Autumn and spring term,State-funded secondary,137133,The Blue Coat CofE School,Coldhurst,Central,matched,"1,238","309,162","15,661",5.1%,129,10.4%,16,1.3%,DfE data catalogue
+202526,Autumn and spring term,State-funded secondary,137294,The Crompton House Church of England Academy,Crompton,North,matched,"1,600","396,206","25,007",6.3%,254,15.9%,35,2.2%,DfE data catalogue
+202526,Autumn and spring term,State-funded secondary,149461,"Saint John Henry Newman Roman Catholic College, A Voluntary Academy",Chadderton South,West,matched,"1,508","361,382","32,915",9.1%,377,25.0%,60,4.0%,DfE data catalogue
+202526,Autumn and spring term,State-funded secondary,136027,Oasis Academy Oldham,Hollinwood,South,matched,"1,513","336,246","32,112",9.6%,471,31.1%,80,5.3%,DfE data catalogue
+202526,Autumn and spring term,State-funded secondary,136115,E-ACT the Oldham Academy North,Royton North,North,matched,"1,301","306,779","20,414",6.7%,232,17.8%,32,2.5%,DfE data catalogue
+202526,Autumn and spring term,Special,143762,Halcyon Way School,Chadderton South,West,matched,124,"30,543","2,900",9.5%,41,33.1%,3,2.4%,DfE data catalogue
+202526,Autumn and spring term,Special,145922,The Springboard Project,Coldhurst,Central,matched,88,"19,928","8,951",44.9%,76,86.4%,44,50.0%,DfE data catalogue
+202526,Autumn and spring term,Special,143472,Spring Brook Academy,Failsworth West,South,matched,116,"28,002","8,095",28.9%,71,61.2%,32,27.6%,DfE data catalogue
+202526,Autumn and spring term,Special,143304,Kingfisher Special School,Chadderton South,West,matched,193,"47,893","4,749",9.9%,64,33.2%,1,0.5%,DfE data catalogue
+202526,Autumn and spring term,Special,138697,New Bridge School,Failsworth East,South,matched,495,"123,423","17,187",13.9%,208,42.0%,28,5.7%,DfE data catalogue
+202425,Autumn and spring term,Special,140388,Hollinwood Academy,Failsworth East,South,matched,263,"66,462","8,299",12.5%,96,36.5%,18,6.8%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105627,Beever Primary School,St Mary's,Central,matched,185,"47,032","2,955",6.3%,39,21.1%,2,1.1%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,136825,St. Theresa's RC Primary School,,,unmatched,176,"43,560","2,355",5.4%,35,19.9%,2,1.1%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,139651,Richmond Academy,Coldhurst,Central,matched,339,"78,524","5,809",7.4%,90,26.5%,4,1.2%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,142425,Freehold Community Academy,Werneth,West,matched,373,"96,122","5,431",5.7%,64,17.2%,1,0.3%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,139704,Coppice Primary Academy,Medlock Vale,South,matched,428,"110,628","5,969",5.4%,51,11.9%,3,0.7%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,145537,Greenacres Primary Academy,Waterhead,East,matched,191,"48,346","2,445",5.1%,26,13.6%,1,0.5%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,141333,Alt Academy,Alexandra,Central,matched,275,"69,122","4,344",6.3%,51,18.5%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,141401,Westwood Academy,Coldhurst,Central,matched,182,"45,794","2,549",5.6%,30,16.5%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,142412,Northmoor Academy,Coldhurst,Central,matched,318,"74,990","5,117",6.8%,71,22.3%,5,1.6%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,137479,Oasis Academy Limeside,Hollinwood,South,matched,356,"89,681","5,863",6.5%,74,20.8%,4,1.1%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,142471,Lyndhurst Primary and Nursery School,Hollinwood,South,matched,365,"93,258","4,664",5.0%,55,15.1%,2,0.5%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,144025,Woodlands Primary Academy,St James',East,matched,262,"65,832","3,728",5.7%,42,16.0%,9,3.4%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,140100,Roundthorn Primary Academy,St Mary's,Central,matched,186,"47,898","3,164",6.6%,32,17.2%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,144507,Willowpark Primary Academy,St James',East,matched,175,"43,968","2,554",5.8%,28,16.0%,2,1.1%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,146670,St John's Church of England Primary School,Failsworth East,South,matched,228,"57,797","3,084",5.3%,35,15.4%,2,0.9%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,146767,Oasis Academy Clarksfield,Waterhead,East,matched,372,"93,332","5,603",6.0%,60,16.1%,6,1.6%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,147453,Medlock Valley Primary School,Medlock Vale,South,matched,281,"67,546","4,432",6.6%,56,19.9%,7,2.5%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,150121,Blackshaw Lane Primary & Nursery School,Royton South,North,matched,161,"41,720","2,520",6.0%,27,16.8%,1,0.6%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,150694,Alexandra Park Junior School,Alexandra,Central,matched,365,"93,241","4,785",5.1%,52,14.2%,1,0.3%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105638,Limehurst Community Primary School,Hollinwood,South,matched,258,"66,106","3,643",5.5%,38,14.7%,2,0.8%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,142550,Mayfield Primary School,St James',East,matched,294,"75,756","4,853",6.4%,53,18.0%,1,0.3%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,148848,Littlemoor Primary School,Waterhead,East,matched,277,"68,618","4,828",7.0%,60,21.7%,4,1.4%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105645,Glodwick Infant and Nursery School,St Mary's,Central,matched,186,"47,929","3,250",6.8%,45,24.2%,5,2.7%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105648,Mills Hill Primary School,Chadderton North,West,matched,527,"137,669","6,543",4.8%,55,10.4%,1,0.2%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105649,Mather Street Primary School,Failsworth West,South,matched,177,"43,010","2,797",6.5%,39,22.0%,4,2.3%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105656,South Failsworth Community Primary School,Failsworth West,South,matched,352,"91,196","4,462",4.9%,33,9.4%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105658,Whitegate End Primary and Nursery School,Chadderton South,West,matched,183,"47,070","2,087",4.4%,14,7.7%,1,0.5%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105659,Rushcroft Primary School,Crompton,North,matched,153,"39,188","1,974",5.0%,22,14.4%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,146813,Fir Bank Primary School,Royton North,North,matched,182,"46,592","1,794",3.9%,10,5.5%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105663,Propps Hall Junior Infant and Nursery School,Failsworth West,South,matched,179,"46,418","1,987",4.3%,13,7.3%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105665,Diggle School,Saddleworth North,East,matched,156,"39,540","1,430",3.6%,6,3.8%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105666,Friezland Primary School,Saddleworth South,East,matched,80,"20,340",611,3.0%,5,6.3%,2,2.5%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105667,Greenfield Primary School,Saddleworth South,East,matched,252,"65,010","3,062",4.7%,29,11.5%,5,2.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105668,Springhead Infant and Nursery School,Saddleworth West & Lees,East,matched,89,"23,063",983,4.3%,10,11.2%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105669,Delph Primary School,Saddleworth North,East,matched,176,"46,732","1,869",4.0%,10,5.7%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105670,Knowsley Junior School,Saddleworth West & Lees,East,matched,269,"70,245","3,712",5.3%,42,15.6%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105671,Buckstones Primary School,Shaw,North,matched,180,"48,192","1,588",3.3%,10,5.6%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,147368,Beal Vale Primary School,Shaw,North,matched,175,"43,840","2,551",5.8%,33,18.9%,4,2.3%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,146811,Thorp Primary School,Royton North,North,matched,162,"40,962","1,881",4.6%,17,10.5%,1,0.6%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,149609,Broadfield Primary School,Alexandra,Central,matched,280,"71,155","4,347",6.1%,51,18.2%,3,1.1%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,140579,Greenhill Academy,St Mary's,Central,matched,382,"98,280","7,475",7.6%,101,26.4%,1,0.3%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105679,Horton Mill Community Primary School,St Mary's,Central,matched,184,"48,232","2,499",5.2%,27,14.7%,1,0.5%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105680,Burnley Brow Community School,Chadderton Central,West,matched,365,"94,729","4,609",4.9%,44,12.1%,2,0.5%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105686,Stanley Road Primary School,Chadderton South,West,matched,370,"93,020","4,207",4.5%,45,12.2%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,133286,Crompton Primary School,Crompton,North,matched,180,"46,914","2,078",4.4%,25,13.9%,1,0.6%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,133712,Yew Tree Community School,Chadderton South,West,matched,553,"139,840","9,108",6.5%,120,21.7%,4,0.7%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105688,Woodhouses Voluntary Primary School,Failsworth East,South,matched,116,"30,505","1,181",3.9%,11,9.5%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,144000,St Anne's CofE Lydgate Primary School,Saddleworth South,East,matched,180,"47,084","1,395",3.0%,5,2.8%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,140589,St Chad's Church of England Primary School,Saddleworth South,East,matched,225,"59,850","1,926",3.2%,18,8.0%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105691,Holy Trinity CofE Dobcross Primary School,,,unmatched,173,"45,663","1,643",3.6%,10,5.8%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105692,Thornham St James CofE Primary School,,,unmatched,169,"43,912","1,483",3.4%,10,5.9%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105693,Christ Church CofE Primary School,Saddleworth North,East,matched,58,"14,114",741,5.3%,8,13.8%,1,1.7%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,150562,Hey-with-Zion Primary School,Saddleworth West & Lees,East,matched,242,"61,628","3,528",5.7%,36,14.9%,2,0.8%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105695,St Thomas Moorside CofE (VA) Primary School,St James',East,matched,190,"48,974","3,496",7.1%,39,20.5%,5,2.6%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,150014,St Thomas CofE Primary School,Werneth,West,matched,371,"93,439","6,140",6.6%,78,21.0%,8,2.2%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,150039,St Hugh's CofE Primary School,Alexandra,Central,matched,182,"45,262","2,965",6.6%,43,23.6%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105700,St Agnes CofE Primary School,Saddleworth West & Lees,East,matched,97,"25,423","1,590",6.3%,21,21.6%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105701,Holy Rosary RC Junior Infant and Nursery School,,,unmatched,187,"50,984","2,477",4.9%,22,11.8%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105702,St Hilda's CofE Primary School,Coldhurst,Central,matched,329,"79,043","3,702",4.7%,37,11.2%,3,0.9%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105703,St Martin's CofE Junior Infant and Nursery School,Medlock Vale,South,matched,181,"49,006","2,581",5.3%,26,14.4%,2,1.1%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105705,St Margaret's CofE Junior Infant and Nursery School,Hollinwood,South,matched,269,"68,374","3,863",5.6%,50,18.6%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105707,Christ Church CofE Primary School,Chadderton Central,West,matched,235,"63,888","2,850",4.5%,25,10.6%,3,1.3%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105708,St Luke's CofE Primary School,Chadderton Central,West,matched,181,"48,006","3,112",6.5%,42,23.2%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105709,St Matthew's CofE Primary School,,,unmatched,349,"90,857","4,009",4.4%,36,10.3%,2,0.6%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105710,East Crompton St James CofE Primary School,Shaw,North,matched,173,"43,228","2,256",5.2%,26,15.0%,2,1.2%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105711,St Mary's CofE Primary School High Crompton,,,unmatched,183,"48,362","1,688",3.5%,11,6.0%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105714,St Thomas' Leesfield CofE Primary School,Saddleworth West & Lees,East,matched,184,"47,972","2,593",5.4%,29,15.8%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105715,St Anne's CofE (Aided) Primary School,,,unmatched,239,"60,692","2,988",4.9%,27,11.3%,3,1.3%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,142271,East Crompton St George's CofE School,Shaw,North,matched,141,"34,068","1,440",4.2%,10,7.1%,2,1.4%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105718,Corpus Christi RC Primary School,,,unmatched,293,"80,064","3,515",4.4%,31,10.6%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105719,St Joseph's RC Junior Infant and Nursery School,,,unmatched,181,"51,012","1,891",3.7%,11,6.1%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,149868,"St Edwards Roman Catholic Primary, a Voluntary Academy",Saddleworth West & Lees,East,matched,211,"59,008","2,997",5.1%,23,10.9%,1,0.5%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105721,Ss Aidan and Oswald's Roman Catholic Primary School,,,unmatched,334,"89,450","4,533",5.1%,45,13.5%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105722,St Herbert's RC School,,,unmatched,264,"73,054","3,227",4.4%,21,8.0%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105723,Greenfield St Mary's CofE School,Saddleworth South,East,matched,155,"39,315","1,334",3.4%,7,4.5%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,135720,Holy Cross Ceva Primary School,Coldhurst,Central,matched,362,"95,278","6,001",6.3%,72,19.9%,1,0.3%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,149454,Holy Family RC Primary School,Hollinwood,South,matched,169,"43,671","2,618",6.0%,26,15.4%,2,1.2%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,105725,St Anne's RC Primary School,,,unmatched,183,"49,200","2,178",4.4%,18,9.8%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,151455,"St Patrick's RC Primary School, a Voluntary Academy",Werneth,West,matched,173,"45,058","2,454",5.4%,26,15.0%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,151360,"St Mary's RC Primary School, a Voluntary Academy",Failsworth West,South,matched,362,"98,428","4,352",4.4%,32,8.8%,0,0.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,131848,St Paul's CofE Primary School,,,unmatched,199,"51,485","2,471",4.8%,25,12.6%,1,0.5%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,134784,Higher Failsworth Primary School,Failsworth East,South,matched,348,"88,768","4,421",5.0%,47,13.5%,7,2.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,135258,Bare Trees Primary School,Chadderton Central,West,matched,549,"138,459","8,061",5.8%,90,16.4%,9,1.6%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,135341,Royton Hall Primary School,Royton South,North,matched,265,"68,224","3,585",5.3%,34,12.8%,1,0.4%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,140597,Werneth Primary School,Werneth,West,matched,377,"91,422","6,560",7.2%,96,25.5%,6,1.6%,DfE data catalogue
+202425,Autumn and spring term,State-funded primary,136223,Hodge Clough Primary School,St James',East,matched,362,"93,722","4,895",5.2%,58,16.0%,3,0.8%,DfE data catalogue
+202425,Autumn and spring term,State-funded secondary,144508,Waterhead Academy,Saddleworth North,East,matched,"1,008","244,587","22,432",9.2%,292,29.0%,41,4.1%,DfE data catalogue
+202425,Autumn and spring term,State-funded secondary,144627,Co-op Academy Failsworth,Failsworth East,South,matched,"1,468","367,216","33,506",9.1%,398,27.1%,51,3.5%,DfE data catalogue
+202425,Autumn and spring term,State-funded secondary,145723,Oasis Academy Leesbrook,St Mary's,Central,matched,"1,307","318,894","25,241",7.9%,328,25.1%,22,1.7%,DfE data catalogue
+202425,Autumn and spring term,State-funded secondary,146316,E-ACT Royton and Crompton Academy,Crompton,North,matched,"1,043","252,021","18,382",7.3%,217,20.8%,39,3.7%,DfE data catalogue
+202425,Autumn and spring term,State-funded secondary,137039,The Hathershaw College,Medlock Vale,South,matched,"1,095","273,844","20,499",7.5%,278,25.4%,18,1.6%,DfE data catalogue
+202425,Autumn and spring term,State-funded secondary,149137,The Brian Clarke Church of England Academy,Coldhurst,Central,matched,728,"184,003","7,665",4.2%,62,8.5%,6,0.8%,DfE data catalogue
+202425,Autumn and spring term,State-funded secondary,105736,Saddleworth School,,,unmatched,"1,434","369,694","30,482",8.2%,301,21.0%,60,4.2%,DfE data catalogue
+202425,Autumn and spring term,State-funded secondary,141248,North Chadderton School,Chadderton North,West,matched,"1,380","350,218","27,769",7.9%,280,20.3%,34,2.5%,DfE data catalogue
+202425,Autumn and spring term,State-funded secondary,105738,The Radclyffe School,,,unmatched,"1,495","385,931","30,576",7.9%,339,22.7%,30,2.0%,DfE data catalogue
+202425,Autumn and spring term,State-funded secondary,137133,The Blue Coat CofE School,Coldhurst,Central,matched,"1,233","320,981","14,253",4.4%,116,9.4%,13,1.1%,DfE data catalogue
+202425,Autumn and spring term,State-funded secondary,137294,The Crompton House Church of England Academy,Crompton,North,matched,"1,617","420,127","27,240",6.5%,240,14.8%,40,2.5%,DfE data catalogue
+202425,Autumn and spring term,State-funded secondary,136432,Blessed John Henry Newman Roman Catholic College,,,unmatched,"1,522","388,332","32,857",8.5%,379,24.9%,53,3.5%,DfE data catalogue
+202425,Autumn and spring term,State-funded secondary,136027,Oasis Academy Oldham,Hollinwood,South,matched,"1,475","359,292","31,270",8.7%,353,23.9%,65,4.4%,DfE data catalogue
+202425,Autumn and spring term,State-funded secondary,136115,E-ACT the Oldham Academy North,Royton North,North,matched,"1,334","321,716","19,544",6.1%,205,15.4%,27,2.0%,DfE data catalogue
+202425,Autumn and spring term,Special,143762,Halcyon Way School,Chadderton South,West,matched,116,"29,334","3,050",10.4%,44,37.9%,2,1.7%,DfE data catalogue
+202425,Autumn and spring term,Special,145922,The Springboard Project,Coldhurst,Central,matched,81,"19,477","9,302",47.8%,73,90.1%,42,51.9%,DfE data catalogue
+202425,Autumn and spring term,Special,143472,Spring Brook Academy,Failsworth West,South,matched,118,"29,565","7,784",26.3%,71,60.2%,27,22.9%,DfE data catalogue
+202425,Autumn and spring term,Special,143304,Kingfisher Special School,Chadderton South,West,matched,183,"47,351","4,270",9.0%,55,30.1%,1,0.5%,DfE data catalogue
+202425,Autumn and spring term,Special,138697,New Bridge School,Failsworth East,South,matched,505,"131,829","16,282",12.4%,174,34.5%,25,5.0%,DfE data catalogue

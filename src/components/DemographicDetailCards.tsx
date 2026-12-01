@@ -410,7 +410,7 @@ export const EthnicityLegend: React.FC<EthnicityLegendProps> = ({
       <div className="space-y-1.5">
         <div className="flex items-start justify-between gap-2">
           <div className="text-[11px] font-semibold text-slate-700 leading-snug">
-            Ethnicity (Census 2021) · All groups ({ageCfg.shortLabel}, {getSexLabel(ethnicitySex)})
+            Ethnicity Profile · All groups ({ageCfg.shortLabel}, {getSexLabel(ethnicitySex)})
           </div>
         </div>
 
@@ -457,7 +457,7 @@ export const EthnicityLegend: React.FC<EthnicityLegendProps> = ({
         <div className="text-[11px] font-semibold text-slate-700 leading-snug">
           {isDiversity
             ? `Ethnic Diversity Index · ${ageCfg.shortLabel}, ${getSexLabel(ethnicitySex)}`
-            : `Ethnicity (Census 2021) · ${ethCfg.shortLabel} (${ageCfg.shortLabel}, ${getSexLabel(ethnicitySex)})`}
+            : `Ethnicity Profile · ${ethCfg.shortLabel} (${ageCfg.shortLabel}, ${getSexLabel(ethnicitySex)})`}
         </div>
         {!isActiveFillLayer && onFocusMapFill && (
           <button
@@ -561,7 +561,7 @@ export const EthnicityDetailCard: React.FC<EthnicityDetailCardProps> = ({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 leading-tight">
           <div className="text-[11.5px] font-bold text-slate-900">
-            Ethnicity (Census 2021) · {summary.name}
+            Ethnicity Profile · {summary.name}
           </div>
           <div className="text-[10px] text-slate-500">
             {ageCfg.isAllAges ? 'All ages' : `Ages ${ageCfg.shortLabel}`} · {getSexTitle(ethnicitySex)} · {formatCount(summary.denominator)} residents

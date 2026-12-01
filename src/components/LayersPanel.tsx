@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BookOpen,
   Calendar,
   ChevronDown,
   ChevronRight,
@@ -8,6 +9,7 @@ import {
   Layers,
   RotateCcw,
   SlidersHorizontal,
+  Trees,
   X,
 } from 'lucide-react';
 import {
@@ -59,6 +61,10 @@ import type {
 import {
   ASYLUM_BOROUGH_FIGURES,
   ASYLUM_SUPPORT_VENUES,
+  OLDHAM_ASYLUM_SUPPORT_BREAKDOWN,
+  OLDHAM_ASYLUM_SUPPORT_SEP_2026_TOTAL,
+  OLDHAM_UASC_BENCHMARKS_2026,
+  OLDHAM_UASC_TREND,
   type PublicSupportVenue,
 } from '../data/asylumProvisionVenues';
 import { formatConfirmedCount } from '../data/dataCoverage';
@@ -143,6 +149,95 @@ import {
   type LowIncomeMeasureId,
 } from '../lib/lowIncome2025Metrics';
 import {
+  DISABILITY_MEASURE_MAP,
+  SEND_MEASURE_MAP,
+  type DisabilityAreaSummary,
+  type DisabilityMeasureId,
+  type DisabilitySendDomain,
+  type SchoolSendAreaSummary,
+  type SendMeasureId,
+} from '../lib/disabilitySendMetrics';
+import {
+  DisabilitySendDetailCard,
+  DisabilitySendFilterControls,
+  DisabilitySendLegend,
+} from './DisabilitySendComponents';
+import {
+  FSM_PHASE_OPTIONS,
+  GENDER_AGE_BAND_MAP,
+  GENDER_MEASURE_MAP,
+  type FsmAreaSummary,
+  type FsmPhaseFilter,
+  type GenderAgeBandId,
+  type GenderAreaSummary,
+  type GenderMeasureId,
+  type LgbtqAreaSummary,
+  type LgbtqDomain,
+} from '../lib/additionalDemographicMetrics';
+import {
+  EarlyHelpCscDetailCard,
+  EarlyHelpCscLegend,
+  FsmDetailCard,
+  FsmFilterControls,
+  FsmLegend,
+  GenderDetailCard,
+  GenderFilterControls,
+  GenderLegend,
+  LgbtqDetailCard,
+  LgbtqFilterControls,
+  LgbtqLegend,
+} from './AdditionalLayersComponents';
+import {
+  OLDHAM_EARLY_HELP_CSC_DATA,
+  type EarlyHelpHubSite,
+} from '../data/oldhamEarlyHelpCscData';
+import {
+  POP_PROJ_AGE_BAND_MAP,
+  YOUNG_CARERS_AGE_MAP,
+  type PopProjAgeBandId,
+  type PopProjAreaSummary,
+  type PopProjTargetYear,
+  type PopProjViewMode,
+  type YoungCarersAgeGroup,
+  type YoungCarersAreaSummary,
+  type YoungCarersIntensity,
+} from '../lib/projectionsAndCarersMetrics';
+import {
+  PopProjectionsDetailCard,
+  PopProjectionsFilterControls,
+  PopProjectionsLegend,
+  YoungCarersDetailCard,
+  YoungCarersFilterControls,
+  YoungCarersLegend,
+} from './ProjectionsCarersComponents';
+import {
+  OLDHAM_PARKS_OPEN_SPACE_DATA,
+  type OldhamParkSite,
+  type OpenSpaceTypologyId,
+} from '../data/oldhamParksOpenSpaceData';
+import {
+  OPEN_SPACE_TYPOLOGY_MAP,
+  getParksMetricNumeric,
+  type OpenSpaceMetricMode,
+  type ParkPinFilter,
+  type ParksOpenSpaceAreaSummary,
+} from '../lib/parksOpenSpaceMetrics';
+import {
+  ParksOpenSpaceDetailCard,
+  ParksOpenSpaceFilterControls,
+  ParksOpenSpaceLegend,
+} from './ParksOpenSpaceComponents';
+import {
+  OLDHAM_LIBRARIES_DATA,
+  type LibraryFilterMode,
+  type OldhamLibraryBranch,
+} from '../data/oldhamLibrariesData';
+import {
+  LibrariesDetailCard,
+  LibrariesFilterControls,
+  LibrariesLegend,
+} from './LibrariesComponents';
+import {
   EthnicityDetailCard,
   EthnicityFilterControls,
   EthnicityLegend,
@@ -212,6 +307,130 @@ export interface LayersPanelProps {
   selectedWardEthnicitySummary: EthnicityAreaSummary | null;
   selectedDistrictEthnicitySummary: EthnicityAreaSummary | null;
   ethnicityScale: ChoroplethScale;
+  /** Disability & SEND Prevalence (ONS Census 2021 TS038/RM073 + DfE Jan 2026 SEND/EHCP) */
+  disabilitySendVisible: boolean;
+  onToggleDisabilitySendVisible: (next: boolean) => void;
+  disabilitySendDomain: DisabilitySendDomain;
+  onChangeDisabilitySendDomain: (next: DisabilitySendDomain) => void;
+  disabilitySendDisabilityMeasure: DisabilityMeasureId;
+  onChangeDisabilitySendDisabilityMeasure: (next: DisabilityMeasureId) => void;
+  disabilitySendSendMeasure: SendMeasureId;
+  onChangeDisabilitySendSendMeasure: (next: SendMeasureId) => void;
+  disabilitySendGeography: GeographyMode;
+  onChangeDisabilitySendGeography: (next: GeographyMode) => void;
+  disabilitySendMetric: MetricMode;
+  onChangeDisabilitySendMetric: (next: MetricMode) => void;
+  disabilityBoroughSummary: DisabilityAreaSummary;
+  selectedWardDisabilitySummary: DisabilityAreaSummary | null;
+  selectedDistrictDisabilitySummary: DisabilityAreaSummary | null;
+  sendBoroughSummary: SchoolSendAreaSummary;
+  selectedWardSendSummary: SchoolSendAreaSummary | null;
+  selectedDistrictSendSummary: SchoolSendAreaSummary | null;
+  disabilitySendScale: ChoroplethScale;
+  /** Gender Profile (ONS Mid-2024 MYE) */
+  genderProfileVisible: boolean;
+  onToggleGenderProfileVisible: (next: boolean) => void;
+  genderProfileMeasure: GenderMeasureId;
+  onChangeGenderProfileMeasure: (next: GenderMeasureId) => void;
+  genderProfileAgeBand: GenderAgeBandId;
+  onChangeGenderProfileAgeBand: (next: GenderAgeBandId) => void;
+  genderProfileGeography: GeographyMode;
+  onChangeGenderProfileGeography: (next: GeographyMode) => void;
+  genderBoroughSummary: GenderAreaSummary;
+  selectedWardGenderSummary: GenderAreaSummary | null;
+  selectedDistrictGenderSummary: GenderAreaSummary | null;
+  genderScale: ChoroplethScale;
+  /** LGBTQ+ Estimates (ONS Census 2021 TS077/TS078) */
+  lgbtqVisible: boolean;
+  onToggleLgbtqVisible: (next: boolean) => void;
+  lgbtqDomain: LgbtqDomain;
+  onChangeLgbtqDomain: (next: LgbtqDomain) => void;
+  lgbtqGeography: GeographyMode;
+  onChangeLgbtqGeography: (next: GeographyMode) => void;
+  lgbtqMetric: MetricMode;
+  onChangeLgbtqMetric: (next: MetricMode) => void;
+  lgbtqBoroughSummary: LgbtqAreaSummary;
+  selectedWardLgbtqSummary: LgbtqAreaSummary | null;
+  selectedDistrictLgbtqSummary: LgbtqAreaSummary | null;
+  lgbtqScale: ChoroplethScale;
+  /** Free School Meals (DfE Jan 2026 SPC) */
+  fsmVisible: boolean;
+  onToggleFsmVisible: (next: boolean) => void;
+  fsmPhase: FsmPhaseFilter;
+  onChangeFsmPhase: (next: FsmPhaseFilter) => void;
+  fsmGeography: GeographyMode;
+  onChangeFsmGeography: (next: GeographyMode) => void;
+  fsmMetric: MetricMode;
+  onChangeFsmMetric: (next: MetricMode) => void;
+  fsmBoroughSummary: FsmAreaSummary;
+  selectedWardFsmSummary: FsmAreaSummary | null;
+  selectedDistrictFsmSummary: FsmAreaSummary | null;
+  fsmScale: ChoroplethScale;
+  /** Early Help & CSC (DfE CIN 2024/25, CLA 2025/26 + Family Hubs) */
+  earlyHelpCscVisible: boolean;
+  onToggleEarlyHelpCscVisible: (next: boolean) => void;
+  onFocusEarlyHelpHub?: (hub: EarlyHelpHubSite) => void;
+  /** Population Projections (ONS 2022-based SNPP · 2024–2040) */
+  popProjectionsVisible: boolean;
+  onTogglePopProjectionsVisible: (next: boolean) => void;
+  popProjTargetYear: PopProjTargetYear;
+  onChangePopProjTargetYear: (next: PopProjTargetYear) => void;
+  popProjAgeBand: PopProjAgeBandId;
+  onChangePopProjAgeBand: (next: PopProjAgeBandId) => void;
+  popProjView: PopProjViewMode;
+  onChangePopProjView: (next: PopProjViewMode) => void;
+  popProjGeography: GeographyMode;
+  onChangePopProjGeography: (next: GeographyMode) => void;
+  popProjBoroughSummary: PopProjAreaSummary;
+  selectedWardPopProjSummary: PopProjAreaSummary | null;
+  selectedDistrictPopProjSummary: PopProjAreaSummary | null;
+  popProjScale: ChoroplethScale;
+  /** Young Carers (ONS Census 2021 RM113 · 142 LSOAs + DfE Jan 2026 SPC) */
+  youngCarersVisible: boolean;
+  onToggleYoungCarersVisible: (next: boolean) => void;
+  youngCarersAgeGroup: YoungCarersAgeGroup;
+  onChangeYoungCarersAgeGroup: (next: YoungCarersAgeGroup) => void;
+  youngCarersIntensity: YoungCarersIntensity;
+  onChangeYoungCarersIntensity: (next: YoungCarersIntensity) => void;
+  youngCarersGeography: GeographyMode;
+  onChangeYoungCarersGeography: (next: GeographyMode) => void;
+  youngCarersMetric: MetricMode;
+  onChangeYoungCarersMetric: (next: MetricMode) => void;
+  youngCarersBoroughSummary: YoungCarersAreaSummary;
+  selectedWardYoungCarersSummary: YoungCarersAreaSummary | null;
+  selectedDistrictYoungCarersSummary: YoungCarersAreaSummary | null;
+  youngCarersScale: ChoroplethScale;
+  /** Parks & Open Spaces (Oldham Open Space Study 2022 + Green Infrastructure) */
+  parksOpenSpaceVisible: boolean;
+  onToggleParksOpenSpaceVisible: (next: boolean) => void;
+  parksTypology: OpenSpaceTypologyId;
+  onChangeParksTypology: (next: OpenSpaceTypologyId) => void;
+  parksMetric: OpenSpaceMetricMode;
+  onChangeParksMetric: (next: OpenSpaceMetricMode) => void;
+  parksGeography: GeographyMode;
+  onChangeParksGeography: (next: GeographyMode) => void;
+  parksPinFilter: ParkPinFilter;
+  onChangeParksPinFilter: (next: ParkPinFilter) => void;
+  parksShowPins: boolean;
+  onToggleParksShowPins: (next: boolean) => void;
+  parksShowPlaygrounds: boolean;
+  onToggleParksShowPlaygrounds: (next: boolean) => void;
+  parksFilteredSiteCount: number;
+  parksBoroughSummary: ParksOpenSpaceAreaSummary;
+  selectedWardParksSummary: ParksOpenSpaceAreaSummary | null;
+  selectedDistrictParksSummary: ParksOpenSpaceAreaSummary | null;
+  parksScale: ChoroplethScale;
+  onFocusParkSite?: (site: OldhamParkSite) => void;
+  /** Oldham Libraries (Central Library + 11 district branches) */
+  librariesVisible: boolean;
+  onToggleLibrariesVisible: (next: boolean) => void;
+  librariesFilter: LibraryFilterMode;
+  onChangeLibrariesFilter: (next: LibraryFilterMode) => void;
+  librariesShowCatchment: boolean;
+  onToggleLibrariesShowCatchment: (next: boolean) => void;
+  filteredLibraries: OldhamLibraryBranch[];
+  selectedLibraryId: string;
+  onFocusLibrary: (branch: OldhamLibraryBranch) => void;
   lowIncomeVisible: boolean;
   onToggleLowIncomeVisible: (next: boolean) => void;
   lowIncomeMeasure: LowIncomeMeasureId;
@@ -252,10 +471,29 @@ export interface LayersPanelProps {
     | 'population'
     | 'deprivation'
     | 'ethnicity'
+    | 'disabilitySend'
+    | 'genderProfile'
+    | 'lgbtq'
+    | 'fsm'
+    | 'popProjections'
+    | 'youngCarers'
+    | 'parksOpenSpace'
     | 'lowIncome'
     | 'neet';
   onFocusPolygonLayer?: (
-    layer: 'districts' | 'deprivation' | 'ethnicity' | 'lowIncome' | 'neet'
+    layer:
+      | 'districts'
+      | 'deprivation'
+      | 'ethnicity'
+      | 'disabilitySend'
+      | 'genderProfile'
+      | 'lgbtq'
+      | 'fsm'
+      | 'popProjections'
+      | 'youngCarers'
+      | 'parksOpenSpace'
+      | 'lowIncome'
+      | 'neet'
   ) => void;
   asylumVisible: boolean;
   onToggleAsylumVisible: (next: boolean) => void;
@@ -491,6 +729,121 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   selectedWardEthnicitySummary,
   selectedDistrictEthnicitySummary,
   ethnicityScale,
+  disabilitySendVisible,
+  onToggleDisabilitySendVisible,
+  disabilitySendDomain,
+  onChangeDisabilitySendDomain,
+  disabilitySendDisabilityMeasure,
+  onChangeDisabilitySendDisabilityMeasure,
+  disabilitySendSendMeasure,
+  onChangeDisabilitySendSendMeasure,
+  disabilitySendGeography,
+  onChangeDisabilitySendGeography,
+  disabilitySendMetric,
+  onChangeDisabilitySendMetric,
+  disabilityBoroughSummary,
+  selectedWardDisabilitySummary,
+  selectedDistrictDisabilitySummary,
+  sendBoroughSummary,
+  selectedWardSendSummary,
+  selectedDistrictSendSummary,
+  disabilitySendScale,
+  genderProfileVisible,
+  onToggleGenderProfileVisible,
+  genderProfileMeasure,
+  onChangeGenderProfileMeasure,
+  genderProfileAgeBand,
+  onChangeGenderProfileAgeBand,
+  genderProfileGeography,
+  onChangeGenderProfileGeography,
+  genderBoroughSummary,
+  selectedWardGenderSummary,
+  selectedDistrictGenderSummary,
+  genderScale,
+  lgbtqVisible,
+  onToggleLgbtqVisible,
+  lgbtqDomain,
+  onChangeLgbtqDomain,
+  lgbtqGeography,
+  onChangeLgbtqGeography,
+  lgbtqMetric,
+  onChangeLgbtqMetric,
+  lgbtqBoroughSummary,
+  selectedWardLgbtqSummary,
+  selectedDistrictLgbtqSummary,
+  lgbtqScale,
+  fsmVisible,
+  onToggleFsmVisible,
+  fsmPhase,
+  onChangeFsmPhase,
+  fsmGeography,
+  onChangeFsmGeography,
+  fsmMetric,
+  onChangeFsmMetric,
+  fsmBoroughSummary,
+  selectedWardFsmSummary,
+  selectedDistrictFsmSummary,
+  fsmScale,
+  earlyHelpCscVisible,
+  onToggleEarlyHelpCscVisible,
+  onFocusEarlyHelpHub,
+  popProjectionsVisible,
+  onTogglePopProjectionsVisible,
+  popProjTargetYear,
+  onChangePopProjTargetYear,
+  popProjAgeBand,
+  onChangePopProjAgeBand,
+  popProjView,
+  onChangePopProjView,
+  popProjGeography,
+  onChangePopProjGeography,
+  popProjBoroughSummary,
+  selectedWardPopProjSummary,
+  selectedDistrictPopProjSummary,
+  popProjScale,
+  youngCarersVisible,
+  onToggleYoungCarersVisible,
+  youngCarersAgeGroup,
+  onChangeYoungCarersAgeGroup,
+  youngCarersIntensity,
+  onChangeYoungCarersIntensity,
+  youngCarersGeography,
+  onChangeYoungCarersGeography,
+  youngCarersMetric,
+  onChangeYoungCarersMetric,
+  youngCarersBoroughSummary,
+  selectedWardYoungCarersSummary,
+  selectedDistrictYoungCarersSummary,
+  youngCarersScale,
+  parksOpenSpaceVisible,
+  onToggleParksOpenSpaceVisible,
+  parksTypology,
+  onChangeParksTypology,
+  parksMetric,
+  onChangeParksMetric,
+  parksGeography,
+  onChangeParksGeography,
+  parksPinFilter,
+  onChangeParksPinFilter,
+  parksShowPins,
+  onToggleParksShowPins,
+  parksShowPlaygrounds,
+  onToggleParksShowPlaygrounds,
+  parksFilteredSiteCount,
+  parksBoroughSummary,
+  selectedWardParksSummary,
+  selectedDistrictParksSummary,
+  parksScale,
+  onFocusParkSite,
+  librariesVisible,
+  onToggleLibrariesVisible,
+  librariesFilter,
+  onChangeLibrariesFilter,
+  librariesShowCatchment,
+  onToggleLibrariesShowCatchment,
+  filteredLibraries,
+  selectedLibraryId,
+  onFocusLibrary,
   lowIncomeVisible,
   onToggleLowIncomeVisible,
   lowIncomeMeasure,
@@ -711,6 +1064,14 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   const [popFiltersOpen, setPopFiltersOpen] = useState(true);
   const [depSettingsOpen, setDepSettingsOpen] = useState(true);
   const [ethnicitySettingsOpen, setEthnicitySettingsOpen] = useState(true);
+  const [disabilitySendSettingsOpen, setDisabilitySendSettingsOpen] = useState(true);
+  const [genderSettingsOpen, setGenderSettingsOpen] = useState(true);
+  const [lgbtqSettingsOpen, setLgbtqSettingsOpen] = useState(true);
+  const [fsmSettingsOpen, setFsmSettingsOpen] = useState(true);
+  const [popProjSettingsOpen, setPopProjSettingsOpen] = useState(true);
+  const [youngCarersSettingsOpen, setYoungCarersSettingsOpen] = useState(true);
+  const [parksSettingsOpen, setParksSettingsOpen] = useState(true);
+  const [librariesSettingsOpen, setLibrariesSettingsOpen] = useState(true);
   const [lowIncomeSettingsOpen, setLowIncomeSettingsOpen] = useState(true);
   const [neetSettingsOpen, setNeetSettingsOpen] = useState(true);
   const [exclusionsSettingsOpen, setExclusionsSettingsOpen] = useState(true);
@@ -810,7 +1171,16 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   const showPopulationCircles =
     anyPopulationVisible &&
     !(ethnicityVisible && ethnicityView === 'composition') &&
-    (deprivationVisible || ethnicityVisible || lowIncomeVisible);
+    (deprivationVisible ||
+      ethnicityVisible ||
+      disabilitySendVisible ||
+      genderProfileVisible ||
+      lgbtqVisible ||
+      fsmVisible ||
+      popProjectionsVisible ||
+      youngCarersVisible ||
+      parksOpenSpaceVisible ||
+      lowIncomeVisible);
   const anyTransitVisible =
     busStopsVisible || busRoutesVisible || tramStopsVisible || tramRoutesVisible;
 
@@ -821,6 +1191,15 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
     (population2024Visible ? 1 : 0) +
     (deprivationVisible ? 1 : 0) +
     (ethnicityVisible ? 1 : 0) +
+    (disabilitySendVisible ? 1 : 0) +
+    (genderProfileVisible ? 1 : 0) +
+    (lgbtqVisible ? 1 : 0) +
+    (fsmVisible ? 1 : 0) +
+    (earlyHelpCscVisible ? 1 : 0) +
+    (popProjectionsVisible ? 1 : 0) +
+    (youngCarersVisible ? 1 : 0) +
+    (parksOpenSpaceVisible ? 1 : 0) +
+    (librariesVisible ? 1 : 0) +
     (lowIncomeVisible ? 1 : 0) +
     (neetVisible ? 1 : 0) +
     (exclusionsVisible ? 1 : 0) +
@@ -873,6 +1252,13 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   const isDistrictMode =
     (anyPopulationVisible && activeGeography === 'districts') ||
     (activePolygonShadingMode === 'ethnicity' && ethnicityGeography === 'districts') ||
+    (activePolygonShadingMode === 'disabilitySend' && disabilitySendGeography === 'districts') ||
+    (activePolygonShadingMode === 'genderProfile' && genderProfileGeography === 'districts') ||
+    (activePolygonShadingMode === 'lgbtq' && lgbtqGeography === 'districts') ||
+    (activePolygonShadingMode === 'fsm' && fsmGeography === 'districts') ||
+    (activePolygonShadingMode === 'popProjections' && popProjGeography === 'districts') ||
+    (activePolygonShadingMode === 'youngCarers' && youngCarersGeography === 'districts') ||
+    (activePolygonShadingMode === 'parksOpenSpace' && parksGeography === 'districts') ||
     (activePolygonShadingMode === 'lowIncome' && lowIncomeGeography === 'districts');
   const activeBand2024Config = AGE_BAND_MAP[ageBand];
   const activeBand2025Config = MODEL_2025_AGE_BAND_MAP[ageBand2025];
@@ -919,9 +1305,40 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
         ? `Diversity index · ${activeEthnicityAgeCfg.shortLabel} · ${ethnicitySexShort}`
         : `${activeEthnicityGroupCfg.shortLabel} · ${activeEthnicityAgeCfg.shortLabel} · ${ethnicitySexShort}`;
   const lowIncomeSummaryMeta = `FYE 2025 · Ages 0–15 · ${activeLowIncomeMeasureCfg.shortLabel} · ${lowIncomeMetric === 'share' ? 'Rate %' : 'Count'}`;
+  const disabilitySendSummaryMeta =
+    disabilitySendDomain === 'disability'
+      ? `Census 2021 · ${DISABILITY_MEASURE_MAP[disabilitySendDisabilityMeasure].shortLabel} · ${disabilityBoroughSummary.ratePct.toFixed(1)}%`
+      : `DfE Jan 2026 · ${SEND_MEASURE_MAP[disabilitySendSendMeasure].shortLabel} · ${sendBoroughSummary.ratePct.toFixed(1)}%`;
+  const genderSummaryMeta = `ONS Mid-2024 · ${GENDER_AGE_BAND_MAP[genderProfileAgeBand].shortLabel} · ${GENDER_MEASURE_MAP[genderProfileMeasure].shortLabel}`;
+  const lgbtqSummaryMeta =
+    lgbtqDomain === 'sexual_orientation'
+      ? `Census 2021 TS077 · LGB+ ${lgbtqBoroughSummary.ratePct.toFixed(2)}% (16+)`
+      : `Census 2021 TS078 · Diff. ${lgbtqBoroughSummary.ratePct.toFixed(2)}% (16+)`;
+  const fsmSummaryMeta = `DfE Jan 2026 · ${FSM_PHASE_OPTIONS.find((p) => p.id === fsmPhase)?.shortLabel ?? 'All'} · ${fsmBoroughSummary.fsmRatePct.toFixed(1)}%`;
+  const earlyHelpCscSummaryMeta = `DfE CIN ${formatCount(OLDHAM_EARLY_HELP_CSC_DATA.cin.oldham.cinAt31March ?? 0)} · CLA ${formatCount(OLDHAM_EARLY_HELP_CSC_DATA.cla.oldham.claAt31 ?? 0)} · ${OLDHAM_EARLY_HELP_CSC_DATA.earlyHelpHubs.length} hubs`;
+  const popProjSign = popProjBoroughSummary.changePct > 0 ? '+' : '';
+  const popProjSummaryMeta = `ONS 2022 SNPP · ${POP_PROJ_AGE_BAND_MAP[popProjAgeBand].shortLabel} · ${popProjSign}${popProjBoroughSummary.changePct.toFixed(1)}% by ${popProjTargetYear}`;
+  const youngCarersSummaryMeta = `Census RM113 · ${YOUNG_CARERS_AGE_MAP[youngCarersAgeGroup].shortLabel} · ${formatCount(youngCarersBoroughSummary.count)} (${youngCarersBoroughSummary.ratePct.toFixed(2)}%)`;
+  const parksSummaryMeta = `OSS 2022 · ${OPEN_SPACE_TYPOLOGY_MAP[parksTypology].shortLabel} · ${OLDHAM_PARKS_OPEN_SPACE_DATA.sites.length} parks & ${OLDHAM_PARKS_OPEN_SPACE_DATA.playgrounds.length} play areas`;
 
   const activeEthnicityDetailSummary =
     selectedWardEthnicitySummary ?? selectedDistrictEthnicitySummary ?? ethnicityBoroughSummary;
+  const activeDisabilityDetailSummary =
+    selectedWardDisabilitySummary ?? selectedDistrictDisabilitySummary ?? disabilityBoroughSummary;
+  const activeSendDetailSummary =
+    selectedWardSendSummary ?? selectedDistrictSendSummary ?? sendBoroughSummary;
+  const activeGenderDetailSummary =
+    selectedWardGenderSummary ?? selectedDistrictGenderSummary ?? genderBoroughSummary;
+  const activeLgbtqDetailSummary =
+    selectedWardLgbtqSummary ?? selectedDistrictLgbtqSummary ?? lgbtqBoroughSummary;
+  const activeFsmDetailSummary =
+    selectedWardFsmSummary ?? selectedDistrictFsmSummary ?? fsmBoroughSummary;
+  const activePopProjDetailSummary =
+    selectedWardPopProjSummary ?? selectedDistrictPopProjSummary ?? popProjBoroughSummary;
+  const activeYoungCarersDetailSummary =
+    selectedWardYoungCarersSummary ?? selectedDistrictYoungCarersSummary ?? youngCarersBoroughSummary;
+  const activeParksDetailSummary =
+    selectedWardParksSummary ?? selectedDistrictParksSummary ?? parksBoroughSummary;
   const activeLowIncomeDetailSummary =
     selectedWardLowIncomeSummary ?? selectedDistrictLowIncomeSummary ?? lowIncomeBoroughSummary;
 
@@ -938,6 +1355,67 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
     ethnicityView,
     ethnicityMetric,
   ]);
+
+  const activeDisabilitySendLegendVal = useMemo(() => {
+    if (!hasSelection) return null;
+    if (disabilitySendDomain === 'disability') {
+      const s = selectedWardDisabilitySummary ?? selectedDistrictDisabilitySummary;
+      if (!s) return null;
+      return disabilitySendMetric === 'share' ? s.ratePct : s.count;
+    }
+    const s = selectedWardSendSummary ?? selectedDistrictSendSummary;
+    if (!s) return null;
+    return disabilitySendMetric === 'share' ? s.ratePct : s.count;
+  }, [
+    hasSelection,
+    disabilitySendDomain,
+    selectedWardDisabilitySummary,
+    selectedDistrictDisabilitySummary,
+    selectedWardSendSummary,
+    selectedDistrictSendSummary,
+    disabilitySendMetric,
+  ]);
+
+  const activeGenderLegendVal = useMemo(() => {
+    if (!hasSelection) return null;
+    const s = selectedWardGenderSummary ?? selectedDistrictGenderSummary;
+    return s ? s.value : null;
+  }, [hasSelection, selectedWardGenderSummary, selectedDistrictGenderSummary]);
+
+  const activeLgbtqLegendVal = useMemo(() => {
+    if (!hasSelection) return null;
+    const s = selectedWardLgbtqSummary ?? selectedDistrictLgbtqSummary;
+    if (!s) return null;
+    return lgbtqMetric === 'share' ? s.ratePct : s.count;
+  }, [hasSelection, selectedWardLgbtqSummary, selectedDistrictLgbtqSummary, lgbtqMetric]);
+
+  const activeFsmLegendVal = useMemo(() => {
+    if (!hasSelection) return null;
+    const s = selectedWardFsmSummary ?? selectedDistrictFsmSummary;
+    if (!s || s.pupils <= 0) return null;
+    return fsmMetric === 'share' ? s.fsmRatePct : s.fsmCount;
+  }, [hasSelection, selectedWardFsmSummary, selectedDistrictFsmSummary, fsmMetric]);
+
+  const activePopProjLegendVal = useMemo(() => {
+    if (!hasSelection) return null;
+    const s = selectedWardPopProjSummary ?? selectedDistrictPopProjSummary;
+    if (!s) return null;
+    return popProjView === 'change_pct' ? s.changePct : s.projectedCount;
+  }, [hasSelection, selectedWardPopProjSummary, selectedDistrictPopProjSummary, popProjView]);
+
+  const activeYoungCarersLegendVal = useMemo(() => {
+    if (!hasSelection) return null;
+    const s = selectedWardYoungCarersSummary ?? selectedDistrictYoungCarersSummary;
+    if (!s) return null;
+    return youngCarersMetric === 'share' ? s.ratePct : s.count;
+  }, [hasSelection, selectedWardYoungCarersSummary, selectedDistrictYoungCarersSummary, youngCarersMetric]);
+
+  const activeParksLegendVal = useMemo(() => {
+    if (!hasSelection) return null;
+    const s = selectedWardParksSummary ?? selectedDistrictParksSummary;
+    if (!s) return null;
+    return getParksMetricNumeric(s.activeRecord, parksMetric);
+  }, [hasSelection, selectedWardParksSummary, selectedDistrictParksSummary, parksMetric]);
 
   const activeLowIncomeLegendVal = useMemo(() => {
     if (!hasSelection) return null;
@@ -1604,6 +2082,43 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                   </button>
                 </div>
 
+                {/* 3b. Population projections (ONS 2022-based SNPP) */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
+                    <span
+                      className="h-3 w-4 rounded-xs border border-black/15"
+                      style={{
+                        background: 'linear-gradient(90deg, #be123c 0%, #e2e8f0 50%, #0f766e 100%)',
+                      }}
+                    />
+                  </span>
+                  <label htmlFor="layer-toggle-pop-projections" className="min-w-0 flex-1 cursor-pointer leading-tight">
+                    <div className="text-xs font-semibold text-slate-900 truncate">Population projections</div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">{popProjSummaryMeta}</div>
+                  </label>
+                  <button
+                    id="layer-toggle-pop-projections"
+                    type="button"
+                    role="switch"
+                    aria-checked={popProjectionsVisible}
+                    aria-label="Toggle Population projections layer visibility"
+                    onClick={() => {
+                      const next = !popProjectionsVisible;
+                      onTogglePopProjectionsVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 cursor-pointer ${
+                      popProjectionsVisible ? 'bg-indigo-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        popProjectionsVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
                 {/* 4. Deprivation (2025) */}
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
@@ -1667,7 +2182,7 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     className="min-w-0 flex-1 cursor-pointer leading-tight"
                   >
                     <div className="text-xs font-semibold text-slate-900 truncate">
-                      Ethnicity (Census 2021)
+                      Ethnicity Profile
                     </div>
                     <div className="text-[10px] text-slate-500 truncate tabular-nums">
                       {ethnicitySummaryMeta}
@@ -1678,7 +2193,7 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     type="button"
                     role="switch"
                     aria-checked={ethnicityVisible}
-                    aria-label="Toggle Ethnicity (Census 2021) layer visibility"
+                    aria-label="Toggle Ethnicity Profile layer visibility"
                     onClick={() => {
                       const next = !ethnicityVisible;
                       onToggleEthnicityVisible(next);
@@ -1691,6 +2206,234 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     <span
                       className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
                         ethnicityVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 5b. Disability & SEND Prevalence */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center"
+                    title="Purple sequential Disability and SEND prevalence shading on map"
+                  >
+                    <span
+                      className="h-3 w-4 rounded-xs border border-black/15"
+                      style={{
+                        background: 'linear-gradient(90deg, #f3e8ff 0%, #a855f7 50%, #581c87 100%)',
+                      }}
+                    />
+                  </span>
+                  <label
+                    htmlFor="layer-toggle-disability-send"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      Disability &amp; SEND prevalence
+                    </div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
+                      {disabilitySendSummaryMeta}
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-disability-send"
+                    type="button"
+                    role="switch"
+                    aria-checked={disabilitySendVisible}
+                    aria-label="Toggle Disability and SEND prevalence layer visibility"
+                    onClick={() => {
+                      const next = !disabilitySendVisible;
+                      onToggleDisabilitySendVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700 cursor-pointer ${
+                      disabilitySendVisible ? 'bg-purple-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        disabilitySendVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 5c. Gender Profile */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
+                    <span
+                      className="h-3 w-4 rounded-xs border border-black/15"
+                      style={{
+                        background: 'linear-gradient(90deg, #ec4899 0%, #e2e8f0 50%, #0ea5e9 100%)',
+                      }}
+                    />
+                  </span>
+                  <label htmlFor="layer-toggle-gender-profile" className="min-w-0 flex-1 cursor-pointer leading-tight">
+                    <div className="text-xs font-semibold text-slate-900 truncate">Gender profile</div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">{genderSummaryMeta}</div>
+                  </label>
+                  <button
+                    id="layer-toggle-gender-profile"
+                    type="button"
+                    role="switch"
+                    aria-checked={genderProfileVisible}
+                    aria-label="Toggle Gender profile layer visibility"
+                    onClick={() => {
+                      const next = !genderProfileVisible;
+                      onToggleGenderProfileVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700 cursor-pointer ${
+                      genderProfileVisible ? 'bg-pink-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        genderProfileVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 5d. LGBTQ+ Estimates */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
+                    <span
+                      className="h-3 w-4 rounded-xs border border-black/15"
+                      style={{
+                        background: 'linear-gradient(90deg, #fae8ff 0%, #d946ef 50%, #701a75 100%)',
+                      }}
+                    />
+                  </span>
+                  <label htmlFor="layer-toggle-lgbtq" className="min-w-0 flex-1 cursor-pointer leading-tight">
+                    <div className="text-xs font-semibold text-slate-900 truncate">LGBTQ+ estimates</div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">{lgbtqSummaryMeta}</div>
+                  </label>
+                  <button
+                    id="layer-toggle-lgbtq"
+                    type="button"
+                    role="switch"
+                    aria-checked={lgbtqVisible}
+                    aria-label="Toggle LGBTQ+ estimates layer visibility"
+                    onClick={() => {
+                      const next = !lgbtqVisible;
+                      onToggleLgbtqVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-700 cursor-pointer ${
+                      lgbtqVisible ? 'bg-fuchsia-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        lgbtqVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 5e. Free School Meals */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
+                    <span
+                      className="h-3 w-4 rounded-xs border border-black/15"
+                      style={{
+                        background: 'linear-gradient(90deg, #ffedd5 0%, #f97316 50%, #7c2d12 100%)',
+                      }}
+                    />
+                  </span>
+                  <label htmlFor="layer-toggle-fsm" className="min-w-0 flex-1 cursor-pointer leading-tight">
+                    <div className="text-xs font-semibold text-slate-900 truncate">Free school meals</div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">{fsmSummaryMeta}</div>
+                  </label>
+                  <button
+                    id="layer-toggle-fsm"
+                    type="button"
+                    role="switch"
+                    aria-checked={fsmVisible}
+                    aria-label="Toggle Free school meals layer visibility"
+                    onClick={() => {
+                      const next = !fsmVisible;
+                      onToggleFsmVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 cursor-pointer ${
+                      fsmVisible ? 'bg-orange-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        fsmVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 5f. Early Help & CSC */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
+                    <span className="h-3 w-3 rounded-full bg-emerald-600 ring-2 ring-emerald-200" />
+                  </span>
+                  <label htmlFor="layer-toggle-early-help-csc" className="min-w-0 flex-1 cursor-pointer leading-tight">
+                    <div className="text-xs font-semibold text-slate-900 truncate">Early Help &amp; CSC</div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">{earlyHelpCscSummaryMeta}</div>
+                  </label>
+                  <button
+                    id="layer-toggle-early-help-csc"
+                    type="button"
+                    role="switch"
+                    aria-checked={earlyHelpCscVisible}
+                    aria-label="Toggle Early Help and CSC layer visibility"
+                    onClick={() => {
+                      const next = !earlyHelpCscVisible;
+                      onToggleEarlyHelpCscVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 cursor-pointer ${
+                      earlyHelpCscVisible ? 'bg-emerald-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        earlyHelpCscVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 5h. Young carers (ONS Census 2021 RM113 + DfE Jan 2026 SPC) */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
+                    <span
+                      className="h-3 w-4 rounded-xs border border-black/15"
+                      style={{
+                        background: 'linear-gradient(90deg, #fef3c7 0%, #f59e0b 55%, #78350f 100%)',
+                      }}
+                    />
+                  </span>
+                  <label htmlFor="layer-toggle-young-carers" className="min-w-0 flex-1 cursor-pointer leading-tight">
+                    <div className="text-xs font-semibold text-slate-900 truncate">Young carers</div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">{youngCarersSummaryMeta}</div>
+                  </label>
+                  <button
+                    id="layer-toggle-young-carers"
+                    type="button"
+                    role="switch"
+                    aria-checked={youngCarersVisible}
+                    aria-label="Toggle Young carers layer visibility"
+                    onClick={() => {
+                      const next = !youngCarersVisible;
+                      onToggleYoungCarersVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 cursor-pointer ${
+                      youngCarersVisible ? 'bg-amber-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        youngCarersVisible ? 'translate-x-4.5' : 'translate-x-0.5'
                       }`}
                     />
                   </button>
@@ -1870,7 +2613,7 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                       Asylum and Refugee Provision
                     </div>
                     <div className="text-[10px] text-slate-500 truncate">
-                      {ASYLUM_SUPPORT_VENUES.length} public venues · 733 borough card
+                      {ASYLUM_SUPPORT_VENUES.length} public venues · {OLDHAM_ASYLUM_SUPPORT_SEP_2026_TOTAL} support · 25 UASC
                     </div>
                   </label>
                   <button
@@ -2128,6 +2871,92 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     <span
                       className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
                         educationPlacesVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 9b. Parks & Open Spaces (Oldham Open Space Study 2022 + Green Infrastructure) */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"
+                    title="Oldham Open Space Study 2022 ward shading + 59 mapped parks & 116 public playgrounds"
+                  >
+                    <Trees className="h-3 w-3" />
+                  </span>
+                  <label
+                    htmlFor="layer-toggle-parks-open-space"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      Parks &amp; Open Spaces
+                    </div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
+                      {parksSummaryMeta}
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-parks-open-space"
+                    type="button"
+                    role="switch"
+                    aria-checked={parksOpenSpaceVisible}
+                    aria-label="Toggle Parks and Open Spaces layer visibility"
+                    onClick={() => {
+                      const next = !parksOpenSpaceVisible;
+                      onToggleParksOpenSpaceVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 cursor-pointer ${
+                      parksOpenSpaceVisible ? 'bg-emerald-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        parksOpenSpaceVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 9c. Oldham Libraries (Central Library + 11 district branches · HLA Dec 2026) */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-700 text-white"
+                    title="Oldham Libraries: Central Library + 11 district branches with postcodes, hours, accessibility & youth activities"
+                  >
+                    <BookOpen className="h-3 w-3" />
+                  </span>
+                  <label
+                    htmlFor="layer-toggle-oldham-libraries"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      Libraries
+                    </div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
+                      Central + 11 branches · {filteredLibraries.length}/{OLDHAM_LIBRARIES_DATA.totalBranches} shown · HLA
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-oldham-libraries"
+                    type="button"
+                    role="switch"
+                    aria-checked={librariesVisible}
+                    aria-label="Toggle Oldham Libraries layer visibility"
+                    onClick={() => {
+                      const next = !librariesVisible;
+                      onToggleLibrariesVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 cursor-pointer ${
+                      librariesVisible ? 'bg-indigo-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        librariesVisible ? 'translate-x-4.5' : 'translate-x-0.5'
                       }`}
                     />
                   </button>
@@ -3151,7 +3980,7 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
 
                   {ethnicityVisible && (
                     <section
-                      aria-label="Ethnicity (Census 2021) filters"
+                      aria-label="Ethnicity Profile filters"
                       className="rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-2 space-y-2"
                     >
                       <button
@@ -3161,7 +3990,7 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                         className="flex w-full items-center justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-blue-700 cursor-pointer"
                       >
                         <span className="text-[11px] font-bold tracking-tight text-slate-900">
-                          Ethnicity filters · Census 2021
+                          Ethnicity Profile filters
                         </span>
                         <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-blue-800">
                           <span>{ethnicitySettingsOpen ? 'Hide' : 'Show'}</span>
@@ -3187,6 +4016,289 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                           onChangeEthnicityGeography={onChangeEthnicityGeography}
                           ethnicityMetric={ethnicityMetric}
                           onChangeEthnicityMetric={onChangeEthnicityMetric}
+                        />
+                      )}
+                    </section>
+                  )}
+
+                  {disabilitySendVisible && (
+                    <section
+                      aria-label="Disability and SEND prevalence filters"
+                      className="rounded-lg border border-purple-200/90 bg-purple-50/30 px-2.5 py-2 space-y-2"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={disabilitySendSettingsOpen}
+                        onClick={() => setDisabilitySendSettingsOpen((prev) => !prev)}
+                        className="flex w-full items-center justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-purple-700 cursor-pointer"
+                      >
+                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
+                          Disability &amp; SEND filters
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-purple-800">
+                          <span>{disabilitySendSettingsOpen ? 'Hide' : 'Show'}</span>
+                          {disabilitySendSettingsOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                        </span>
+                      </button>
+
+                      {disabilitySendSettingsOpen && (
+                        <DisabilitySendFilterControls
+                          domain={disabilitySendDomain}
+                          onChangeDomain={onChangeDisabilitySendDomain}
+                          disabilityMeasure={disabilitySendDisabilityMeasure}
+                          onChangeDisabilityMeasure={onChangeDisabilitySendDisabilityMeasure}
+                          sendMeasure={disabilitySendSendMeasure}
+                          onChangeSendMeasure={onChangeDisabilitySendSendMeasure}
+                          geography={disabilitySendGeography}
+                          onChangeGeography={onChangeDisabilitySendGeography}
+                          metric={disabilitySendMetric}
+                          onChangeMetric={onChangeDisabilitySendMetric}
+                        />
+                      )}
+                    </section>
+                  )}
+
+                  {genderProfileVisible && (
+                    <section
+                      aria-label="Gender profile filters"
+                      className="rounded-lg border border-pink-200/90 bg-pink-50/30 px-2.5 py-2 space-y-2"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={genderSettingsOpen}
+                        onClick={() => setGenderSettingsOpen((p) => !p)}
+                        className="flex w-full items-center justify-between gap-2 text-left cursor-pointer"
+                      >
+                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
+                          Gender profile filters
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-pink-800">
+                          <span>{genderSettingsOpen ? 'Hide' : 'Show'}</span>
+                          {genderSettingsOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                        </span>
+                      </button>
+                      {genderSettingsOpen && (
+                        <GenderFilterControls
+                          measure={genderProfileMeasure}
+                          onChangeMeasure={onChangeGenderProfileMeasure}
+                          ageBand={genderProfileAgeBand}
+                          onChangeAgeBand={onChangeGenderProfileAgeBand}
+                          geography={genderProfileGeography}
+                          onChangeGeography={onChangeGenderProfileGeography}
+                        />
+                      )}
+                    </section>
+                  )}
+
+                  {lgbtqVisible && (
+                    <section
+                      aria-label="LGBTQ+ estimates filters"
+                      className="rounded-lg border border-fuchsia-200/90 bg-fuchsia-50/30 px-2.5 py-2 space-y-2"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={lgbtqSettingsOpen}
+                        onClick={() => setLgbtqSettingsOpen((p) => !p)}
+                        className="flex w-full items-center justify-between gap-2 text-left cursor-pointer"
+                      >
+                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
+                          LGBTQ+ estimates filters
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-fuchsia-800">
+                          <span>{lgbtqSettingsOpen ? 'Hide' : 'Show'}</span>
+                          {lgbtqSettingsOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                        </span>
+                      </button>
+                      {lgbtqSettingsOpen && (
+                        <LgbtqFilterControls
+                          domain={lgbtqDomain}
+                          onChangeDomain={onChangeLgbtqDomain}
+                          geography={lgbtqGeography}
+                          onChangeGeography={onChangeLgbtqGeography}
+                          metric={lgbtqMetric}
+                          onChangeMetric={onChangeLgbtqMetric}
+                        />
+                      )}
+                    </section>
+                  )}
+
+                  {fsmVisible && (
+                    <section
+                      aria-label="Free school meals filters"
+                      className="rounded-lg border border-orange-200/90 bg-orange-50/30 px-2.5 py-2 space-y-2"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={fsmSettingsOpen}
+                        onClick={() => setFsmSettingsOpen((p) => !p)}
+                        className="flex w-full items-center justify-between gap-2 text-left cursor-pointer"
+                      >
+                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
+                          Free school meals filters
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-orange-800">
+                          <span>{fsmSettingsOpen ? 'Hide' : 'Show'}</span>
+                          {fsmSettingsOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                        </span>
+                      </button>
+                      {fsmSettingsOpen && (
+                        <FsmFilterControls
+                          phase={fsmPhase}
+                          onChangePhase={onChangeFsmPhase}
+                          geography={fsmGeography}
+                          onChangeGeography={onChangeFsmGeography}
+                          metric={fsmMetric}
+                          onChangeMetric={onChangeFsmMetric}
+                        />
+                      )}
+                    </section>
+                  )}
+
+                  {popProjectionsVisible && (
+                    <section
+                      aria-label="Population projections filters"
+                      className="rounded-lg border border-indigo-200/90 bg-indigo-50/30 px-2.5 py-2 space-y-2"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={popProjSettingsOpen}
+                        onClick={() => setPopProjSettingsOpen((p) => !p)}
+                        className="flex w-full items-center justify-between gap-2 text-left cursor-pointer"
+                      >
+                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
+                          Population projections filters
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-indigo-800">
+                          <span>{popProjSettingsOpen ? 'Hide' : 'Show'}</span>
+                          {popProjSettingsOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                        </span>
+                      </button>
+                      {popProjSettingsOpen && (
+                        <PopProjectionsFilterControls
+                          targetYear={popProjTargetYear}
+                          onChangeTargetYear={onChangePopProjTargetYear}
+                          ageBand={popProjAgeBand}
+                          onChangeAgeBand={onChangePopProjAgeBand}
+                          view={popProjView}
+                          onChangeView={onChangePopProjView}
+                          geography={popProjGeography}
+                          onChangeGeography={onChangePopProjGeography}
+                        />
+                      )}
+                    </section>
+                  )}
+
+                  {youngCarersVisible && (
+                    <section
+                      aria-label="Young carers filters"
+                      className="rounded-lg border border-amber-200/90 bg-amber-50/30 px-2.5 py-2 space-y-2"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={youngCarersSettingsOpen}
+                        onClick={() => setYoungCarersSettingsOpen((p) => !p)}
+                        className="flex w-full items-center justify-between gap-2 text-left cursor-pointer"
+                      >
+                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
+                          Young carers filters
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-amber-800">
+                          <span>{youngCarersSettingsOpen ? 'Hide' : 'Show'}</span>
+                          {youngCarersSettingsOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                        </span>
+                      </button>
+                      {youngCarersSettingsOpen && (
+                        <YoungCarersFilterControls
+                          ageGroup={youngCarersAgeGroup}
+                          onChangeAgeGroup={onChangeYoungCarersAgeGroup}
+                          intensity={youngCarersIntensity}
+                          onChangeIntensity={onChangeYoungCarersIntensity}
+                          geography={youngCarersGeography}
+                          onChangeGeography={onChangeYoungCarersGeography}
+                          metric={youngCarersMetric}
+                          onChangeMetric={onChangeYoungCarersMetric}
+                        />
+                      )}
+                    </section>
+                  )}
+
+                  {parksOpenSpaceVisible && (
+                    <section
+                      aria-label="Parks and open spaces filters"
+                      className="rounded-lg border border-emerald-200/90 bg-emerald-50/30 px-2.5 py-2 space-y-2"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={parksSettingsOpen}
+                        onClick={() => setParksSettingsOpen((p) => !p)}
+                        className="flex w-full items-center justify-between gap-2 text-left cursor-pointer"
+                      >
+                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
+                          Parks &amp; Open Spaces filters
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-emerald-800">
+                          <span>{parksSettingsOpen ? 'Hide' : 'Show'}</span>
+                          {parksSettingsOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" />
+                          )}
+                        </span>
+                      </button>
+                      {parksSettingsOpen && (
+                        <ParksOpenSpaceFilterControls
+                          typology={parksTypology}
+                          onChangeTypology={onChangeParksTypology}
+                          metric={parksMetric}
+                          onChangeMetric={onChangeParksMetric}
+                          geography={parksGeography}
+                          onChangeGeography={onChangeParksGeography}
+                          pinFilter={parksPinFilter}
+                          onChangePinFilter={onChangeParksPinFilter}
+                          showPins={parksShowPins}
+                          onToggleShowPins={onToggleParksShowPins}
+                          showPlaygrounds={parksShowPlaygrounds}
+                          onToggleShowPlaygrounds={onToggleParksShowPlaygrounds}
+                          filteredSiteCount={parksFilteredSiteCount}
+                        />
+                      )}
+                    </section>
+                  )}
+
+                  {librariesVisible && (
+                    <section
+                      aria-label="Oldham Libraries filters"
+                      className="rounded-lg border border-indigo-200/90 bg-indigo-50/30 px-2.5 py-2 space-y-2"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={librariesSettingsOpen}
+                        onClick={() => setLibrariesSettingsOpen((p) => !p)}
+                        className="flex w-full items-center justify-between gap-2 text-left cursor-pointer"
+                      >
+                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
+                          Libraries filters · 12 branches
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-indigo-800">
+                          <span>{librariesSettingsOpen ? 'Hide' : 'Show'}</span>
+                          {librariesSettingsOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" />
+                          )}
+                        </span>
+                      </button>
+                      {librariesSettingsOpen && (
+                        <LibrariesFilterControls
+                          filterMode={librariesFilter}
+                          onChangeFilterMode={onChangeLibrariesFilter}
+                          showCatchment={librariesShowCatchment}
+                          onToggleShowCatchment={onToggleLibrariesShowCatchment}
+                          filteredCount={filteredLibraries.length}
                         />
                       )}
                     </section>
@@ -3588,6 +4700,15 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
               anyPopulationVisible ||
               deprivationVisible ||
               ethnicityVisible ||
+              disabilitySendVisible ||
+              genderProfileVisible ||
+              lgbtqVisible ||
+              fsmVisible ||
+              earlyHelpCscVisible ||
+              popProjectionsVisible ||
+              youngCarersVisible ||
+              parksOpenSpaceVisible ||
+              librariesVisible ||
               lowIncomeVisible ||
               hasSelection) && (
             <div className="space-y-2">
@@ -4506,6 +5627,69 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
               />
             )}
 
+            {/* 4b-ii. Disability & SEND Prevalence Area Summary Card */}
+            {disabilitySendVisible && (
+              <DisabilitySendDetailCard
+                domain={disabilitySendDomain}
+                disabilitySummary={activeDisabilityDetailSummary}
+                sendSummary={activeSendDetailSummary}
+                onFocusSchoolByUrn={onFocusSchoolByUrn}
+              />
+            )}
+
+            {/* 4b-iii. Gender Profile Area Summary Card */}
+            {genderProfileVisible && <GenderDetailCard summary={activeGenderDetailSummary} />}
+
+            {/* 4b-iv. LGBTQ+ Estimates Area Summary Card */}
+            {lgbtqVisible && <LgbtqDetailCard summary={activeLgbtqDetailSummary} />}
+
+            {/* 4b-v. Free School Meals Area Summary Card */}
+            {fsmVisible && (
+              <FsmDetailCard
+                summary={activeFsmDetailSummary}
+                onFocusSchoolByUrn={onFocusSchoolByUrn}
+              />
+            )}
+
+            {/* 4b-vi. Early Help & CSC Borough Scorecard + Family Hubs */}
+            {earlyHelpCscVisible && (
+              <EarlyHelpCscDetailCard onFocusHub={onFocusEarlyHelpHub} />
+            )}
+
+            {/* 4b-vii. Population Projections Area Summary Card */}
+            {popProjectionsVisible && (
+              <PopProjectionsDetailCard summary={activePopProjDetailSummary} />
+            )}
+
+            {/* 4b-viii. Young Carers Area Summary Card */}
+            {youngCarersVisible && (
+              <YoungCarersDetailCard summary={activeYoungCarersDetailSummary} />
+            )}
+
+            {/* 4b-ix. Parks & Open Spaces Area Summary Card */}
+            {parksOpenSpaceVisible && (
+              <ParksOpenSpaceDetailCard
+                summary={activeParksDetailSummary}
+                onFocusParkSite={onFocusParkSite}
+              />
+            )}
+
+            {/* 4b-x. Oldham Libraries Directory & Youth Offer Card */}
+            {librariesVisible && (
+              <LibrariesDetailCard
+                branches={filteredLibraries}
+                selectedWardCode={selectedWardCode}
+                selectedWardName={
+                  selectedWardCode
+                    ? WARDS.find((w) => w.wardCode === selectedWardCode)?.wardName
+                    : undefined
+                }
+                selectedDistrict={selectedDistrict}
+                selectedLibraryId={selectedLibraryId}
+                onFocusLibrary={onFocusLibrary}
+              />
+            )}
+
             {/* 4c. Children in Low-Income Families (DWP FYE 2025) Area Summary Card (distinct from Deprivation) */}
             {lowIncomeVisible && (
               <LowIncomeDetailCard summary={activeLowIncomeDetailSummary} />
@@ -4555,7 +5739,7 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                 {asylumSettingsOpen && (
                   <div className="border-t border-slate-200 px-2.5 py-2.5 space-y-2.5">
                     <p className="text-[10px] leading-snug text-slate-500">
-                      Verified public service venues and the 733 Oldham borough support total.
+                      Verified public service venues, Home Office Sep 2026 support ({OLDHAM_ASYLUM_SUPPORT_SEP_2026_TOTAL}) &amp; DfE 2025/26 UASC youth trend (25 in care).
                     </p>
 
                     <div className="space-y-1">
@@ -4676,6 +5860,57 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                             </div>
                           );
                         })}
+                      </div>
+
+                      {/* Young refugees / UASC 5-year DfE trend & Home Office Sep 2026 accommodation split */}
+                      <div className="border-t border-slate-200 pt-2 space-y-2">
+                        <div>
+                          <div className="flex items-center justify-between gap-2 text-[10.5px] font-semibold text-slate-800">
+                            <span>Young refugees · UASC in Oldham care (DfE CLA)</span>
+                            <a
+                              href={OLDHAM_UASC_BENCHMARKS_2026.sourceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[9.5px] font-semibold text-teal-800 hover:underline"
+                            >
+                              DfE CLA 2026
+                            </a>
+                          </div>
+                          <div className="mt-1 grid grid-cols-5 gap-1 text-center font-mono tabular-nums">
+                            {OLDHAM_UASC_TREND.map((pt) => (
+                              <div
+                                key={pt.yearEnding31Mar}
+                                className={`rounded border px-1 py-1 ${
+                                  pt.yearEnding31Mar === 2026
+                                    ? 'border-amber-300 bg-amber-50/90'
+                                    : 'border-slate-200 bg-slate-50/70'
+                                }`}
+                              >
+                                <div className="text-[9px] text-slate-500">{pt.yearEnding31Mar}</div>
+                                <div className="text-[11px] font-bold text-slate-900">{pt.oldhamUasc}</div>
+                                <div className="text-[8.5px] text-slate-500">{pt.oldhamUascPct}% CLA</div>
+                              </div>
+                            ))}
+                          </div>
+                          <p className="mt-1 text-[9.5px] text-slate-500">
+                            2026 UASC share of looked-after children: Oldham <strong>{OLDHAM_UASC_BENCHMARKS_2026.oldhamPct}%</strong> vs North West {OLDHAM_UASC_BENCHMARKS_2026.northWestPct}% ({formatCount(OLDHAM_UASC_BENCHMARKS_2026.northWestCount)}) &amp; England {OLDHAM_UASC_BENCHMARKS_2026.englandPct}% ({formatCount(OLDHAM_UASC_BENCHMARKS_2026.englandCount)}).
+                          </p>
+                        </div>
+
+                        <div className="rounded-md border border-slate-200 bg-slate-50/60 px-2 py-1.5 space-y-1">
+                          <div className="flex items-center justify-between text-[10px] font-semibold text-slate-800">
+                            <span>Home Office support breakdown (30 Sep 2026)</span>
+                            <span className="font-mono text-slate-900">{OLDHAM_ASYLUM_SUPPORT_SEP_2026_TOTAL}</span>
+                          </div>
+                          <div className="space-y-0.5 text-[9.5px]">
+                            {OLDHAM_ASYLUM_SUPPORT_BREAKDOWN.map((row) => (
+                              <div key={`${row.supportType}-${row.accommodationType}`} className="flex items-center justify-between gap-2 text-slate-600">
+                                <span className="truncate">{row.supportType} · {row.accommodationType}</span>
+                                <span className="font-mono font-semibold text-slate-900 tabular-nums shrink-0">{row.people}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
                       </div>
 
                       <p className="border-t border-slate-100 pt-1.5 text-[10px] leading-snug text-slate-500">
@@ -5006,10 +6241,19 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
               anyPopulationVisible ||
               deprivationVisible ||
               ethnicityVisible ||
+              disabilitySendVisible ||
+              genderProfileVisible ||
+              lgbtqVisible ||
+              fsmVisible ||
+              earlyHelpCscVisible ||
+              popProjectionsVisible ||
+              youngCarersVisible ||
               lowIncomeVisible ||
               asylumVisible ||
               healthServicesVisible ||
               educationPlacesVisible ||
+              parksOpenSpaceVisible ||
+              librariesVisible ||
               pupilsHeatmapVisible ||
               educationCoverageVisible ||
               anyTransitVisible ||
@@ -5023,6 +6267,13 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                 !anyPopulationVisible &&
                 !deprivationVisible &&
                 !ethnicityVisible &&
+                !disabilitySendVisible &&
+                !genderProfileVisible &&
+                !lgbtqVisible &&
+                !fsmVisible &&
+                !popProjectionsVisible &&
+                !youngCarersVisible &&
+                !parksOpenSpaceVisible &&
                 !lowIncomeVisible && (
                   <div className="flex items-center gap-2 text-[11px]">
                     <span
@@ -5151,7 +6402,7 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                       Asylum and Refugee Provision
                     </div>
                     <div className="text-[10px] text-slate-500">
-                      {ASYLUM_SUPPORT_VENUES.length} public venue pins · 733 borough support card
+                      {ASYLUM_SUPPORT_VENUES.length} public venue pins · {OLDHAM_ASYLUM_SUPPORT_SEP_2026_TOTAL} support · 25 UASC
                     </div>
                   </div>
                 </div>
@@ -5446,6 +6697,128 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     onChangeEthnicityGroup(grpId);
                     onChangeEthnicityView('group');
                   }}
+                />
+              )}
+
+              {/* Disability & SEND Prevalence Legend */}
+              {disabilitySendVisible && (
+                <DisabilitySendLegend
+                  domain={disabilitySendDomain}
+                  disabilityMeasure={disabilitySendDisabilityMeasure}
+                  sendMeasure={disabilitySendSendMeasure}
+                  geography={disabilitySendGeography}
+                  metric={disabilitySendMetric}
+                  scale={disabilitySendScale}
+                  activeValue={activeDisabilitySendLegendVal}
+                  isActiveFillLayer={activePolygonShadingMode === 'disabilitySend'}
+                  onFocusMapFill={
+                    onFocusPolygonLayer ? () => onFocusPolygonLayer('disabilitySend') : undefined
+                  }
+                />
+              )}
+
+              {/* Gender Profile Legend */}
+              {genderProfileVisible && (
+                <GenderLegend
+                  measure={genderProfileMeasure}
+                  ageBand={genderProfileAgeBand}
+                  geography={genderProfileGeography}
+                  scale={genderScale}
+                  activeValue={activeGenderLegendVal}
+                  isActiveFillLayer={activePolygonShadingMode === 'genderProfile'}
+                  onFocusMapFill={
+                    onFocusPolygonLayer ? () => onFocusPolygonLayer('genderProfile') : undefined
+                  }
+                />
+              )}
+
+              {/* LGBTQ+ Estimates Legend */}
+              {lgbtqVisible && (
+                <LgbtqLegend
+                  domain={lgbtqDomain}
+                  geography={lgbtqGeography}
+                  metric={lgbtqMetric}
+                  scale={lgbtqScale}
+                  activeValue={activeLgbtqLegendVal}
+                  isActiveFillLayer={activePolygonShadingMode === 'lgbtq'}
+                  onFocusMapFill={
+                    onFocusPolygonLayer ? () => onFocusPolygonLayer('lgbtq') : undefined
+                  }
+                />
+              )}
+
+              {/* Free School Meals Legend */}
+              {fsmVisible && (
+                <FsmLegend
+                  phase={fsmPhase}
+                  geography={fsmGeography}
+                  metric={fsmMetric}
+                  scale={fsmScale}
+                  activeValue={activeFsmLegendVal}
+                  isActiveFillLayer={activePolygonShadingMode === 'fsm'}
+                  onFocusMapFill={
+                    onFocusPolygonLayer ? () => onFocusPolygonLayer('fsm') : undefined
+                  }
+                />
+              )}
+
+              {/* Early Help & CSC Legend */}
+              {earlyHelpCscVisible && <EarlyHelpCscLegend />}
+
+              {/* Population Projections Legend */}
+              {popProjectionsVisible && (
+                <PopProjectionsLegend
+                  targetYear={popProjTargetYear}
+                  ageBand={popProjAgeBand}
+                  view={popProjView}
+                  geography={popProjGeography}
+                  scale={popProjScale}
+                  activeValue={activePopProjLegendVal}
+                  isActiveFillLayer={activePolygonShadingMode === 'popProjections'}
+                  onFocusMapFill={
+                    onFocusPolygonLayer ? () => onFocusPolygonLayer('popProjections') : undefined
+                  }
+                />
+              )}
+
+              {/* Young Carers Legend */}
+              {youngCarersVisible && (
+                <YoungCarersLegend
+                  ageGroup={youngCarersAgeGroup}
+                  intensity={youngCarersIntensity}
+                  geography={youngCarersGeography}
+                  metric={youngCarersMetric}
+                  scale={youngCarersScale}
+                  activeValue={activeYoungCarersLegendVal}
+                  isActiveFillLayer={activePolygonShadingMode === 'youngCarers'}
+                  onFocusMapFill={
+                    onFocusPolygonLayer ? () => onFocusPolygonLayer('youngCarers') : undefined
+                  }
+                />
+              )}
+
+              {/* Parks & Open Spaces Legend */}
+              {parksOpenSpaceVisible && (
+                <ParksOpenSpaceLegend
+                  typology={parksTypology}
+                  metric={parksMetric}
+                  geography={parksGeography}
+                  scale={parksScale}
+                  activeValue={activeParksLegendVal}
+                  showPins={parksShowPins}
+                  showPlaygrounds={parksShowPlaygrounds}
+                  isActiveFillLayer={activePolygonShadingMode === 'parksOpenSpace'}
+                  onFocusMapFill={
+                    onFocusPolygonLayer ? () => onFocusPolygonLayer('parksOpenSpace') : undefined
+                  }
+                />
+              )}
+
+              {/* Oldham Libraries Legend */}
+              {librariesVisible && (
+                <LibrariesLegend
+                  filteredCount={filteredLibraries.length}
+                  showCatchment={librariesShowCatchment}
                 />
               )}
 

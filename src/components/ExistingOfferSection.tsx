@@ -20,6 +20,8 @@ import {
   EXISTING_OFFER_MASTER_MATRIX_SOURCE,
   EXISTING_OFFER_OUTREACH_RECORDS,
   EXISTING_OFFER_RECORDS,
+  EXISTING_OFFER_RESEARCH_NOTES,
+  EXISTING_OFFER_RESEARCH_UPDATE_DATE,
   EXISTING_OFFER_SCOPE_NOTE,
   EXISTING_OFFER_SUBTITLE,
   EXISTING_OFFER_VENUES,
@@ -298,11 +300,22 @@ interface OfferActivityCardProps {
   offer: ExistingOfferRecord;
 }
 
+const isCautionStatus = (status?: string): boolean => {
+  if (!status) return false;
+  const s = status.toLowerCase();
+  return s.includes('conflict') || s.includes('dated') || s.includes('interest') || s.includes('confirm venue');
+};
+
 const OfferActivityCard: React.FC<OfferActivityCardProps> = ({ offer }) => {
-  const sources = getOfferSourceLinks(offer.sourceKeys);
+  const sources = getOfferSourceLinks(
+    offer.sourceKeys,
+    offer.directSourceUrl,
+    offer.directSourceLabel
+  );
   const symbolGroup = getSymbolGroupForCategory(offer.category);
   const primaryMeta = EXISTING_OFFER_GROUPS_BY_CODE[offer.primaryGroup];
   const secondaryGroups = offer.groups.filter((code) => code !== offer.primaryGroup);
+  const caution = isCautionStatus(offer.verificationStatus);
 
   return (
     <article className="rounded-lg border border-slate-200 bg-white p-2.5 space-y-1.5">
@@ -315,6 +328,11 @@ const OfferActivityCard: React.FC<OfferActivityCardProps> = ({ offer }) => {
           />
           <div className="min-w-0">
             <h4 className="text-[11.5px] font-bold leading-snug text-slate-900">
+              {offer.offerId && (
+                <span className="mr-1.5 font-mono text-[10px] font-semibold text-blue-800">
+                  {offer.offerId}
+                </span>
+              )}
               {offer.activity}
             </h4>
             <p className="text-[10.5px] font-medium text-slate-600">{offer.provider}</p>
@@ -345,8 +363,18 @@ const OfferActivityCard: React.FC<OfferActivityCardProps> = ({ offer }) => {
           </>
         )}
         <span className="text-slate-300">·</span>
-        <span className="text-slate-500">{primaryMeta.supportTier}</span>
+        <span className="text-slate-500">{offer.supportTier || primaryMeta.supportTier}</span>
       </div>
+
+      {offer.verificationStatus && (
+        <div
+          className={`text-[9.5px] font-semibold leading-snug ${
+            caution ? 'text-amber-800' : 'text-slate-600'
+          }`}
+        >
+          Status: {offer.verificationStatus}
+        </div>
+      )}
 
       {offer.isPublicContactPoint && (
         <div className="flex items-center gap-1 text-[10px] font-semibold text-amber-800">
@@ -379,13 +407,20 @@ const OfferActivityCard: React.FC<OfferActivityCardProps> = ({ offer }) => {
           <dd className="inline text-slate-600">{offer.bookingOrReferral}</dd>
         </div>
         <div>
-          <dt className="inline font-semibold text-slate-700">Accessibility: </dt>
+          <dt className="inline font-semibold text-slate-700">SEND / accessibility: </dt>
           <dd className="inline text-slate-600">{offer.accessibility}</dd>
         </div>
       </dl>
 
+      {offer.baNotes && (
+        <p className="rounded bg-slate-50 px-2 py-1 text-[9.5px] leading-snug text-slate-600 border border-slate-100">
+          <span className="font-semibold text-slate-700">Notes: </span>
+          {offer.baNotes}
+        </p>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-slate-100 pt-1.5 text-[10px]">
-        <span className="text-slate-500">Web checked {offer.checkedDate}</span>
+        <span className="text-slate-500">Checked {offer.checkedDate}</span>
         <div className="flex flex-wrap items-center gap-2">
           {sources.map((src) => (
             <a
@@ -410,15 +445,25 @@ interface OutreachCardProps {
 }
 
 const OutreachCard: React.FC<OutreachCardProps> = ({ record }) => {
-  const sources = getOfferSourceLinks(record.sourceKeys);
+  const sources = getOfferSourceLinks(
+    record.sourceKeys,
+    record.directSourceUrl,
+    record.directSourceLabel
+  );
   const primaryMeta = EXISTING_OFFER_GROUPS_BY_CODE[record.primaryGroup];
   const secondaryGroups = record.groups.filter((code) => code !== record.primaryGroup);
+  const caution = isCautionStatus(record.verificationStatus);
 
   return (
     <article className="rounded-lg border border-slate-200 bg-white p-2 space-y-1">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h4 className="text-[11px] font-bold leading-snug text-slate-900">
+            {record.offerId && (
+              <span className="mr-1 font-mono text-[9.5px] font-semibold text-blue-800">
+                {record.offerId}
+              </span>
+            )}
             {record.activity}
           </h4>
           <p className="text-[10px] font-medium text-slate-600">{record.provider}</p>
@@ -448,6 +493,16 @@ const OutreachCard: React.FC<OutreachCardProps> = ({ record }) => {
         )}
       </div>
 
+      {record.verificationStatus && (
+        <div
+          className={`text-[9.5px] font-semibold leading-snug ${
+            caution ? 'text-amber-800' : 'text-slate-600'
+          }`}
+        >
+          Status: {record.verificationStatus}
+        </div>
+      )}
+
       <dl className="space-y-0.5 text-[10px] leading-snug">
         <div>
           <dt className="inline font-semibold text-slate-700">Coverage: </dt>
@@ -476,13 +531,20 @@ const OutreachCard: React.FC<OutreachCardProps> = ({ record }) => {
           <dd className="inline text-slate-600">{record.price}</dd>
         </div>
         <div>
-          <dt className="inline font-semibold text-slate-700">Accessibility: </dt>
+          <dt className="inline font-semibold text-slate-700">SEND / accessibility: </dt>
           <dd className="inline text-slate-600">{record.accessibility}</dd>
         </div>
       </dl>
 
+      {record.baNotes && (
+        <p className="rounded bg-slate-50 px-1.5 py-1 text-[9.5px] leading-snug text-slate-600 border border-slate-100">
+          <span className="font-semibold text-slate-700">Notes: </span>
+          {record.baNotes}
+        </p>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-slate-100 pt-1 text-[9.5px]">
-        <span className="text-slate-500">Web checked {record.checkedDate}</span>
+        <span className="text-slate-500">Checked {record.checkedDate}</span>
         <div className="flex flex-wrap items-center gap-2">
           {sources.map((src) => (
             <a
@@ -1207,7 +1269,7 @@ export const ExistingOfferSection: React.FC<ExistingOfferSectionProps> = ({
         )}
       </div>
 
-      {/* Collapsible BA Scope Guardrails from Master Matrix */}
+      {/* Collapsible Master Matrix, 1 Dec 2026 Research Notes & BA Scope Guardrails */}
       <div className="rounded-lg border border-slate-200/80 bg-white">
         <button
           type="button"
@@ -1215,7 +1277,7 @@ export const ExistingOfferSection: React.FC<ExistingOfferSectionProps> = ({
           onClick={() => setGuardrailsOpen((prev) => !prev)}
           className="flex w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left text-[10.5px] font-semibold text-slate-700 hover:bg-slate-50 rounded-lg cursor-pointer"
         >
-          <span>Master Matrix &amp; BA scope guardrails</span>
+          <span>Master Matrix, {EXISTING_OFFER_RESEARCH_UPDATE_DATE} notes &amp; guardrails</span>
           {guardrailsOpen ? (
             <ChevronDown className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
           ) : (
@@ -1223,16 +1285,30 @@ export const ExistingOfferSection: React.FC<ExistingOfferSectionProps> = ({
           )}
         </button>
         {guardrailsOpen && (
-          <div className="border-t border-slate-100 px-2.5 py-2 space-y-1.5 text-[10px] leading-snug text-slate-600">
+          <div className="border-t border-slate-100 px-2.5 py-2 space-y-2 text-[10px] leading-snug text-slate-600 max-h-72 overflow-y-auto">
             <p className="text-[9.5px] font-medium text-slate-500">
               Grounded in {EXISTING_OFFER_MASTER_MATRIX_SOURCE}.
             </p>
-            {EXISTING_OFFER_BA_GUARDRAILS.map((rule) => (
-              <div key={rule.id}>
-                <div className="font-semibold text-slate-800">{rule.title}</div>
-                <p>{rule.detail}</p>
+            <div className="space-y-1.5 border-b border-slate-100 pb-2">
+              <div className="text-[10px] font-bold text-slate-900">
+                Research update &amp; interpretation notes ({EXISTING_OFFER_RESEARCH_UPDATE_DATE})
               </div>
-            ))}
+              {EXISTING_OFFER_RESEARCH_NOTES.map((note) => (
+                <div key={note.id}>
+                  <div className="font-semibold text-slate-800">{note.topic}</div>
+                  <p>{note.detail}</p>
+                </div>
+              ))}
+            </div>
+            <div className="space-y-1.5">
+              <div className="text-[10px] font-bold text-slate-900">BA scope guardrails</div>
+              {EXISTING_OFFER_BA_GUARDRAILS.map((rule) => (
+                <div key={rule.id}>
+                  <div className="font-semibold text-slate-800">{rule.title}</div>
+                  <p>{rule.detail}</p>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>

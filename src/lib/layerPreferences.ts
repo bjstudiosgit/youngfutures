@@ -20,6 +20,27 @@ import {
 } from './ethnicity2021Metrics';
 import type { LowIncomeMeasureId } from './lowIncome2025Metrics';
 import type {
+  DisabilityMeasureId,
+  DisabilitySendDomain,
+  SendMeasureId,
+} from './disabilitySendMetrics';
+import type {
+  FsmPhaseFilter,
+  GenderAgeBandId,
+  GenderMeasureId,
+  LgbtqDomain,
+} from './additionalDemographicMetrics';
+import type {
+  PopProjAgeBandId,
+  PopProjTargetYear,
+  PopProjViewMode,
+  YoungCarersAgeGroup,
+  YoungCarersIntensity,
+} from './projectionsAndCarersMetrics';
+import type { OpenSpaceTypologyId } from '../data/oldhamParksOpenSpaceData';
+import type { OpenSpaceMetricMode, ParkPinFilter } from './parksOpenSpaceMetrics';
+import type { LibraryFilterMode } from '../data/oldhamLibrariesData';
+import type {
   EducationCoverageColorMode,
   EducationCoverageRadius,
 } from '../components/EducationCoverageOverlay';
@@ -47,6 +68,15 @@ export interface LayerPreferences {
   population2024Visible: boolean;
   deprivationVisible: boolean;
   ethnicityVisible: boolean;
+  disabilitySendVisible: boolean;
+  genderProfileVisible: boolean;
+  lgbtqVisible: boolean;
+  fsmVisible: boolean;
+  earlyHelpCscVisible: boolean;
+  popProjectionsVisible: boolean;
+  youngCarersVisible: boolean;
+  parksOpenSpaceVisible: boolean;
+  librariesVisible: boolean;
   lowIncomeVisible: boolean;
   /** Ward-level 16–17 NEET layer (June 2026 / June 2024; overlayable on travel-time heat map) */
   neetVisible: boolean;
@@ -116,6 +146,44 @@ export interface LayerPreferences {
   lowIncomeMeasure: LowIncomeMeasureId;
   lowIncomeGeography: GeographyMode;
   lowIncomeMetric: MetricMode;
+  /** Disability & SEND Prevalence (ONS Census 2021 TS038/RM073 + DfE Jan 2026 SEND/EHCP) filters */
+  disabilitySendDomain: DisabilitySendDomain;
+  disabilitySendDisabilityMeasure: DisabilityMeasureId;
+  disabilitySendSendMeasure: SendMeasureId;
+  disabilitySendGeography: GeographyMode;
+  disabilitySendMetric: MetricMode;
+  /** Gender Profile (ONS Mid-2024 MYE) filters */
+  genderProfileMeasure: GenderMeasureId;
+  genderProfileAgeBand: GenderAgeBandId;
+  genderProfileGeography: GeographyMode;
+  /** LGBTQ+ Estimates (ONS Census 2021 TS077/TS078) filters */
+  lgbtqDomain: LgbtqDomain;
+  lgbtqGeography: GeographyMode;
+  lgbtqMetric: MetricMode;
+  /** Free School Meals (DfE Jan 2026 SPC) filters */
+  fsmPhase: FsmPhaseFilter;
+  fsmGeography: GeographyMode;
+  fsmMetric: MetricMode;
+  /** Population Projections (ONS 2022-based SNPP) filters */
+  popProjTargetYear: PopProjTargetYear;
+  popProjAgeBand: PopProjAgeBandId;
+  popProjView: PopProjViewMode;
+  popProjGeography: GeographyMode;
+  /** Young Carers (ONS Census 2021 RM113 + DfE Jan 2026 SPC) filters */
+  youngCarersAgeGroup: YoungCarersAgeGroup;
+  youngCarersIntensity: YoungCarersIntensity;
+  youngCarersGeography: GeographyMode;
+  youngCarersMetric: MetricMode;
+  /** Parks & Open Spaces (Oldham Open Space Study 2022 + Green Infrastructure) filters */
+  parksTypology: OpenSpaceTypologyId;
+  parksMetric: OpenSpaceMetricMode;
+  parksGeography: GeographyMode;
+  parksPinFilter: ParkPinFilter;
+  parksShowPins: boolean;
+  parksShowPlaygrounds: boolean;
+  /** Oldham Libraries (Central Library + 11 district branches) filters */
+  librariesFilter: LibraryFilterMode;
+  librariesShowCatchment: boolean;
 }
 
 export const DEFAULT_LAYER_PREFERENCES: LayerPreferences = {
@@ -125,6 +193,15 @@ export const DEFAULT_LAYER_PREFERENCES: LayerPreferences = {
   population2024Visible: false,
   deprivationVisible: true,
   ethnicityVisible: false,
+  disabilitySendVisible: false,
+  genderProfileVisible: false,
+  lgbtqVisible: false,
+  fsmVisible: false,
+  earlyHelpCscVisible: false,
+  popProjectionsVisible: false,
+  youngCarersVisible: false,
+  parksOpenSpaceVisible: false,
+  librariesVisible: false,
   lowIncomeVisible: false,
   neetVisible: false,
   neetPeriod: 'june_2026',
@@ -172,6 +249,36 @@ export const DEFAULT_LAYER_PREFERENCES: LayerPreferences = {
   lowIncomeMeasure: 'bhc_relative',
   lowIncomeGeography: 'wards',
   lowIncomeMetric: 'count',
+  disabilitySendDomain: 'disability',
+  disabilitySendDisabilityMeasure: 'disabled_all',
+  disabilitySendSendMeasure: 'total_send',
+  disabilitySendGeography: 'wards',
+  disabilitySendMetric: 'share',
+  genderProfileMeasure: 'female_share',
+  genderProfileAgeBand: '10-25',
+  genderProfileGeography: 'wards',
+  lgbtqDomain: 'sexual_orientation',
+  lgbtqGeography: 'wards',
+  lgbtqMetric: 'share',
+  fsmPhase: 'all',
+  fsmGeography: 'wards',
+  fsmMetric: 'share',
+  popProjTargetYear: 2030,
+  popProjAgeBand: '10-18',
+  popProjView: 'change_pct',
+  popProjGeography: 'wards',
+  youngCarersAgeGroup: '5-24',
+  youngCarersIntensity: 'any',
+  youngCarersGeography: 'wards',
+  youngCarersMetric: 'share',
+  parksTypology: 'youthPlay',
+  parksMetric: 'surplus',
+  parksGeography: 'wards',
+  parksPinFilter: 'all',
+  parksShowPins: true,
+  parksShowPlaygrounds: false,
+  librariesFilter: 'all',
+  librariesShowCatchment: false,
 };
 
 function isGeographyMode(v: unknown): v is GeographyMode {
@@ -216,6 +323,101 @@ function isEthnicityAgeBandId(v: unknown): v is EthnicityAgeBandId {
 
 function isLowIncomeMeasureId(v: unknown): v is LowIncomeMeasureId {
   return v === 'bhc_relative' || v === 'ahc_relative';
+}
+
+function isDisabilitySendDomain(v: unknown): v is DisabilitySendDomain {
+  return v === 'disability' || v === 'send';
+}
+
+function isDisabilityMeasureId(v: unknown): v is DisabilityMeasureId {
+  return (
+    v === 'disabled_all' ||
+    v === 'limited_a_lot' ||
+    v === 'limited_a_little' ||
+    v === 'ltc_not_limited'
+  );
+}
+
+function isSendMeasureId(v: unknown): v is SendMeasureId {
+  return v === 'total_send' || v === 'ehcp' || v === 'sen_support';
+}
+
+function isGenderMeasureId(v: unknown): v is GenderMeasureId {
+  return v === 'female_share' || v === 'male_share' || v === 'sex_ratio';
+}
+
+function isGenderAgeBandId(v: unknown): v is GenderAgeBandId {
+  return v === 'all' || v === '10-18' || v === '10-25' || v === '16-24' || v === '8-25';
+}
+
+function isLgbtqDomain(v: unknown): v is LgbtqDomain {
+  return v === 'sexual_orientation' || v === 'gender_identity';
+}
+
+function isFsmPhaseFilter(v: unknown): v is FsmPhaseFilter {
+  return v === 'all' || v === 'primary' || v === 'secondary' || v === 'special_ap';
+}
+
+function isPopProjTargetYear(v: unknown): v is PopProjTargetYear {
+  return v === 2026 || v === 2030 || v === 2035 || v === 2040;
+}
+
+function isPopProjAgeBandId(v: unknown): v is PopProjAgeBandId {
+  return (
+    v === '10-18' ||
+    v === '10-25' ||
+    v === '8-25' ||
+    v === '16-24' ||
+    v === '18-25' ||
+    v === 'all'
+  );
+}
+
+function isPopProjViewMode(v: unknown): v is PopProjViewMode {
+  return v === 'change_pct' || v === 'projected_count';
+}
+
+function isYoungCarersAgeGroup(v: unknown): v is YoungCarersAgeGroup {
+  return v === '5-24' || v === '5-15' || v === '16-24' || v === 'all_5_plus';
+}
+
+function isYoungCarersIntensity(v: unknown): v is YoungCarersIntensity {
+  return v === 'any' || v === '20_plus' || v === '50_plus';
+}
+
+function isOpenSpaceTypologyId(v: unknown): v is OpenSpaceTypologyId {
+  return (
+    v === 'youthPlay' ||
+    v === 'parksGardens' ||
+    v === 'outdoorSports' ||
+    v === 'natural' ||
+    v === 'amenity' ||
+    v === 'total'
+  );
+}
+
+function isOpenSpaceMetricMode(v: unknown): v is OpenSpaceMetricMode {
+  return v === 'surplus' || v === 'ha_per_1000' || v === 'count';
+}
+
+function isParkPinFilter(v: unknown): v is ParkPinFilter {
+  return (
+    v === 'all' ||
+    v === 'youth_only' ||
+    v === 'parks' ||
+    v === 'country_nature' ||
+    v === 'skate_youth'
+  );
+}
+
+function isLibraryFilterMode(v: unknown): v is LibraryFilterMode {
+  return (
+    v === 'all' ||
+    v === 'youth_activities' ||
+    v === 'evening_open' ||
+    v === 'step_free' ||
+    v === 'central_hubs'
+  );
 }
 
 function isEducationCoverageRadius(v: unknown): v is EducationCoverageRadius {
@@ -326,6 +528,24 @@ export function loadLayerPreferences(): LayerPreferences {
           : DEFAULT_LAYER_PREFERENCES.deprivationVisible,
       ethnicityVisible:
         typeof obj.ethnicityVisible === 'boolean' ? obj.ethnicityVisible : false,
+      disabilitySendVisible:
+        typeof obj.disabilitySendVisible === 'boolean' ? obj.disabilitySendVisible : false,
+      genderProfileVisible:
+        typeof obj.genderProfileVisible === 'boolean' ? obj.genderProfileVisible : false,
+      lgbtqVisible:
+        typeof obj.lgbtqVisible === 'boolean' ? obj.lgbtqVisible : false,
+      fsmVisible:
+        typeof obj.fsmVisible === 'boolean' ? obj.fsmVisible : false,
+      earlyHelpCscVisible:
+        typeof obj.earlyHelpCscVisible === 'boolean' ? obj.earlyHelpCscVisible : false,
+      popProjectionsVisible:
+        typeof obj.popProjectionsVisible === 'boolean' ? obj.popProjectionsVisible : false,
+      youngCarersVisible:
+        typeof obj.youngCarersVisible === 'boolean' ? obj.youngCarersVisible : false,
+      parksOpenSpaceVisible:
+        typeof obj.parksOpenSpaceVisible === 'boolean' ? obj.parksOpenSpaceVisible : false,
+      librariesVisible:
+        typeof obj.librariesVisible === 'boolean' ? obj.librariesVisible : false,
       lowIncomeVisible:
         typeof obj.lowIncomeVisible === 'boolean' ? obj.lowIncomeVisible : false,
       neetVisible:
@@ -471,6 +691,99 @@ export function loadLayerPreferences(): LayerPreferences {
       lowIncomeMetric: isMetricMode(obj.lowIncomeMetric)
         ? obj.lowIncomeMetric
         : DEFAULT_LAYER_PREFERENCES.lowIncomeMetric,
+      disabilitySendDomain: isDisabilitySendDomain(obj.disabilitySendDomain)
+        ? obj.disabilitySendDomain
+        : DEFAULT_LAYER_PREFERENCES.disabilitySendDomain,
+      disabilitySendDisabilityMeasure: isDisabilityMeasureId(obj.disabilitySendDisabilityMeasure)
+        ? obj.disabilitySendDisabilityMeasure
+        : DEFAULT_LAYER_PREFERENCES.disabilitySendDisabilityMeasure,
+      disabilitySendSendMeasure: isSendMeasureId(obj.disabilitySendSendMeasure)
+        ? obj.disabilitySendSendMeasure
+        : DEFAULT_LAYER_PREFERENCES.disabilitySendSendMeasure,
+      disabilitySendGeography: isGeographyMode(obj.disabilitySendGeography)
+        ? obj.disabilitySendGeography
+        : DEFAULT_LAYER_PREFERENCES.disabilitySendGeography,
+      disabilitySendMetric: isMetricMode(obj.disabilitySendMetric)
+        ? obj.disabilitySendMetric
+        : DEFAULT_LAYER_PREFERENCES.disabilitySendMetric,
+      genderProfileMeasure: isGenderMeasureId(obj.genderProfileMeasure)
+        ? obj.genderProfileMeasure
+        : DEFAULT_LAYER_PREFERENCES.genderProfileMeasure,
+      genderProfileAgeBand: isGenderAgeBandId(obj.genderProfileAgeBand)
+        ? obj.genderProfileAgeBand
+        : DEFAULT_LAYER_PREFERENCES.genderProfileAgeBand,
+      genderProfileGeography: isGeographyMode(obj.genderProfileGeography)
+        ? obj.genderProfileGeography
+        : DEFAULT_LAYER_PREFERENCES.genderProfileGeography,
+      lgbtqDomain: isLgbtqDomain(obj.lgbtqDomain)
+        ? obj.lgbtqDomain
+        : DEFAULT_LAYER_PREFERENCES.lgbtqDomain,
+      lgbtqGeography: isGeographyMode(obj.lgbtqGeography)
+        ? obj.lgbtqGeography
+        : DEFAULT_LAYER_PREFERENCES.lgbtqGeography,
+      lgbtqMetric: isMetricMode(obj.lgbtqMetric)
+        ? obj.lgbtqMetric
+        : DEFAULT_LAYER_PREFERENCES.lgbtqMetric,
+      fsmPhase: isFsmPhaseFilter(obj.fsmPhase)
+        ? obj.fsmPhase
+        : DEFAULT_LAYER_PREFERENCES.fsmPhase,
+      fsmGeography: isGeographyMode(obj.fsmGeography)
+        ? obj.fsmGeography
+        : DEFAULT_LAYER_PREFERENCES.fsmGeography,
+      fsmMetric: isMetricMode(obj.fsmMetric)
+        ? obj.fsmMetric
+        : DEFAULT_LAYER_PREFERENCES.fsmMetric,
+      popProjTargetYear: isPopProjTargetYear(obj.popProjTargetYear)
+        ? obj.popProjTargetYear
+        : DEFAULT_LAYER_PREFERENCES.popProjTargetYear,
+      popProjAgeBand: isPopProjAgeBandId(obj.popProjAgeBand)
+        ? obj.popProjAgeBand
+        : DEFAULT_LAYER_PREFERENCES.popProjAgeBand,
+      popProjView: isPopProjViewMode(obj.popProjView)
+        ? obj.popProjView
+        : DEFAULT_LAYER_PREFERENCES.popProjView,
+      popProjGeography: isGeographyMode(obj.popProjGeography)
+        ? obj.popProjGeography
+        : DEFAULT_LAYER_PREFERENCES.popProjGeography,
+      youngCarersAgeGroup: isYoungCarersAgeGroup(obj.youngCarersAgeGroup)
+        ? obj.youngCarersAgeGroup
+        : DEFAULT_LAYER_PREFERENCES.youngCarersAgeGroup,
+      youngCarersIntensity: isYoungCarersIntensity(obj.youngCarersIntensity)
+        ? obj.youngCarersIntensity
+        : DEFAULT_LAYER_PREFERENCES.youngCarersIntensity,
+      youngCarersGeography: isGeographyMode(obj.youngCarersGeography)
+        ? obj.youngCarersGeography
+        : DEFAULT_LAYER_PREFERENCES.youngCarersGeography,
+      youngCarersMetric: isMetricMode(obj.youngCarersMetric)
+        ? obj.youngCarersMetric
+        : DEFAULT_LAYER_PREFERENCES.youngCarersMetric,
+      parksTypology: isOpenSpaceTypologyId(obj.parksTypology)
+        ? obj.parksTypology
+        : DEFAULT_LAYER_PREFERENCES.parksTypology,
+      parksMetric: isOpenSpaceMetricMode(obj.parksMetric)
+        ? obj.parksMetric
+        : DEFAULT_LAYER_PREFERENCES.parksMetric,
+      parksGeography: isGeographyMode(obj.parksGeography)
+        ? obj.parksGeography
+        : DEFAULT_LAYER_PREFERENCES.parksGeography,
+      parksPinFilter: isParkPinFilter(obj.parksPinFilter)
+        ? obj.parksPinFilter
+        : DEFAULT_LAYER_PREFERENCES.parksPinFilter,
+      parksShowPins:
+        typeof obj.parksShowPins === 'boolean'
+          ? obj.parksShowPins
+          : DEFAULT_LAYER_PREFERENCES.parksShowPins,
+      parksShowPlaygrounds:
+        typeof obj.parksShowPlaygrounds === 'boolean'
+          ? obj.parksShowPlaygrounds
+          : DEFAULT_LAYER_PREFERENCES.parksShowPlaygrounds,
+      librariesFilter: isLibraryFilterMode(obj.librariesFilter)
+        ? obj.librariesFilter
+        : DEFAULT_LAYER_PREFERENCES.librariesFilter,
+      librariesShowCatchment:
+        typeof obj.librariesShowCatchment === 'boolean'
+          ? obj.librariesShowCatchment
+          : DEFAULT_LAYER_PREFERENCES.librariesShowCatchment,
     };
   } catch {
     return { ...DEFAULT_LAYER_PREFERENCES };
