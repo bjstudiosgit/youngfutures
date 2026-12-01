@@ -1060,6 +1060,9 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   onChangeMobileTab,
 }) => {
   const [togglesCollapsed, setTogglesCollapsed] = useState(false);
+  const [activeLayerTab, setActiveLayerTab] = useState<
+    'demographics' | 'needs_ed' | 'assets_offer' | 'transport' | 'active' | 'all'
+  >('demographics');
   const [dataCollapsed, setDataCollapsed] = useState(false);
   const [popFiltersOpen, setPopFiltersOpen] = useState(true);
   const [depSettingsOpen, setDepSettingsOpen] = useState(true);
@@ -1217,6 +1220,55 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
     (tramRoutesVisible ? 1 : 0) +
     (publicTransportAccessVisible ? 1 : 0) +
     (timetableSimVisible ? 1 : 0);
+
+  const demographicsActiveCount =
+    (wardsVisible ? 1 : 0) +
+    (districtsVisible ? 1 : 0) +
+    (population2025Visible ? 1 : 0) +
+    (population2024Visible ? 1 : 0) +
+    (popProjectionsVisible ? 1 : 0) +
+    (ethnicityVisible ? 1 : 0) +
+    (genderProfileVisible ? 1 : 0) +
+    (lgbtqVisible ? 1 : 0) +
+    (asylumVisible ? 1 : 0);
+
+  const needsEdActiveCount =
+    (deprivationVisible ? 1 : 0) +
+    (disabilitySendVisible ? 1 : 0) +
+    (fsmVisible ? 1 : 0) +
+    (earlyHelpCscVisible ? 1 : 0) +
+    (youngCarersVisible ? 1 : 0) +
+    (lowIncomeVisible ? 1 : 0) +
+    (neetVisible ? 1 : 0) +
+    (exclusionsVisible ? 1 : 0) +
+    (educationPlacesVisible ? 1 : 0) +
+    (pupilsHeatmapVisible ? 1 : 0) +
+    (educationCoverageVisible ? 1 : 0);
+
+  const assetsOfferActiveCount =
+    (existingOfferVisible ? 1 : 0) +
+    (activitiesAccessVisible ? 1 : 0) +
+    (activityGapMapVisible ? 1 : 0) +
+    (healthServicesVisible ? 1 : 0) +
+    (parksOpenSpaceVisible ? 1 : 0) +
+    (librariesVisible ? 1 : 0);
+
+  const transportActiveCount =
+    (busStopsVisible ? 1 : 0) +
+    (busRoutesVisible ? 1 : 0) +
+    (tramStopsVisible ? 1 : 0) +
+    (tramRoutesVisible ? 1 : 0) +
+    (publicTransportAccessVisible ? 1 : 0) +
+    (timetableSimVisible ? 1 : 0);
+
+  const showLayerInTab = (
+    category: 'demographics' | 'needs_ed' | 'assets_offer' | 'transport',
+    isOn: boolean
+  ): boolean => {
+    if (activeLayerTab === 'all') return true;
+    if (activeLayerTab === 'active') return isOn;
+    return activeLayerTab === category;
+  };
 
   const educationCategoryCounts = useMemo(() => getEducationCategoryCounts(), []);
   const activeCoverageRadiusOption =
@@ -1876,12 +1928,67 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
               )}
 
               {(!togglesCollapsed || mobileTab === 'layers') && (
+                <>
+                {/* Layer Category Tabs */}
+                <div
+                  role="tablist"
+                  aria-label="Layer categories"
+                  className="grid grid-cols-3 gap-1 border-b border-slate-200 bg-slate-50/90 px-2.5 py-2 shrink-0"
+                >
+                  {(
+                    [
+                      { id: 'demographics', label: 'Demographics', count: demographicsActiveCount },
+                      { id: 'needs_ed', label: 'Needs & Ed', count: needsEdActiveCount },
+                      { id: 'assets_offer', label: 'Assets', count: assetsOfferActiveCount },
+                      { id: 'transport', label: 'Transport', count: transportActiveCount },
+                      { id: 'active', label: 'Active', count: visibleCount },
+                      { id: 'all', label: 'All (32)', count: 0 },
+                    ] as const
+                  ).map((tab) => {
+                    const isSelected = activeLayerTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        onClick={() => setActiveLayerTab(tab.id)}
+                        className={`flex items-center justify-center gap-1 rounded-md px-1.5 py-1 text-[10.5px] font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-teal-700 cursor-pointer ${
+                          isSelected
+                            ? 'bg-teal-700 text-white shadow-xs'
+                            : 'bg-white text-slate-700 ring-1 ring-slate-200/90 hover:bg-slate-100 hover:text-slate-900'
+                        }`}
+                      >
+                        <span className="truncate">{tab.label}</span>
+                        {tab.count > 0 && (
+                          <span
+                            className={`inline-flex min-w-[16px] items-center justify-center rounded-full px-1 py-0 text-[9.5px] font-bold tabular-nums ${
+                              isSelected
+                                ? 'bg-white/25 text-white'
+                                : 'bg-teal-100 text-teal-900'
+                            }`}
+                          >
+                            {tab.count}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
                 <div
                   className={`flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-slate-100 pb-4 md:flex-none md:pb-0 ${
                     publicTransportAccessVisible ? 'md:max-h-[58vh]' : 'md:max-h-[42vh]'
                   }`}
                 >
+                {activeLayerTab === 'active' && visibleCount === 0 && (
+                  <div className="px-3 py-4 text-center text-[11px] text-slate-500">
+                    No map layers are turned on right now. Pick a category tab above to switch layers on.
+                  </div>
+                )}
+
                 {/* 1. Wards */}
+                {showLayerInTab('demographics', wardsVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -1926,8 +2033,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 1b. Districts (directly underneath Wards: North, East, South, West, Central in distinct shades) */}
+                {showLayerInTab('demographics', districtsVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -1969,8 +2078,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 2. Population (2025 model) */}
+                {showLayerInTab('demographics', population2025Visible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2025,8 +2136,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 3. Population (2024 ONS) */}
+                {showLayerInTab('demographics', population2024Visible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2081,8 +2194,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 3b. Population projections (ONS 2022-based SNPP) */}
+                {showLayerInTab('demographics', popProjectionsVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
                     <span
@@ -2118,8 +2233,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 4. Deprivation (2025) */}
+                {showLayerInTab('needs_ed', deprivationVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2164,8 +2281,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 5. Ethnicity (Census 2021) */}
+                {showLayerInTab('demographics', ethnicityVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2210,8 +2329,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 5b. Disability & SEND Prevalence */}
+                {showLayerInTab('needs_ed', disabilitySendVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2258,8 +2379,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 5c. Gender Profile */}
+                {showLayerInTab('demographics', genderProfileVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
                     <span
@@ -2295,8 +2418,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 5d. LGBTQ+ Estimates */}
+                {showLayerInTab('demographics', lgbtqVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
                     <span
@@ -2332,8 +2457,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 5e. Free School Meals */}
+                {showLayerInTab('needs_ed', fsmVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
                     <span
@@ -2369,8 +2496,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 5f. Early Help & CSC */}
+                {showLayerInTab('needs_ed', earlyHelpCscVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
                     <span className="h-3 w-3 rounded-full bg-emerald-600 ring-2 ring-emerald-200" />
@@ -2401,8 +2530,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 5h. Young carers (ONS Census 2021 RM113 + DfE Jan 2026 SPC) */}
+                {showLayerInTab('needs_ed', youngCarersVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
                     <span
@@ -2438,8 +2569,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 6. Children in low-income families */}
+                {showLayerInTab('needs_ed', lowIncomeVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2486,8 +2619,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 6b. Ward NEET (16–17) & Public Education Pack */}
+                {showLayerInTab('needs_ed', neetVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2533,8 +2668,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 6c. Suspensions and exclusions (independent school-level DfE heat map layer) */}
+                {showLayerInTab('needs_ed', exclusionsVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2595,8 +2732,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 7. Asylum and Refugee Provision */}
+                {showLayerInTab('demographics', asylumVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2638,8 +2777,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 8. Existing offer */}
+                {showLayerInTab('assets_offer', existingOfferVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2685,8 +2826,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 8a-ii. Weekly activities & sessions (timetable, filters & single-session return travel) */}
+                {showLayerInTab('assets_offer', activitiesAccessVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2731,8 +2874,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 8a-iii. Activity access gap map (independent 4-state 250 m map overlay) */}
+                {showLayerInTab('assets_offer', activityGapMapVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2782,8 +2927,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 8b. Health services (verified public NHS & commissioned services) */}
+                {showLayerInTab('assets_offer', healthServicesVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2830,8 +2977,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 9. Education places */}
+                {showLayerInTab('needs_ed', educationPlacesVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2875,8 +3024,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 9b. Parks & Open Spaces (Oldham Open Space Study 2022 + Green Infrastructure) */}
+                {showLayerInTab('assets_offer', parksOpenSpaceVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2918,8 +3069,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 9c. Oldham Libraries (Central Library + 11 district branches · HLA Dec 2026) */}
+                {showLayerInTab('assets_offer', librariesVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2961,8 +3114,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 10. Pupils (standalone heat map of published headcount & capacity figures over sites) */}
+                {showLayerInTab('needs_ed', pupilsHeatmapVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -3027,8 +3182,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 11. Education coverage (standalone proximity guide overlay using education category colours) */}
+                {showLayerInTab('needs_ed', educationCoverageVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -3113,8 +3270,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 12. Bus stops (independent switch) */}
+                {showLayerInTab('transport', busStopsVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <BusPinIcon size="sm" className="shrink-0" />
                   <label
@@ -3157,8 +3316,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 13. Bus routes (independent switch) */}
+                {showLayerInTab('transport', busRoutesVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -3214,8 +3375,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 14. Metrolink stops (independent switch) */}
+                {showLayerInTab('transport', tramStopsVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <TramPinIcon size="sm" className="shrink-0" />
                   <label
@@ -3256,8 +3419,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 15. Metrolink routes (independent switch) */}
+                {showLayerInTab('transport', tramRoutesVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -3313,8 +3478,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
 
                 {/* 15b. Public transport access (directly beneath Metrolink routes; inline controls immediately below when ON) */}
+                {showLayerInTab('transport', publicTransportAccessVisible) && (
                 <div>
                   <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                     <span
@@ -3397,8 +3564,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   )}
                 </div>
+                )}
 
                 {/* 16. Timetable simulation (estimated moving vehicle positions from scheduled GTFS timetable) */}
+                {showLayerInTab('transport', timetableSimVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -3451,7 +3620,9 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
+                )}
               </div>
+              </>
             )}
           </section>
 
