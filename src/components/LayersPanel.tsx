@@ -261,6 +261,40 @@ import type {
   ExclusionsHeatmapMetric,
   ExclusionsHeatmapRadius,
 } from './ExclusionsOverlay';
+import type {
+  AttendancePeriodId,
+  AttendancePhaseFilter,
+} from '../data/oldhamSchoolAttendanceData';
+import {
+  formatAttendanceSubtitle,
+  formatPersistentAbsenceSubtitle,
+  type AttendanceAreaSummary,
+  type PersistentAbsenceHeatmapMetric,
+  type PersistentAbsenceHeatmapRadius,
+} from '../lib/schoolAttendanceMetrics';
+import {
+  PersistentAbsenceDetailCard,
+  PersistentAbsenceFilterControls,
+  PersistentAbsenceLegend,
+  SchoolAttendanceDetailCard,
+  SchoolAttendanceFilterControls,
+  SchoolAttendanceLegend,
+} from './SchoolAttendanceComponents';
+import {
+  WARD_ATTAINMENT_MEASURE_MAP,
+  formatWardAttainmentValue,
+  formatYouthUnemploymentPct,
+  type WardAttainmentAreaSummary,
+  type WardAttainmentMeasureId,
+} from '../lib/wardAttainmentMetrics';
+import {
+  WardAttainmentDetailCard,
+  WardAttainmentFilterControls,
+  WardAttainmentLegend,
+  YouthUnemploymentDetailCard,
+  YouthUnemploymentFilterControls,
+  YouthUnemploymentLegend,
+} from './WardAttainmentComponents';
 import {
   HEALTH_CATEGORY_META,
   HEALTH_CATEGORY_ORDER,
@@ -462,6 +496,59 @@ export interface LayersPanelProps {
   onToggleExclusionsShowSchoolDots: (next: boolean) => void;
   selectedExclusionUrn: string;
   onSelectExclusionUrn: (urn: string) => void;
+  /** School attendance & Persistent absence (DfE 106 schools, 2025/26 & 2024/25 Aut–Spr) */
+  schoolAttendanceVisible: boolean;
+  onToggleSchoolAttendanceVisible: (next: boolean) => void;
+  schoolAttendancePeriod: AttendancePeriodId;
+  onChangeSchoolAttendancePeriod: (next: AttendancePeriodId) => void;
+  schoolAttendancePhase: AttendancePhaseFilter;
+  onChangeSchoolAttendancePhase: (next: AttendancePhaseFilter) => void;
+  schoolAttendanceGeography: GeographyMode;
+  onChangeSchoolAttendanceGeography: (next: GeographyMode) => void;
+  schoolAttendanceShowPins: boolean;
+  onToggleSchoolAttendanceShowPins: (next: boolean) => void;
+  schoolAttendanceBoroughSummary: AttendanceAreaSummary;
+  selectedWardSchoolAttendanceSummary: AttendanceAreaSummary | null;
+  selectedDistrictSchoolAttendanceSummary: AttendanceAreaSummary | null;
+  selectedAttendanceUrn: string;
+  onSelectAttendanceUrn: (urn: string) => void;
+  persistentAbsenceVisible: boolean;
+  onTogglePersistentAbsenceVisible: (next: boolean) => void;
+  persistentAbsencePeriod: AttendancePeriodId;
+  onChangePersistentAbsencePeriod: (next: AttendancePeriodId) => void;
+  persistentAbsencePhase: AttendancePhaseFilter;
+  onChangePersistentAbsencePhase: (next: AttendancePhaseFilter) => void;
+  persistentAbsenceMetric: PersistentAbsenceHeatmapMetric;
+  onChangePersistentAbsenceMetric: (next: PersistentAbsenceHeatmapMetric) => void;
+  persistentAbsenceRadius: PersistentAbsenceHeatmapRadius;
+  onChangePersistentAbsenceRadius: (next: PersistentAbsenceHeatmapRadius) => void;
+  persistentAbsenceShowDots: boolean;
+  onTogglePersistentAbsenceShowDots: (next: boolean) => void;
+  persistentAbsenceBoroughSummary: AttendanceAreaSummary;
+  selectedWardPersistentAbsenceSummary: AttendanceAreaSummary | null;
+  selectedDistrictPersistentAbsenceSummary: AttendanceAreaSummary | null;
+  selectedPersistentAbsenceUrn: string;
+  onSelectPersistentAbsenceUrn: (urn: string) => void;
+  /** Ward attainment (Oldham JSNA pp. 6–7, 20 wards) */
+  wardAttainmentVisible: boolean;
+  onToggleWardAttainmentVisible: (next: boolean) => void;
+  wardAttainmentMeasure: WardAttainmentMeasureId;
+  onChangeWardAttainmentMeasure: (next: WardAttainmentMeasureId) => void;
+  wardAttainmentGeography: GeographyMode;
+  onChangeWardAttainmentGeography: (next: GeographyMode) => void;
+  wardAttainmentBoroughSummary: WardAttainmentAreaSummary;
+  selectedWardAttainmentSummary: WardAttainmentAreaSummary | null;
+  selectedDistrictAttainmentSummary: WardAttainmentAreaSummary | null;
+  wardAttainmentScale: ChoroplethScale;
+  /** Youth unemployment aged 18–24 (Nomis May 2026 via Oldham JSNA) */
+  youthUnemploymentVisible: boolean;
+  onToggleYouthUnemploymentVisible: (next: boolean) => void;
+  youthUnemploymentGeography: GeographyMode;
+  onChangeYouthUnemploymentGeography: (next: GeographyMode) => void;
+  youthUnemploymentBoroughSummary: WardAttainmentAreaSummary;
+  selectedWardYouthUnemploymentSummary: WardAttainmentAreaSummary | null;
+  selectedDistrictYouthUnemploymentSummary: WardAttainmentAreaSummary | null;
+  youthUnemploymentScale: ChoroplethScale;
   educationPack: EducationPackBundle | null;
   educationPackLoading: boolean;
   educationPackError: string | null;
@@ -479,7 +566,10 @@ export interface LayersPanelProps {
     | 'youngCarers'
     | 'parksOpenSpace'
     | 'lowIncome'
-    | 'neet';
+    | 'neet'
+    | 'schoolAttendance'
+    | 'wardAttainment'
+    | 'youthUnemployment';
   onFocusPolygonLayer?: (
     layer:
       | 'districts'
@@ -494,6 +584,9 @@ export interface LayersPanelProps {
       | 'parksOpenSpace'
       | 'lowIncome'
       | 'neet'
+      | 'schoolAttendance'
+      | 'wardAttainment'
+      | 'youthUnemployment'
   ) => void;
   asylumVisible: boolean;
   onToggleAsylumVisible: (next: boolean) => void;
@@ -874,6 +967,56 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   onToggleExclusionsShowSchoolDots,
   selectedExclusionUrn,
   onSelectExclusionUrn,
+  schoolAttendanceVisible,
+  onToggleSchoolAttendanceVisible,
+  schoolAttendancePeriod,
+  onChangeSchoolAttendancePeriod,
+  schoolAttendancePhase,
+  onChangeSchoolAttendancePhase,
+  schoolAttendanceGeography,
+  onChangeSchoolAttendanceGeography,
+  schoolAttendanceShowPins,
+  onToggleSchoolAttendanceShowPins,
+  schoolAttendanceBoroughSummary,
+  selectedWardSchoolAttendanceSummary,
+  selectedDistrictSchoolAttendanceSummary,
+  selectedAttendanceUrn,
+  onSelectAttendanceUrn,
+  persistentAbsenceVisible,
+  onTogglePersistentAbsenceVisible,
+  persistentAbsencePeriod,
+  onChangePersistentAbsencePeriod,
+  persistentAbsencePhase,
+  onChangePersistentAbsencePhase,
+  persistentAbsenceMetric,
+  onChangePersistentAbsenceMetric,
+  persistentAbsenceRadius,
+  onChangePersistentAbsenceRadius,
+  persistentAbsenceShowDots,
+  onTogglePersistentAbsenceShowDots,
+  persistentAbsenceBoroughSummary,
+  selectedWardPersistentAbsenceSummary,
+  selectedDistrictPersistentAbsenceSummary,
+  selectedPersistentAbsenceUrn,
+  onSelectPersistentAbsenceUrn,
+  wardAttainmentVisible,
+  onToggleWardAttainmentVisible,
+  wardAttainmentMeasure,
+  onChangeWardAttainmentMeasure,
+  wardAttainmentGeography,
+  onChangeWardAttainmentGeography,
+  wardAttainmentBoroughSummary,
+  selectedWardAttainmentSummary,
+  selectedDistrictAttainmentSummary,
+  wardAttainmentScale,
+  youthUnemploymentVisible,
+  onToggleYouthUnemploymentVisible,
+  youthUnemploymentGeography,
+  onChangeYouthUnemploymentGeography,
+  youthUnemploymentBoroughSummary,
+  selectedWardYouthUnemploymentSummary,
+  selectedDistrictYouthUnemploymentSummary,
+  youthUnemploymentScale,
   educationPack,
   educationPackLoading,
   educationPackError,
@@ -1060,9 +1203,6 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   onChangeMobileTab,
 }) => {
   const [togglesCollapsed, setTogglesCollapsed] = useState(false);
-  const [activeLayerTab, setActiveLayerTab] = useState<
-    'demographics' | 'needs_ed' | 'assets_offer' | 'transport' | 'active' | 'all'
-  >('demographics');
   const [dataCollapsed, setDataCollapsed] = useState(false);
   const [popFiltersOpen, setPopFiltersOpen] = useState(true);
   const [depSettingsOpen, setDepSettingsOpen] = useState(true);
@@ -1078,6 +1218,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   const [lowIncomeSettingsOpen, setLowIncomeSettingsOpen] = useState(true);
   const [neetSettingsOpen, setNeetSettingsOpen] = useState(true);
   const [exclusionsSettingsOpen, setExclusionsSettingsOpen] = useState(true);
+  const [schoolAttendanceSettingsOpen, setSchoolAttendanceSettingsOpen] = useState(true);
+  const [persistentAbsenceSettingsOpen, setPersistentAbsenceSettingsOpen] = useState(true);
+  const [wardAttainmentSettingsOpen, setWardAttainmentSettingsOpen] = useState(true);
+  const [youthUnemploymentSettingsOpen, setYouthUnemploymentSettingsOpen] = useState(true);
   const [asylumSettingsOpen, setAsylumSettingsOpen] = useState(true);
   const [existingOfferOpen, setExistingOfferOpen] = useState(true);
   const [activitiesAccessOpen, setActivitiesAccessOpen] = useState(true);
@@ -1092,6 +1236,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
 
   const detailsHeadingRef = useRef<HTMLDivElement | null>(null);
   const exclusionsSectionRef = useRef<HTMLElement | null>(null);
+  const schoolAttendanceSectionRef = useRef<HTMLElement | null>(null);
+  const persistentAbsenceSectionRef = useRef<HTMLElement | null>(null);
   const serviceRecordRef = useRef<HTMLDivElement | null>(null);
   const offerVenueRecordRef = useRef<HTMLDivElement | null>(null);
   const healthDetailRef = useRef<HTMLDivElement | null>(null);
@@ -1107,6 +1253,26 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
       }, 40);
     }
   }, [selectedExclusionUrn, isOpen]);
+
+  useEffect(() => {
+    if (selectedAttendanceUrn && isOpen) {
+      setDataCollapsed(false);
+      setSchoolAttendanceSettingsOpen(true);
+      window.setTimeout(() => {
+        schoolAttendanceSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 40);
+    }
+  }, [selectedAttendanceUrn, isOpen]);
+
+  useEffect(() => {
+    if (selectedPersistentAbsenceUrn && isOpen) {
+      setDataCollapsed(false);
+      setPersistentAbsenceSettingsOpen(true);
+      window.setTimeout(() => {
+        persistentAbsenceSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 40);
+    }
+  }, [selectedPersistentAbsenceUrn, isOpen]);
 
   useEffect(() => {
     if (selectedVenue && isOpen) {
@@ -1183,7 +1349,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
       popProjectionsVisible ||
       youngCarersVisible ||
       parksOpenSpaceVisible ||
-      lowIncomeVisible);
+      lowIncomeVisible ||
+      schoolAttendanceVisible ||
+      wardAttainmentVisible ||
+      youthUnemploymentVisible);
   const anyTransitVisible =
     busStopsVisible || busRoutesVisible || tramStopsVisible || tramRoutesVisible;
 
@@ -1206,6 +1375,10 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
     (lowIncomeVisible ? 1 : 0) +
     (neetVisible ? 1 : 0) +
     (exclusionsVisible ? 1 : 0) +
+    (schoolAttendanceVisible ? 1 : 0) +
+    (persistentAbsenceVisible ? 1 : 0) +
+    (wardAttainmentVisible ? 1 : 0) +
+    (youthUnemploymentVisible ? 1 : 0) +
     (asylumVisible ? 1 : 0) +
     (existingOfferVisible ? 1 : 0) +
     (activitiesAccessVisible ? 1 : 0) +
@@ -1220,55 +1393,6 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
     (tramRoutesVisible ? 1 : 0) +
     (publicTransportAccessVisible ? 1 : 0) +
     (timetableSimVisible ? 1 : 0);
-
-  const demographicsActiveCount =
-    (wardsVisible ? 1 : 0) +
-    (districtsVisible ? 1 : 0) +
-    (population2025Visible ? 1 : 0) +
-    (population2024Visible ? 1 : 0) +
-    (popProjectionsVisible ? 1 : 0) +
-    (ethnicityVisible ? 1 : 0) +
-    (genderProfileVisible ? 1 : 0) +
-    (lgbtqVisible ? 1 : 0) +
-    (asylumVisible ? 1 : 0);
-
-  const needsEdActiveCount =
-    (deprivationVisible ? 1 : 0) +
-    (disabilitySendVisible ? 1 : 0) +
-    (fsmVisible ? 1 : 0) +
-    (earlyHelpCscVisible ? 1 : 0) +
-    (youngCarersVisible ? 1 : 0) +
-    (lowIncomeVisible ? 1 : 0) +
-    (neetVisible ? 1 : 0) +
-    (exclusionsVisible ? 1 : 0) +
-    (educationPlacesVisible ? 1 : 0) +
-    (pupilsHeatmapVisible ? 1 : 0) +
-    (educationCoverageVisible ? 1 : 0);
-
-  const assetsOfferActiveCount =
-    (existingOfferVisible ? 1 : 0) +
-    (activitiesAccessVisible ? 1 : 0) +
-    (activityGapMapVisible ? 1 : 0) +
-    (healthServicesVisible ? 1 : 0) +
-    (parksOpenSpaceVisible ? 1 : 0) +
-    (librariesVisible ? 1 : 0);
-
-  const transportActiveCount =
-    (busStopsVisible ? 1 : 0) +
-    (busRoutesVisible ? 1 : 0) +
-    (tramStopsVisible ? 1 : 0) +
-    (tramRoutesVisible ? 1 : 0) +
-    (publicTransportAccessVisible ? 1 : 0) +
-    (timetableSimVisible ? 1 : 0);
-
-  const showLayerInTab = (
-    category: 'demographics' | 'needs_ed' | 'assets_offer' | 'transport',
-    isOn: boolean
-  ): boolean => {
-    if (activeLayerTab === 'all') return true;
-    if (activeLayerTab === 'active') return isOn;
-    return activeLayerTab === category;
-  };
 
   const educationCategoryCounts = useMemo(() => getEducationCategoryCounts(), []);
   const activeCoverageRadiusOption =
@@ -1311,7 +1435,11 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
     (activePolygonShadingMode === 'popProjections' && popProjGeography === 'districts') ||
     (activePolygonShadingMode === 'youngCarers' && youngCarersGeography === 'districts') ||
     (activePolygonShadingMode === 'parksOpenSpace' && parksGeography === 'districts') ||
-    (activePolygonShadingMode === 'lowIncome' && lowIncomeGeography === 'districts');
+    (activePolygonShadingMode === 'lowIncome' && lowIncomeGeography === 'districts') ||
+    (activePolygonShadingMode === 'schoolAttendance' && schoolAttendanceGeography === 'districts') ||
+    (activePolygonShadingMode === 'wardAttainment' && wardAttainmentGeography === 'districts') ||
+    (activePolygonShadingMode === 'youthUnemployment' &&
+      youthUnemploymentGeography === 'districts');
   const activeBand2024Config = AGE_BAND_MAP[ageBand];
   const activeBand2025Config = MODEL_2025_AGE_BAND_MAP[ageBand2025];
   const activeMeasureCfg = DEPRIVATION_MEASURE_MAP[deprivationMeasure];
@@ -1393,6 +1521,36 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
     selectedWardParksSummary ?? selectedDistrictParksSummary ?? parksBoroughSummary;
   const activeLowIncomeDetailSummary =
     selectedWardLowIncomeSummary ?? selectedDistrictLowIncomeSummary ?? lowIncomeBoroughSummary;
+  const activeSchoolAttendanceDetailSummary =
+    selectedWardSchoolAttendanceSummary ??
+    selectedDistrictSchoolAttendanceSummary ??
+    schoolAttendanceBoroughSummary;
+  const activePersistentAbsenceDetailSummary =
+    selectedWardPersistentAbsenceSummary ??
+    selectedDistrictPersistentAbsenceSummary ??
+    persistentAbsenceBoroughSummary;
+  const activeWardAttainmentDetailSummary =
+    selectedWardAttainmentSummary ??
+    selectedDistrictAttainmentSummary ??
+    wardAttainmentBoroughSummary;
+  const activeYouthUnemploymentDetailSummary =
+    selectedWardYouthUnemploymentSummary ??
+    selectedDistrictYouthUnemploymentSummary ??
+    youthUnemploymentBoroughSummary;
+
+  const schoolAttendanceSummaryMeta = formatAttendanceSubtitle(
+    schoolAttendancePeriod,
+    schoolAttendancePhase,
+    schoolAttendanceBoroughSummary
+  );
+  const persistentAbsenceSummaryMeta = formatPersistentAbsenceSubtitle(
+    persistentAbsencePeriod,
+    persistentAbsencePhase,
+    persistentAbsenceBoroughSummary
+  );
+  const activeWardAttainmentCfg = WARD_ATTAINMENT_MEASURE_MAP[wardAttainmentMeasure];
+  const wardAttainmentSummaryMeta = `Oldham JSNA · ${activeWardAttainmentCfg.shortLabel} · ${formatWardAttainmentValue(wardAttainmentBoroughSummary.activeValue, wardAttainmentMeasure, 1)} ward mean`;
+  const youthUnemploymentSummaryMeta = `Nomis May 2026 · Ages 18–24 · ${formatYouthUnemploymentPct(youthUnemploymentBoroughSummary.activeValue, 1)} ward mean`;
 
   const activeEthnicityLegendVal = useMemo(() => {
     if (!hasSelection) return null;
@@ -1475,6 +1633,18 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
     if (!s) return null;
     return lowIncomeMetric === 'share' ? s.ratePct : s.count;
   }, [hasSelection, selectedWardLowIncomeSummary, selectedDistrictLowIncomeSummary, lowIncomeMetric]);
+
+  const activeWardAttainmentLegendVal = useMemo(() => {
+    if (!hasSelection) return null;
+    const s = selectedWardAttainmentSummary ?? selectedDistrictAttainmentSummary;
+    return s ? s.activeValue : null;
+  }, [hasSelection, selectedWardAttainmentSummary, selectedDistrictAttainmentSummary]);
+
+  const activeYouthUnemploymentLegendVal = useMemo(() => {
+    if (!hasSelection) return null;
+    const s = selectedWardYouthUnemploymentSummary ?? selectedDistrictYouthUnemploymentSummary;
+    return s ? s.activeValue : null;
+  }, [hasSelection, selectedWardYouthUnemploymentSummary, selectedDistrictYouthUnemploymentSummary]);
 
   const selectedWardDisplayName =
     selectedWardPop2025Summary?.name ?? selectedWardPop2024Summary?.name ?? null;
@@ -1735,6 +1905,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
     visibleCount > 0 ||
     hasSelection ||
     Boolean(selectedExclusionUrn) ||
+    Boolean(selectedAttendanceUrn) ||
+    Boolean(selectedPersistentAbsenceUrn) ||
     Boolean(selectedVenue) ||
     Boolean(selectedOfferVenueWithOffers) ||
     Boolean(selectedHealthVenue) ||
@@ -1928,67 +2100,16 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
               )}
 
               {(!togglesCollapsed || mobileTab === 'layers') && (
-                <>
-                {/* Layer Category Tabs */}
-                <div
-                  role="tablist"
-                  aria-label="Layer categories"
-                  className="grid grid-cols-3 gap-1 border-b border-slate-200 bg-slate-50/90 px-2.5 py-2 shrink-0"
-                >
-                  {(
-                    [
-                      { id: 'demographics', label: 'Demographics', count: demographicsActiveCount },
-                      { id: 'needs_ed', label: 'Needs & Ed', count: needsEdActiveCount },
-                      { id: 'assets_offer', label: 'Assets', count: assetsOfferActiveCount },
-                      { id: 'transport', label: 'Transport', count: transportActiveCount },
-                      { id: 'active', label: 'Active', count: visibleCount },
-                      { id: 'all', label: 'All (32)', count: 0 },
-                    ] as const
-                  ).map((tab) => {
-                    const isSelected = activeLayerTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isSelected}
-                        onClick={() => setActiveLayerTab(tab.id)}
-                        className={`flex items-center justify-center gap-1 rounded-md px-1.5 py-1 text-[10.5px] font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-teal-700 cursor-pointer ${
-                          isSelected
-                            ? 'bg-teal-700 text-white shadow-xs'
-                            : 'bg-white text-slate-700 ring-1 ring-slate-200/90 hover:bg-slate-100 hover:text-slate-900'
-                        }`}
-                      >
-                        <span className="truncate">{tab.label}</span>
-                        {tab.count > 0 && (
-                          <span
-                            className={`inline-flex min-w-[16px] items-center justify-center rounded-full px-1 py-0 text-[9.5px] font-bold tabular-nums ${
-                              isSelected
-                                ? 'bg-white/25 text-white'
-                                : 'bg-teal-100 text-teal-900'
-                            }`}
-                          >
-                            {tab.count}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
                 <div
                   className={`flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-slate-100 pb-4 md:flex-none md:pb-0 ${
                     publicTransportAccessVisible ? 'md:max-h-[58vh]' : 'md:max-h-[42vh]'
                   }`}
                 >
-                {activeLayerTab === 'active' && visibleCount === 0 && (
-                  <div className="px-3 py-4 text-center text-[11px] text-slate-500">
-                    No map layers are turned on right now. Pick a category tab above to switch layers on.
-                  </div>
-                )}
+                <div className="bg-slate-50/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Boundaries
+                </div>
 
                 {/* 1. Wards */}
-                {showLayerInTab('demographics', wardsVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2033,10 +2154,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
 
                 {/* 1b. Districts (directly underneath Wards: North, East, South, West, Central in distinct shades) */}
-                {showLayerInTab('demographics', districtsVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2078,10 +2197,12 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
+
+                <div className="bg-slate-50/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Demographic Profile
+                </div>
 
                 {/* 2. Population (2025 model) */}
-                {showLayerInTab('demographics', population2025Visible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2136,10 +2257,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
 
                 {/* 3. Population (2024 ONS) */}
-                {showLayerInTab('demographics', population2024Visible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2194,10 +2313,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
 
                 {/* 3b. Population projections (ONS 2022-based SNPP) */}
-                {showLayerInTab('demographics', popProjectionsVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
                     <span
@@ -2233,58 +2350,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
-
-                {/* 4. Deprivation (2025) */}
-                {showLayerInTab('needs_ed', deprivationVisible) && (
-                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-5 w-5 shrink-0 items-center justify-center"
-                    title="Purple ward decile shading on map"
-                  >
-                    <span
-                      className="h-3 w-4 rounded-xs border border-black/15"
-                      style={{
-                        background: 'linear-gradient(90deg, #49006a 0%, #ae017e 50%, #fff7f3 100%)',
-                      }}
-                    />
-                  </span>
-                  <label
-                    htmlFor="layer-toggle-deprivation"
-                    className="min-w-0 flex-1 cursor-pointer leading-tight"
-                  >
-                    <div className="text-xs font-semibold text-slate-900 truncate">
-                      Deprivation (2025)
-                    </div>
-                    <div className="text-[10px] text-slate-500 truncate">{depSummaryMeta}</div>
-                  </label>
-                  <button
-                    id="layer-toggle-deprivation"
-                    type="button"
-                    role="switch"
-                    aria-checked={deprivationVisible}
-                    aria-label="Toggle Deprivation (2025) layer visibility"
-                    onClick={() => {
-                      const next = !deprivationVisible;
-                      onToggleDeprivationVisible(next);
-                      if (next) setDataCollapsed(false);
-                    }}
-                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 cursor-pointer ${
-                      deprivationVisible ? 'bg-teal-700' : 'bg-slate-300'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                        deprivationVisible ? 'translate-x-4.5' : 'translate-x-0.5'
-                      }`}
-                    />
-                  </button>
-                </div>
-                )}
 
                 {/* 5. Ethnicity (Census 2021) */}
-                {showLayerInTab('demographics', ethnicityVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2329,10 +2396,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
 
                 {/* 5b. Disability & SEND Prevalence */}
-                {showLayerInTab('needs_ed', disabilitySendVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2379,127 +2444,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
 
-                {/* 5c. Gender Profile */}
-                {showLayerInTab('demographics', genderProfileVisible) && (
-                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
-                  <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
-                    <span
-                      className="h-3 w-4 rounded-xs border border-black/15"
-                      style={{
-                        background: 'linear-gradient(90deg, #ec4899 0%, #e2e8f0 50%, #0ea5e9 100%)',
-                      }}
-                    />
-                  </span>
-                  <label htmlFor="layer-toggle-gender-profile" className="min-w-0 flex-1 cursor-pointer leading-tight">
-                    <div className="text-xs font-semibold text-slate-900 truncate">Gender profile</div>
-                    <div className="text-[10px] text-slate-500 truncate tabular-nums">{genderSummaryMeta}</div>
-                  </label>
-                  <button
-                    id="layer-toggle-gender-profile"
-                    type="button"
-                    role="switch"
-                    aria-checked={genderProfileVisible}
-                    aria-label="Toggle Gender profile layer visibility"
-                    onClick={() => {
-                      const next = !genderProfileVisible;
-                      onToggleGenderProfileVisible(next);
-                      if (next) setDataCollapsed(false);
-                    }}
-                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700 cursor-pointer ${
-                      genderProfileVisible ? 'bg-pink-700' : 'bg-slate-300'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                        genderProfileVisible ? 'translate-x-4.5' : 'translate-x-0.5'
-                      }`}
-                    />
-                  </button>
-                </div>
-                )}
-
-                {/* 5d. LGBTQ+ Estimates */}
-                {showLayerInTab('demographics', lgbtqVisible) && (
-                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
-                  <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
-                    <span
-                      className="h-3 w-4 rounded-xs border border-black/15"
-                      style={{
-                        background: 'linear-gradient(90deg, #fae8ff 0%, #d946ef 50%, #701a75 100%)',
-                      }}
-                    />
-                  </span>
-                  <label htmlFor="layer-toggle-lgbtq" className="min-w-0 flex-1 cursor-pointer leading-tight">
-                    <div className="text-xs font-semibold text-slate-900 truncate">LGBTQ+ estimates</div>
-                    <div className="text-[10px] text-slate-500 truncate tabular-nums">{lgbtqSummaryMeta}</div>
-                  </label>
-                  <button
-                    id="layer-toggle-lgbtq"
-                    type="button"
-                    role="switch"
-                    aria-checked={lgbtqVisible}
-                    aria-label="Toggle LGBTQ+ estimates layer visibility"
-                    onClick={() => {
-                      const next = !lgbtqVisible;
-                      onToggleLgbtqVisible(next);
-                      if (next) setDataCollapsed(false);
-                    }}
-                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-700 cursor-pointer ${
-                      lgbtqVisible ? 'bg-fuchsia-700' : 'bg-slate-300'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                        lgbtqVisible ? 'translate-x-4.5' : 'translate-x-0.5'
-                      }`}
-                    />
-                  </button>
-                </div>
-                )}
-
-                {/* 5e. Free School Meals */}
-                {showLayerInTab('needs_ed', fsmVisible) && (
-                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
-                  <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
-                    <span
-                      className="h-3 w-4 rounded-xs border border-black/15"
-                      style={{
-                        background: 'linear-gradient(90deg, #ffedd5 0%, #f97316 50%, #7c2d12 100%)',
-                      }}
-                    />
-                  </span>
-                  <label htmlFor="layer-toggle-fsm" className="min-w-0 flex-1 cursor-pointer leading-tight">
-                    <div className="text-xs font-semibold text-slate-900 truncate">Free school meals</div>
-                    <div className="text-[10px] text-slate-500 truncate tabular-nums">{fsmSummaryMeta}</div>
-                  </label>
-                  <button
-                    id="layer-toggle-fsm"
-                    type="button"
-                    role="switch"
-                    aria-checked={fsmVisible}
-                    aria-label="Toggle Free school meals layer visibility"
-                    onClick={() => {
-                      const next = !fsmVisible;
-                      onToggleFsmVisible(next);
-                      if (next) setDataCollapsed(false);
-                    }}
-                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 cursor-pointer ${
-                      fsmVisible ? 'bg-orange-700' : 'bg-slate-300'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                        fsmVisible ? 'translate-x-4.5' : 'translate-x-0.5'
-                      }`}
-                    />
-                  </button>
-                </div>
-                )}
-
-                {/* 5f. Early Help & CSC */}
-                {showLayerInTab('needs_ed', earlyHelpCscVisible) && (
+                {/* 5f. Care experienced children & Early Help / CSC */}
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
                     <span className="h-3 w-3 rounded-full bg-emerald-600 ring-2 ring-emerald-200" />
@@ -2530,10 +2476,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
 
                 {/* 5h. Young carers (ONS Census 2021 RM113 + DfE Jan 2026 SPC) */}
-                {showLayerInTab('needs_ed', youngCarersVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
                     <span
@@ -2569,10 +2513,171 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
+
+                {/* 7. Asylum and Refugee Provision (Young refugees) */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center"
+                    title="Public service venue pins on map"
+                  >
+                    <VenuePinIcon size="sm" />
+                  </span>
+                  <label
+                    htmlFor="layer-toggle-asylum"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      Asylum and Refugee Provision
+                    </div>
+                    <div className="text-[10px] text-slate-500 truncate">
+                      {ASYLUM_SUPPORT_VENUES.length} public venues · {OLDHAM_ASYLUM_SUPPORT_SEP_2026_TOTAL} support · 25 UASC
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-asylum"
+                    type="button"
+                    role="switch"
+                    aria-checked={asylumVisible}
+                    aria-label="Toggle Asylum and Refugee Provision venues and borough support card"
+                    onClick={() => {
+                      const next = !asylumVisible;
+                      onToggleAsylumVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 cursor-pointer ${
+                      asylumVisible ? 'bg-teal-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        asylumVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 5c. Gender Profile */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
+                    <span
+                      className="h-3 w-4 rounded-xs border border-black/15"
+                      style={{
+                        background: 'linear-gradient(90deg, #ec4899 0%, #e2e8f0 50%, #0ea5e9 100%)',
+                      }}
+                    />
+                  </span>
+                  <label htmlFor="layer-toggle-gender-profile" className="min-w-0 flex-1 cursor-pointer leading-tight">
+                    <div className="text-xs font-semibold text-slate-900 truncate">Gender profile</div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">{genderSummaryMeta}</div>
+                  </label>
+                  <button
+                    id="layer-toggle-gender-profile"
+                    type="button"
+                    role="switch"
+                    aria-checked={genderProfileVisible}
+                    aria-label="Toggle Gender profile layer visibility"
+                    onClick={() => {
+                      const next = !genderProfileVisible;
+                      onToggleGenderProfileVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700 cursor-pointer ${
+                      genderProfileVisible ? 'bg-pink-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        genderProfileVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 5d. LGBTQ+ Estimates */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
+                    <span
+                      className="h-3 w-4 rounded-xs border border-black/15"
+                      style={{
+                        background: 'linear-gradient(90deg, #fae8ff 0%, #d946ef 50%, #701a75 100%)',
+                      }}
+                    />
+                  </span>
+                  <label htmlFor="layer-toggle-lgbtq" className="min-w-0 flex-1 cursor-pointer leading-tight">
+                    <div className="text-xs font-semibold text-slate-900 truncate">LGBTQ+ estimates</div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">{lgbtqSummaryMeta}</div>
+                  </label>
+                  <button
+                    id="layer-toggle-lgbtq"
+                    type="button"
+                    role="switch"
+                    aria-checked={lgbtqVisible}
+                    aria-label="Toggle LGBTQ+ estimates layer visibility"
+                    onClick={() => {
+                      const next = !lgbtqVisible;
+                      onToggleLgbtqVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-700 cursor-pointer ${
+                      lgbtqVisible ? 'bg-fuchsia-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        lgbtqVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 4. Deprivation (2025) */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center"
+                    title="Purple ward decile shading on map"
+                  >
+                    <span
+                      className="h-3 w-4 rounded-xs border border-black/15"
+                      style={{
+                        background: 'linear-gradient(90deg, #49006a 0%, #ae017e 50%, #fff7f3 100%)',
+                      }}
+                    />
+                  </span>
+                  <label
+                    htmlFor="layer-toggle-deprivation"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      Deprivation (2025)
+                    </div>
+                    <div className="text-[10px] text-slate-500 truncate">{depSummaryMeta}</div>
+                  </label>
+                  <button
+                    id="layer-toggle-deprivation"
+                    type="button"
+                    role="switch"
+                    aria-checked={deprivationVisible}
+                    aria-label="Toggle Deprivation (2025) layer visibility"
+                    onClick={() => {
+                      const next = !deprivationVisible;
+                      onToggleDeprivationVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 cursor-pointer ${
+                      deprivationVisible ? 'bg-teal-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        deprivationVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
 
                 {/* 6. Children in low-income families */}
-                {showLayerInTab('needs_ed', lowIncomeVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2619,10 +2724,49 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
+
+                {/* 5e. Free School Meals */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
+                    <span
+                      className="h-3 w-4 rounded-xs border border-black/15"
+                      style={{
+                        background: 'linear-gradient(90deg, #ffedd5 0%, #f97316 50%, #7c2d12 100%)',
+                      }}
+                    />
+                  </span>
+                  <label htmlFor="layer-toggle-fsm" className="min-w-0 flex-1 cursor-pointer leading-tight">
+                    <div className="text-xs font-semibold text-slate-900 truncate">Free school meals</div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">{fsmSummaryMeta}</div>
+                  </label>
+                  <button
+                    id="layer-toggle-fsm"
+                    type="button"
+                    role="switch"
+                    aria-checked={fsmVisible}
+                    aria-label="Toggle Free school meals layer visibility"
+                    onClick={() => {
+                      const next = !fsmVisible;
+                      onToggleFsmVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 cursor-pointer ${
+                      fsmVisible ? 'bg-orange-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        fsmVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                <div className="bg-slate-50/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Education, Employment and Skills
+                </div>
 
                 {/* 6b. Ward NEET (16–17) & Public Education Pack */}
-                {showLayerInTab('needs_ed', neetVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2668,10 +2812,118 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
+
+                {/* 6d. School attendance (106 schools across 20 wards & 5 districts) */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="h-3.5 w-4 shrink-0 rounded-xs border border-emerald-950/30"
+                    style={{
+                      background:
+                        'linear-gradient(90deg, #be123c 0%, #ea580c 30%, #d97706 58%, #0d9488 80%, #047857 100%)',
+                    }}
+                    title="School attendance ward & district choropleth + 106 school dots"
+                  />
+                  <label
+                    htmlFor="layer-toggle-school-attendance"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      School attendance
+                    </div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
+                      {schoolAttendanceSummaryMeta}
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-school-attendance"
+                    type="button"
+                    role="switch"
+                    aria-checked={schoolAttendanceVisible}
+                    aria-label="Toggle School attendance layer visibility"
+                    onClick={() => {
+                      const next = !schoolAttendanceVisible;
+                      onToggleSchoolAttendanceVisible(next);
+                      if (next) {
+                        setDataCollapsed(false);
+                        setSchoolAttendanceSettingsOpen(true);
+                      }
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 cursor-pointer ${
+                      schoolAttendanceVisible ? 'bg-emerald-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        schoolAttendanceVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 6e. Persistent absence (≥10% & severe ≥50% hotspot heat map) */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="relative flex h-5 w-5 shrink-0 items-center justify-center"
+                    title="Thermal heat map of school-level persistent & severe absence"
+                  >
+                    <svg
+                      viewBox="0 0 20 20"
+                      className="h-4.5 w-4.5"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <defs>
+                        <radialGradient id="pa-heat-swatch" cx="50%" cy="50%" r="50%">
+                          <stop offset="0%" stopColor="#450a0a" />
+                          <stop offset="40%" stopColor="#dc2626" />
+                          <stop offset="72%" stopColor="#f97316" />
+                          <stop offset="100%" stopColor="#fbbf24" stopOpacity="0.32" />
+                        </radialGradient>
+                      </defs>
+                      <circle cx="10" cy="10" r="8.5" fill="url(#pa-heat-swatch)" />
+                      <circle cx="10" cy="10" r="2.2" fill="#ffffff" stroke="#7f1d1d" strokeWidth="1" />
+                    </svg>
+                  </span>
+                  <label
+                    htmlFor="layer-toggle-persistent-absence"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      Persistent absence
+                    </div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
+                      {persistentAbsenceSummaryMeta}
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-persistent-absence"
+                    type="button"
+                    role="switch"
+                    aria-checked={persistentAbsenceVisible}
+                    aria-label="Toggle Persistent absence layer visibility"
+                    onClick={() => {
+                      const next = !persistentAbsenceVisible;
+                      onTogglePersistentAbsenceVisible(next);
+                      if (next) {
+                        setDataCollapsed(false);
+                        setPersistentAbsenceSettingsOpen(true);
+                      }
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700 cursor-pointer ${
+                      persistentAbsenceVisible ? 'bg-rose-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        persistentAbsenceVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
 
                 {/* 6c. Suspensions and exclusions (independent school-level DfE heat map layer) */}
-                {showLayerInTab('needs_ed', exclusionsVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2732,55 +2984,109 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
 
-                {/* 7. Asylum and Refugee Provision */}
-                {showLayerInTab('demographics', asylumVisible) && (
+                {/* 6f. Ward attainment (Oldham JSNA pp. 6–7) */}
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
-                    className="flex h-5 w-5 shrink-0 items-center justify-center"
-                    title="Public service venue pins on map"
-                  >
-                    <VenuePinIcon size="sm" />
-                  </span>
+                    className="h-3.5 w-4 shrink-0 rounded-xs border border-teal-950/25"
+                    style={{
+                      background: activeWardAttainmentCfg.higherIsNeed
+                        ? 'linear-gradient(90deg, #fef3c7 0%, #fbbf24 30%, #f97316 58%, #dc2626 82%, #881337 100%)'
+                        : 'linear-gradient(90deg, #be123c 0%, #f97316 30%, #f59e0b 58%, #0d9488 80%, #047857 100%)',
+                    }}
+                    title="Ward attainment choropleth (20 wards & 5 districts)"
+                  />
                   <label
-                    htmlFor="layer-toggle-asylum"
+                    htmlFor="layer-toggle-ward-attainment"
                     className="min-w-0 flex-1 cursor-pointer leading-tight"
                   >
                     <div className="text-xs font-semibold text-slate-900 truncate">
-                      Asylum and Refugee Provision
+                      Ward attainment
                     </div>
-                    <div className="text-[10px] text-slate-500 truncate">
-                      {ASYLUM_SUPPORT_VENUES.length} public venues · {OLDHAM_ASYLUM_SUPPORT_SEP_2026_TOTAL} support · 25 UASC
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
+                      {wardAttainmentSummaryMeta}
                     </div>
                   </label>
                   <button
-                    id="layer-toggle-asylum"
+                    id="layer-toggle-ward-attainment"
                     type="button"
                     role="switch"
-                    aria-checked={asylumVisible}
-                    aria-label="Toggle Asylum and Refugee Provision venues and borough support card"
+                    aria-checked={wardAttainmentVisible}
+                    aria-label="Toggle Ward attainment layer visibility"
                     onClick={() => {
-                      const next = !asylumVisible;
-                      onToggleAsylumVisible(next);
-                      if (next) setDataCollapsed(false);
+                      const next = !wardAttainmentVisible;
+                      onToggleWardAttainmentVisible(next);
+                      if (next) {
+                        setDataCollapsed(false);
+                        setWardAttainmentSettingsOpen(true);
+                      }
                     }}
                     className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 cursor-pointer ${
-                      asylumVisible ? 'bg-teal-700' : 'bg-slate-300'
+                      wardAttainmentVisible ? 'bg-teal-700' : 'bg-slate-300'
                     }`}
                   >
                     <span
                       className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                        asylumVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                        wardAttainmentVisible ? 'translate-x-4.5' : 'translate-x-0.5'
                       }`}
                     />
                   </button>
                 </div>
-                )}
+
+                {/* 6g. Youth unemployment aged 18–24 (Nomis May 2026 via Oldham JSNA) */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="h-3.5 w-4 shrink-0 rounded-xs border border-amber-950/25"
+                    style={{
+                      background:
+                        'linear-gradient(90deg, #fef3c7 0%, #fbbf24 30%, #f97316 58%, #dc2626 82%, #881337 100%)',
+                    }}
+                    title="Youth unemployment aged 18–24 choropleth (20 wards & 5 districts)"
+                  />
+                  <label
+                    htmlFor="layer-toggle-youth-unemployment"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      Youth unemployment
+                    </div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
+                      {youthUnemploymentSummaryMeta}
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-youth-unemployment"
+                    type="button"
+                    role="switch"
+                    aria-checked={youthUnemploymentVisible}
+                    aria-label="Toggle Youth unemployment layer visibility"
+                    onClick={() => {
+                      const next = !youthUnemploymentVisible;
+                      onToggleYouthUnemploymentVisible(next);
+                      if (next) {
+                        setDataCollapsed(false);
+                        setYouthUnemploymentSettingsOpen(true);
+                      }
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 cursor-pointer ${
+                      youthUnemploymentVisible ? 'bg-amber-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        youthUnemploymentVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                <div className="bg-slate-50/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Youth Offer &amp; Community Assets
+                </div>
 
                 {/* 8. Existing offer */}
-                {showLayerInTab('assets_offer', existingOfferVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2826,10 +3132,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
 
                 {/* 8a-ii. Weekly activities & sessions (timetable, filters & single-session return travel) */}
-                {showLayerInTab('assets_offer', activitiesAccessVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2874,10 +3178,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
 
                 {/* 8a-iii. Activity access gap map (independent 4-state 250 m map overlay) */}
-                {showLayerInTab('assets_offer', activityGapMapVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2927,10 +3229,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
 
                 {/* 8b. Health services (verified public NHS & commissioned services) */}
-                {showLayerInTab('assets_offer', healthServicesVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -2977,10 +3277,98 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
+
+                {/* 9b. Parks & Open Spaces (Oldham Open Space Study 2022 + Green Infrastructure) */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"
+                    title="Oldham Open Space Study 2022 ward shading + 59 mapped parks & 116 public playgrounds"
+                  >
+                    <Trees className="h-3 w-3" />
+                  </span>
+                  <label
+                    htmlFor="layer-toggle-parks-open-space"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      Parks &amp; Open Spaces
+                    </div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
+                      {parksSummaryMeta}
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-parks-open-space"
+                    type="button"
+                    role="switch"
+                    aria-checked={parksOpenSpaceVisible}
+                    aria-label="Toggle Parks and Open Spaces layer visibility"
+                    onClick={() => {
+                      const next = !parksOpenSpaceVisible;
+                      onToggleParksOpenSpaceVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 cursor-pointer ${
+                      parksOpenSpaceVisible ? 'bg-emerald-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        parksOpenSpaceVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 9c. Oldham Libraries (Central Library + 11 district branches · HLA Dec 2026) */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-700 text-white"
+                    title="Oldham Libraries: Central Library + 11 district branches with postcodes, hours, accessibility & youth activities"
+                  >
+                    <BookOpen className="h-3 w-3" />
+                  </span>
+                  <label
+                    htmlFor="layer-toggle-oldham-libraries"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      Libraries
+                    </div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
+                      Central + 11 branches · {filteredLibraries.length}/{OLDHAM_LIBRARIES_DATA.totalBranches} shown · HLA
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-oldham-libraries"
+                    type="button"
+                    role="switch"
+                    aria-checked={librariesVisible}
+                    aria-label="Toggle Oldham Libraries layer visibility"
+                    onClick={() => {
+                      const next = !librariesVisible;
+                      onToggleLibrariesVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 cursor-pointer ${
+                      librariesVisible ? 'bg-indigo-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        librariesVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                <div className="bg-slate-50/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Education &amp; Schools
+                </div>
 
                 {/* 9. Education places */}
-                {showLayerInTab('needs_ed', educationPlacesVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -3024,100 +3412,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
-
-                {/* 9b. Parks & Open Spaces (Oldham Open Space Study 2022 + Green Infrastructure) */}
-                {showLayerInTab('assets_offer', parksOpenSpaceVisible) && (
-                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"
-                    title="Oldham Open Space Study 2022 ward shading + 59 mapped parks & 116 public playgrounds"
-                  >
-                    <Trees className="h-3 w-3" />
-                  </span>
-                  <label
-                    htmlFor="layer-toggle-parks-open-space"
-                    className="min-w-0 flex-1 cursor-pointer leading-tight"
-                  >
-                    <div className="text-xs font-semibold text-slate-900 truncate">
-                      Parks &amp; Open Spaces
-                    </div>
-                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
-                      {parksSummaryMeta}
-                    </div>
-                  </label>
-                  <button
-                    id="layer-toggle-parks-open-space"
-                    type="button"
-                    role="switch"
-                    aria-checked={parksOpenSpaceVisible}
-                    aria-label="Toggle Parks and Open Spaces layer visibility"
-                    onClick={() => {
-                      const next = !parksOpenSpaceVisible;
-                      onToggleParksOpenSpaceVisible(next);
-                      if (next) setDataCollapsed(false);
-                    }}
-                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 cursor-pointer ${
-                      parksOpenSpaceVisible ? 'bg-emerald-700' : 'bg-slate-300'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                        parksOpenSpaceVisible ? 'translate-x-4.5' : 'translate-x-0.5'
-                      }`}
-                    />
-                  </button>
-                </div>
-                )}
-
-                {/* 9c. Oldham Libraries (Central Library + 11 district branches · HLA Dec 2026) */}
-                {showLayerInTab('assets_offer', librariesVisible) && (
-                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-700 text-white"
-                    title="Oldham Libraries: Central Library + 11 district branches with postcodes, hours, accessibility & youth activities"
-                  >
-                    <BookOpen className="h-3 w-3" />
-                  </span>
-                  <label
-                    htmlFor="layer-toggle-oldham-libraries"
-                    className="min-w-0 flex-1 cursor-pointer leading-tight"
-                  >
-                    <div className="text-xs font-semibold text-slate-900 truncate">
-                      Libraries
-                    </div>
-                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
-                      Central + 11 branches · {filteredLibraries.length}/{OLDHAM_LIBRARIES_DATA.totalBranches} shown · HLA
-                    </div>
-                  </label>
-                  <button
-                    id="layer-toggle-oldham-libraries"
-                    type="button"
-                    role="switch"
-                    aria-checked={librariesVisible}
-                    aria-label="Toggle Oldham Libraries layer visibility"
-                    onClick={() => {
-                      const next = !librariesVisible;
-                      onToggleLibrariesVisible(next);
-                      if (next) setDataCollapsed(false);
-                    }}
-                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 cursor-pointer ${
-                      librariesVisible ? 'bg-indigo-700' : 'bg-slate-300'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                        librariesVisible ? 'translate-x-4.5' : 'translate-x-0.5'
-                      }`}
-                    />
-                  </button>
-                </div>
-                )}
 
                 {/* 10. Pupils (standalone heat map of published headcount & capacity figures over sites) */}
-                {showLayerInTab('needs_ed', pupilsHeatmapVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -3182,10 +3478,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
 
                 {/* 11. Education coverage (standalone proximity guide overlay using education category colours) */}
-                {showLayerInTab('needs_ed', educationCoverageVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -3270,10 +3564,12 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
+
+                <div className="bg-slate-50/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Public Transport
+                </div>
 
                 {/* 12. Bus stops (independent switch) */}
-                {showLayerInTab('transport', busStopsVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <BusPinIcon size="sm" className="shrink-0" />
                   <label
@@ -3316,10 +3612,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
 
                 {/* 13. Bus routes (independent switch) */}
-                {showLayerInTab('transport', busRoutesVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -3375,10 +3669,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
 
                 {/* 14. Metrolink stops (independent switch) */}
-                {showLayerInTab('transport', tramStopsVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <TramPinIcon size="sm" className="shrink-0" />
                   <label
@@ -3419,10 +3711,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
 
                 {/* 15. Metrolink routes (independent switch) */}
-                {showLayerInTab('transport', tramRoutesVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -3478,10 +3768,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
 
                 {/* 15b. Public transport access (directly beneath Metrolink routes; inline controls immediately below when ON) */}
-                {showLayerInTab('transport', publicTransportAccessVisible) && (
                 <div>
                   <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                     <span
@@ -3564,10 +3852,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   )}
                 </div>
-                )}
 
                 {/* 16. Timetable simulation (estimated moving vehicle positions from scheduled GTFS timetable) */}
-                {showLayerInTab('transport', timetableSimVisible) && (
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
@@ -3620,9 +3906,7 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     />
                   </button>
                 </div>
-                )}
               </div>
-              </>
             )}
           </section>
 
@@ -4606,6 +4890,160 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     </section>
                   )}
 
+                  {/* 1f. School attendance filters */}
+                  {schoolAttendanceVisible && (
+                    <section
+                      ref={schoolAttendanceSectionRef}
+                      aria-label="School attendance filters"
+                      className="rounded-lg border border-emerald-200/90 bg-emerald-50/25 px-2.5 py-2 space-y-2"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={schoolAttendanceSettingsOpen}
+                        onClick={() => setSchoolAttendanceSettingsOpen((prev) => !prev)}
+                        className="flex w-full items-center justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-emerald-700 cursor-pointer"
+                      >
+                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
+                          School attendance · {schoolAttendancePeriod === '202526' ? '2025/26' : '2024/25'}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-emerald-800">
+                          <span>{schoolAttendanceSettingsOpen ? 'Hide' : 'Show'}</span>
+                          {schoolAttendanceSettingsOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                        </span>
+                      </button>
+
+                      {schoolAttendanceSettingsOpen && (
+                        <SchoolAttendanceFilterControls
+                          period={schoolAttendancePeriod}
+                          onChangePeriod={onChangeSchoolAttendancePeriod}
+                          phase={schoolAttendancePhase}
+                          onChangePhase={onChangeSchoolAttendancePhase}
+                          geography={schoolAttendanceGeography}
+                          onChangeGeography={onChangeSchoolAttendanceGeography}
+                          showPins={schoolAttendanceShowPins}
+                          onToggleShowPins={onToggleSchoolAttendanceShowPins}
+                        />
+                      )}
+                    </section>
+                  )}
+
+                  {/* 1g. Persistent absence filters */}
+                  {persistentAbsenceVisible && (
+                    <section
+                      ref={persistentAbsenceSectionRef}
+                      aria-label="Persistent absence filters"
+                      className="rounded-lg border border-rose-200/90 bg-rose-50/25 px-2.5 py-2 space-y-2"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={persistentAbsenceSettingsOpen}
+                        onClick={() => setPersistentAbsenceSettingsOpen((prev) => !prev)}
+                        className="flex w-full items-center justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-rose-700 cursor-pointer"
+                      >
+                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
+                          Persistent absence · {persistentAbsencePeriod === '202526' ? '2025/26' : '2024/25'}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-rose-800">
+                          <span>{persistentAbsenceSettingsOpen ? 'Hide' : 'Show'}</span>
+                          {persistentAbsenceSettingsOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                        </span>
+                      </button>
+
+                      {persistentAbsenceSettingsOpen && (
+                        <PersistentAbsenceFilterControls
+                          metric={persistentAbsenceMetric}
+                          onChangeMetric={onChangePersistentAbsenceMetric}
+                          period={persistentAbsencePeriod}
+                          onChangePeriod={onChangePersistentAbsencePeriod}
+                          phase={persistentAbsencePhase}
+                          onChangePhase={onChangePersistentAbsencePhase}
+                          radiusMeters={persistentAbsenceRadius}
+                          onChangeRadiusMeters={onChangePersistentAbsenceRadius}
+                          showDots={persistentAbsenceShowDots}
+                          onToggleShowDots={onTogglePersistentAbsenceShowDots}
+                        />
+                      )}
+                    </section>
+                  )}
+
+                  {/* 1h. Ward attainment filters */}
+                  {wardAttainmentVisible && (
+                    <section
+                      aria-label="Ward attainment filters"
+                      className="rounded-lg border border-teal-200/90 bg-teal-50/25 px-2.5 py-2 space-y-2"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={wardAttainmentSettingsOpen}
+                        onClick={() => setWardAttainmentSettingsOpen((prev) => !prev)}
+                        className="flex w-full items-center justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-teal-700 cursor-pointer"
+                      >
+                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
+                          Ward attainment · {activeWardAttainmentCfg.shortLabel}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-teal-800">
+                          <span>{wardAttainmentSettingsOpen ? 'Hide' : 'Show'}</span>
+                          {wardAttainmentSettingsOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                        </span>
+                      </button>
+
+                      {wardAttainmentSettingsOpen && (
+                        <WardAttainmentFilterControls
+                          measure={wardAttainmentMeasure}
+                          onChangeMeasure={onChangeWardAttainmentMeasure}
+                          geography={wardAttainmentGeography}
+                          onChangeGeography={onChangeWardAttainmentGeography}
+                        />
+                      )}
+                    </section>
+                  )}
+
+                  {/* 1i. Youth unemployment (18–24) filters */}
+                  {youthUnemploymentVisible && (
+                    <section
+                      aria-label="Youth unemployment filters"
+                      className="rounded-lg border border-amber-200/90 bg-amber-50/30 px-2.5 py-2 space-y-2"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={youthUnemploymentSettingsOpen}
+                        onClick={() => setYouthUnemploymentSettingsOpen((prev) => !prev)}
+                        className="flex w-full items-center justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-amber-700 cursor-pointer"
+                      >
+                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
+                          Youth unemployment · 18–24 (May 2026)
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-amber-800">
+                          <span>{youthUnemploymentSettingsOpen ? 'Hide' : 'Show'}</span>
+                          {youthUnemploymentSettingsOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                        </span>
+                      </button>
+
+                      {youthUnemploymentSettingsOpen && (
+                        <YouthUnemploymentFilterControls
+                          geography={youthUnemploymentGeography}
+                          onChangeGeography={onChangeYouthUnemploymentGeography}
+                        />
+                      )}
+                    </section>
+                  )}
+
             {/* 2. First-class Population Filters Block (OPEN by default whenever either Population vintage is ON) */}
             {anyPopulationVisible && (
               <section
@@ -4881,6 +5319,9 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
               parksOpenSpaceVisible ||
               librariesVisible ||
               lowIncomeVisible ||
+              schoolAttendanceVisible ||
+              wardAttainmentVisible ||
+              youthUnemploymentVisible ||
               hasSelection) && (
             <div className="space-y-2">
               <div>
@@ -5864,6 +6305,51 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
             {/* 4c. Children in Low-Income Families (DWP FYE 2025) Area Summary Card (distinct from Deprivation) */}
             {lowIncomeVisible && (
               <LowIncomeDetailCard summary={activeLowIncomeDetailSummary} />
+            )}
+
+            {/* 4d. School Attendance & Persistent Absence Detail Cards */}
+            {schoolAttendanceVisible && (
+              <SchoolAttendanceDetailCard
+                summary={activeSchoolAttendanceDetailSummary}
+                period={schoolAttendancePeriod}
+                phase={schoolAttendancePhase}
+                selectedUrn={selectedAttendanceUrn}
+                onSelectUrn={onSelectAttendanceUrn}
+              />
+            )}
+            {persistentAbsenceVisible && (
+              <PersistentAbsenceDetailCard
+                summary={activePersistentAbsenceDetailSummary}
+                period={persistentAbsencePeriod}
+                selectedUrn={selectedPersistentAbsenceUrn}
+                onSelectUrn={onSelectPersistentAbsenceUrn}
+              />
+            )}
+            {wardAttainmentVisible && (
+              <WardAttainmentDetailCard
+                summary={activeWardAttainmentDetailSummary}
+                measure={wardAttainmentMeasure}
+                onChangeMeasure={onChangeWardAttainmentMeasure}
+                scale={wardAttainmentScale}
+                selectedWardCode={selectedWardCode}
+                onSelectWardCode={(code) => {
+                  onSelectDistrict('');
+                  onSelectWardCode(code);
+                }}
+                onHoverWardCode={onHoverWardCode}
+              />
+            )}
+            {youthUnemploymentVisible && (
+              <YouthUnemploymentDetailCard
+                summary={activeYouthUnemploymentDetailSummary}
+                scale={youthUnemploymentScale}
+                selectedWardCode={selectedWardCode}
+                onSelectWardCode={(code) => {
+                  onSelectDistrict('');
+                  onSelectWardCode(code);
+                }}
+                onHoverWardCode={onHoverWardCode}
+              />
             )}
 
             {/* 5. Population by Deprivation (ward-matched cross-tabulation matching selected population vintage) */}
@@ -7004,6 +7490,61 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                   isActiveFillLayer={activePolygonShadingMode === 'lowIncome'}
                   onFocusMapFill={
                     onFocusPolygonLayer ? () => onFocusPolygonLayer('lowIncome') : undefined
+                  }
+                />
+              )}
+
+              {/* School attendance Legend */}
+              {schoolAttendanceVisible && (
+                <SchoolAttendanceLegend
+                  period={schoolAttendancePeriod}
+                  phase={schoolAttendancePhase}
+                  geography={schoolAttendanceGeography}
+                  activeAttendancePct={
+                    hasSelection
+                      ? (selectedWardSchoolAttendanceSummary ??
+                          selectedDistrictSchoolAttendanceSummary)?.attendancePct ?? null
+                      : null
+                  }
+                  isActiveFillLayer={activePolygonShadingMode === 'schoolAttendance'}
+                  onFocusMapFill={
+                    onFocusPolygonLayer ? () => onFocusPolygonLayer('schoolAttendance') : undefined
+                  }
+                />
+              )}
+
+              {/* Persistent absence heat map Legend */}
+              {persistentAbsenceVisible && (
+                <PersistentAbsenceLegend
+                  metric={persistentAbsenceMetric}
+                  period={persistentAbsencePeriod}
+                  radiusMeters={persistentAbsenceRadius}
+                />
+              )}
+
+              {/* Ward attainment Legend */}
+              {wardAttainmentVisible && (
+                <WardAttainmentLegend
+                  measure={wardAttainmentMeasure}
+                  geography={wardAttainmentGeography}
+                  scale={wardAttainmentScale}
+                  activeValue={activeWardAttainmentLegendVal}
+                  isActiveFillLayer={activePolygonShadingMode === 'wardAttainment'}
+                  onFocusMapFill={
+                    onFocusPolygonLayer ? () => onFocusPolygonLayer('wardAttainment') : undefined
+                  }
+                />
+              )}
+
+              {/* Youth unemployment (18–24) Legend */}
+              {youthUnemploymentVisible && (
+                <YouthUnemploymentLegend
+                  geography={youthUnemploymentGeography}
+                  scale={youthUnemploymentScale}
+                  activeValue={activeYouthUnemploymentLegendVal}
+                  isActiveFillLayer={activePolygonShadingMode === 'youthUnemployment'}
+                  onFocusMapFill={
+                    onFocusPolygonLayer ? () => onFocusPolygonLayer('youthUnemployment') : undefined
                   }
                 />
               )}

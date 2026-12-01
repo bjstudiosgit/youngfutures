@@ -54,6 +54,15 @@ import type {
   ExclusionsHeatmapMetric,
   ExclusionsHeatmapRadius,
 } from '../components/ExclusionsOverlay';
+import type {
+  AttendancePeriodId,
+  AttendancePhaseFilter,
+} from '../data/oldhamSchoolAttendanceData';
+import type {
+  PersistentAbsenceHeatmapMetric,
+  PersistentAbsenceHeatmapRadius,
+} from './schoolAttendanceMetrics';
+import type { WardAttainmentMeasureId } from './wardAttainmentMetrics';
 
 export const LAYER_PREFS_STORAGE_KEY = 'oldham_young_futures_layers_v1';
 
@@ -93,6 +102,26 @@ export interface LayerPreferences {
   exclusionsHeatmapRadius: ExclusionsHeatmapRadius;
   /** Optional compact clickable school anchor dots over the heat map */
   exclusionsShowSchoolDots: boolean;
+  /** School attendance ward/district layer (106 state-funded schools, 2025/26 & 2024/25 Aut–Spr) */
+  schoolAttendanceVisible: boolean;
+  schoolAttendancePeriod: AttendancePeriodId;
+  schoolAttendancePhase: AttendancePhaseFilter;
+  schoolAttendanceGeography: GeographyMode;
+  schoolAttendanceShowPins: boolean;
+  /** Persistent absence (≥10%) & severe absence (≥50%) thermal heat map layer */
+  persistentAbsenceVisible: boolean;
+  persistentAbsencePeriod: AttendancePeriodId;
+  persistentAbsencePhase: AttendancePhaseFilter;
+  persistentAbsenceMetric: PersistentAbsenceHeatmapMetric;
+  persistentAbsenceRadius: PersistentAbsenceHeatmapRadius;
+  persistentAbsenceShowDots: boolean;
+  /** Ward attainment (Oldham JSNA pp. 6–7, 20 wards) */
+  wardAttainmentVisible: boolean;
+  wardAttainmentMeasure: WardAttainmentMeasureId;
+  wardAttainmentGeography: GeographyMode;
+  /** Youth unemployment age 18–24 (Nomis May 2026 via Oldham JSNA) */
+  youthUnemploymentVisible: boolean;
+  youthUnemploymentGeography: GeographyMode;
   asylumVisible: boolean;
   existingOfferVisible: boolean;
   /** Weekly activities & sessions timetable and per-session round-trip check */
@@ -211,6 +240,22 @@ export const DEFAULT_LAYER_PREFERENCES: LayerPreferences = {
   exclusionsHeatmapMetric: 'suspensions',
   exclusionsHeatmapRadius: 800,
   exclusionsShowSchoolDots: true,
+  schoolAttendanceVisible: false,
+  schoolAttendancePeriod: '202526',
+  schoolAttendancePhase: 'all',
+  schoolAttendanceGeography: 'wards',
+  schoolAttendanceShowPins: true,
+  persistentAbsenceVisible: false,
+  persistentAbsencePeriod: '202526',
+  persistentAbsencePhase: 'all',
+  persistentAbsenceMetric: 'persistent_rate',
+  persistentAbsenceRadius: 800,
+  persistentAbsenceShowDots: true,
+  wardAttainmentVisible: false,
+  wardAttainmentMeasure: 'ks4_eng_maths_9_5',
+  wardAttainmentGeography: 'wards',
+  youthUnemploymentVisible: false,
+  youthUnemploymentGeography: 'wards',
   asylumVisible: true,
   existingOfferVisible: false,
   activitiesAccessVisible: false,
@@ -465,6 +510,36 @@ function isExclusionsHeatmapRadius(v: unknown): v is ExclusionsHeatmapRadius {
   return v === 500 || v === 800 || v === 1200;
 }
 
+function isAttendancePeriodId(v: unknown): v is AttendancePeriodId {
+  return v === '202526' || v === '202425';
+}
+
+function isAttendancePhaseFilter(v: unknown): v is AttendancePhaseFilter {
+  return v === 'all' || v === 'primary' || v === 'secondary' || v === 'special';
+}
+
+function isPersistentAbsenceHeatmapMetric(v: unknown): v is PersistentAbsenceHeatmapMetric {
+  return (
+    v === 'persistent_rate' ||
+    v === 'persistent_count' ||
+    v === 'severe_rate' ||
+    v === 'severe_count'
+  );
+}
+
+function isPersistentAbsenceHeatmapRadius(v: unknown): v is PersistentAbsenceHeatmapRadius {
+  return v === 500 || v === 800 || v === 1200;
+}
+
+function isWardAttainmentMeasureId(v: unknown): v is WardAttainmentMeasureId {
+  return (
+    v === 'ks4_eng_maths_9_5' ||
+    v === 'attainment_8' ||
+    v === 'gld_2025' ||
+    v === 'no_quals_16_plus'
+  );
+}
+
 function clampNeetFillOpacity(v: unknown): number {
   if (typeof v !== 'number' || !Number.isFinite(v)) {
     return DEFAULT_LAYER_PREFERENCES.neetFillOpacity;
@@ -569,6 +644,54 @@ export function loadLayerPreferences(): LayerPreferences {
         typeof obj.exclusionsShowSchoolDots === 'boolean'
           ? obj.exclusionsShowSchoolDots
           : DEFAULT_LAYER_PREFERENCES.exclusionsShowSchoolDots,
+      schoolAttendanceVisible:
+        typeof obj.schoolAttendanceVisible === 'boolean' ? obj.schoolAttendanceVisible : false,
+      schoolAttendancePeriod: isAttendancePeriodId(obj.schoolAttendancePeriod)
+        ? obj.schoolAttendancePeriod
+        : DEFAULT_LAYER_PREFERENCES.schoolAttendancePeriod,
+      schoolAttendancePhase: isAttendancePhaseFilter(obj.schoolAttendancePhase)
+        ? obj.schoolAttendancePhase
+        : DEFAULT_LAYER_PREFERENCES.schoolAttendancePhase,
+      schoolAttendanceGeography: isGeographyMode(obj.schoolAttendanceGeography)
+        ? obj.schoolAttendanceGeography
+        : DEFAULT_LAYER_PREFERENCES.schoolAttendanceGeography,
+      schoolAttendanceShowPins:
+        typeof obj.schoolAttendanceShowPins === 'boolean'
+          ? obj.schoolAttendanceShowPins
+          : DEFAULT_LAYER_PREFERENCES.schoolAttendanceShowPins,
+      persistentAbsenceVisible:
+        typeof obj.persistentAbsenceVisible === 'boolean' ? obj.persistentAbsenceVisible : false,
+      persistentAbsencePeriod: isAttendancePeriodId(obj.persistentAbsencePeriod)
+        ? obj.persistentAbsencePeriod
+        : DEFAULT_LAYER_PREFERENCES.persistentAbsencePeriod,
+      persistentAbsencePhase: isAttendancePhaseFilter(obj.persistentAbsencePhase)
+        ? obj.persistentAbsencePhase
+        : DEFAULT_LAYER_PREFERENCES.persistentAbsencePhase,
+      persistentAbsenceMetric: isPersistentAbsenceHeatmapMetric(obj.persistentAbsenceMetric)
+        ? obj.persistentAbsenceMetric
+        : DEFAULT_LAYER_PREFERENCES.persistentAbsenceMetric,
+      persistentAbsenceRadius: isPersistentAbsenceHeatmapRadius(obj.persistentAbsenceRadius)
+        ? obj.persistentAbsenceRadius
+        : DEFAULT_LAYER_PREFERENCES.persistentAbsenceRadius,
+      persistentAbsenceShowDots:
+        typeof obj.persistentAbsenceShowDots === 'boolean'
+          ? obj.persistentAbsenceShowDots
+          : DEFAULT_LAYER_PREFERENCES.persistentAbsenceShowDots,
+      wardAttainmentVisible:
+        typeof obj.wardAttainmentVisible === 'boolean' ? obj.wardAttainmentVisible : false,
+      wardAttainmentMeasure: isWardAttainmentMeasureId(obj.wardAttainmentMeasure)
+        ? obj.wardAttainmentMeasure
+        : DEFAULT_LAYER_PREFERENCES.wardAttainmentMeasure,
+      wardAttainmentGeography: isGeographyMode(obj.wardAttainmentGeography)
+        ? obj.wardAttainmentGeography
+        : DEFAULT_LAYER_PREFERENCES.wardAttainmentGeography,
+      youthUnemploymentVisible:
+        typeof obj.youthUnemploymentVisible === 'boolean'
+          ? obj.youthUnemploymentVisible
+          : false,
+      youthUnemploymentGeography: isGeographyMode(obj.youthUnemploymentGeography)
+        ? obj.youthUnemploymentGeography
+        : DEFAULT_LAYER_PREFERENCES.youthUnemploymentGeography,
       asylumVisible:
         typeof obj.asylumVisible === 'boolean'
           ? obj.asylumVisible

@@ -82,6 +82,9 @@ import type {
 import type { ExistingOfferVenueWithOffers } from '../data/existingOfferData';
 import type { PublicSupportVenue } from '../data/asylumProvisionVenues';
 import type { HoveredExclusionPinInfo } from './ExclusionsOverlay';
+import type { HoveredPersistentAbsencePinInfo } from './PersistentAbsenceOverlay';
+import type { HoveredAttendanceSchoolInfo } from './SchoolAttendanceComponents';
+import { getAttendanceBandColor, getPersistentAbsencePinColor } from '../lib/schoolAttendanceMetrics';
 import { EducationPinIcon } from './EducationPlacesSection';
 import { ExistingOfferPinIcon } from './ExistingOfferSection';
 import { VenuePinIcon } from './VenueServiceRecordCard';
@@ -138,6 +141,10 @@ export interface MapHoverInspectorProps {
   hoveredHealthCluster: HealthVenueCluster | null;
   hoveredExclusionPin: HoveredExclusionPinInfo | null;
   exclusionsVisible: boolean;
+  hoveredAttendancePin?: HoveredAttendanceSchoolInfo | null;
+  schoolAttendanceVisible?: boolean;
+  hoveredPersistentAbsencePin?: HoveredPersistentAbsencePinInfo | null;
+  persistentAbsenceVisible?: boolean;
   hoveredAccessCell: AccessHeatmapCell | null;
   publicTransportAccessVisible: boolean;
   accessDestinationLabel: string;
@@ -359,6 +366,10 @@ export const MapHoverInspector: React.FC<MapHoverInspectorProps> = ({
   hoveredHealthCluster,
   hoveredExclusionPin,
   exclusionsVisible,
+  hoveredAttendancePin,
+  schoolAttendanceVisible = false,
+  hoveredPersistentAbsencePin,
+  persistentAbsenceVisible = false,
   hoveredAccessCell,
   publicTransportAccessVisible,
   accessDestinationLabel,
@@ -624,6 +635,105 @@ export const MapHoverInspector: React.FC<MapHoverInspectorProps> = ({
             pctSub: 'rate',
             pctColorClass: 'text-slate-900',
             swatchHex: '#9f1239',
+          }}
+        />
+      </InspectorTableShell>
+    );
+  }
+
+  // 3b. School Attendance pin hover
+  if (schoolAttendanceVisible && hoveredAttendancePin) {
+    const rec = hoveredAttendancePin.record;
+    const band = getAttendanceBandColor(rec.attendancePct);
+    const periodText = rec.period === '202526' ? '2025/26 Aut–Spr' : '2024/25 Aut–Spr';
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker={`Hover preview · School attendance · ${periodText}`}
+        title={rec.schoolName}
+        subtitle={`${rec.ward} Ward · ${rec.phase}`}
+        swatchHex={band.fill}
+        col2Label="Count"
+        col3Label="Rate %"
+        footerHint="Click school dot to inspect attendance, absence & PA metrics"
+      >
+        <InspectorTableRow
+          row={{
+            id: 'att-overall',
+            label: 'Overall attendance',
+            context: `${formatCount(rec.enrolments)} enrolments · ${formatCount(rec.sessionsMissed)} missed sessions`,
+            countValue: formatCount(rec.enrolments),
+            countSub: 'enrolments',
+            pctValue: `${rec.attendancePct.toFixed(1)}%`,
+            pctSub: `${rec.overallAbsencePct.toFixed(1)}% abs.`,
+            pctColorClass:
+              rec.attendancePct >= 94.5
+                ? 'text-emerald-700'
+                : rec.attendancePct >= 93.0
+                  ? 'text-amber-700'
+                  : 'text-rose-700',
+            swatchHex: band.fill,
+          }}
+        />
+        <InspectorTableRow
+          row={{
+            id: 'att-pa',
+            label: 'Persistent absence (≥10%)',
+            context: `${rec.severeEnrolments} severe absence (≥50%)`,
+            countValue: formatCount(rec.persistentEnrolments),
+            countSub: 'PA pupils',
+            pctValue: `${rec.persistentAbsencePct.toFixed(1)}%`,
+            pctSub: `${rec.severeAbsencePct.toFixed(1)}% sev.`,
+            pctColorClass: rec.persistentAbsencePct >= 22 ? 'text-rose-700' : 'text-amber-700',
+            swatchHex: getPersistentAbsencePinColor(rec.persistentAbsencePct),
+          }}
+        />
+      </InspectorTableShell>
+    );
+  }
+
+  // 3c. Persistent Absence hotspot dot hover
+  if (persistentAbsenceVisible && hoveredPersistentAbsencePin) {
+    const rec = hoveredPersistentAbsencePin.record;
+    const dotColor = getPersistentAbsencePinColor(rec.persistentAbsencePct);
+    const periodText = rec.period === '202526' ? '2025/26 Aut–Spr' : '2024/25 Aut–Spr';
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker={`Hover preview · Persistent absence · ${periodText}`}
+        title={rec.schoolName}
+        subtitle={`${rec.ward} Ward · ${rec.phase}`}
+        swatchHex={dotColor}
+        col2Label="Pupils"
+        col3Label="Rate %"
+        footerHint="Click school dot to inspect persistent & severe absence figures"
+      >
+        <InspectorTableRow
+          row={{
+            id: 'pa-rate',
+            label: 'Persistent absence (≥10%)',
+            context: `Of ${formatCount(rec.enrolments)} enrolments`,
+            countValue: formatCount(rec.persistentEnrolments),
+            countSub: 'PA pupils',
+            pctValue: `${rec.persistentAbsencePct.toFixed(1)}%`,
+            pctSub: 'PA rate',
+            pctColorClass: rec.persistentAbsencePct >= 22 ? 'text-rose-700' : 'text-amber-700',
+            swatchHex: dotColor,
+          }}
+        />
+        <InspectorTableRow
+          row={{
+            id: 'severe-rate',
+            label: 'Severe absence (≥50%)',
+            context: `Overall attendance ${rec.attendancePct.toFixed(1)}%`,
+            countValue: formatCount(rec.severeEnrolments),
+            countSub: 'severe pupils',
+            pctValue: `${rec.severeAbsencePct.toFixed(1)}%`,
+            pctSub: 'severe rate',
+            pctColorClass: rec.severeAbsencePct >= 4 ? 'text-rose-800' : 'text-slate-800',
+            swatchHex: '#7f1d1d',
           }}
         />
       </InspectorTableShell>

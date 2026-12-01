@@ -368,6 +368,36 @@ import {
   type HoveredExclusionPinInfo,
 } from './ExclusionsOverlay';
 import {
+  PersistentAbsenceOverlay,
+  type HoveredPersistentAbsencePinInfo,
+} from './PersistentAbsenceOverlay';
+import {
+  SchoolAttendancePinsOverlay,
+  type HoveredAttendanceSchoolInfo,
+} from './SchoolAttendanceComponents';
+import type {
+  AttendancePeriodId,
+  AttendancePhaseFilter,
+} from '../data/oldhamSchoolAttendanceData';
+import {
+  buildAttendanceWardSummaries,
+  buildPersistentAbsenceHoverRow,
+  buildSchoolAttendanceHoverRow,
+  filterAttendanceRecords,
+  getAttendanceBandColor,
+  type PersistentAbsenceHeatmapMetric,
+  type PersistentAbsenceHeatmapRadius,
+} from '../lib/schoolAttendanceMetrics';
+import {
+  buildWardAttainmentHoverRow,
+  buildWardAttainmentScale,
+  buildWardAttainmentSummaries,
+  buildYouthUnemploymentHoverRow,
+  buildYouthUnemploymentScale,
+  buildYouthUnemploymentSummaries,
+  type WardAttainmentMeasureId,
+} from '../lib/wardAttainmentMetrics';
+import {
   EDUCATION_PACK_JSON_URL,
   getNeetBandStyle,
   getNeetPeriodEntry,
@@ -674,7 +704,10 @@ type PolygonShadingMode =
   | 'youngCarers'
   | 'parksOpenSpace'
   | 'lowIncome'
-  | 'neet';
+  | 'neet'
+  | 'schoolAttendance'
+  | 'wardAttainment'
+  | 'youthUnemployment';
 
 interface WardChoroplethLayerProps {
   wardsVisible: boolean;
@@ -1067,6 +1100,12 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
   const [hoveredExclusionPin, setHoveredExclusionPin] = useState<HoveredExclusionPinInfo | null>(
     null
   );
+  const [selectedAttendanceUrn, setSelectedAttendanceUrn] = useState<string>('');
+  const [hoveredAttendancePin, setHoveredAttendancePin] =
+    useState<HoveredAttendanceSchoolInfo | null>(null);
+  const [selectedPersistentAbsenceUrn, setSelectedPersistentAbsenceUrn] = useState<string>('');
+  const [hoveredPersistentAbsencePin, setHoveredPersistentAbsencePin] =
+    useState<HoveredPersistentAbsencePinInfo | null>(null);
 
   // Public transport access travel-time heat map state
   const [accessPlace, setAccessPlace] = useState<AccessPlaceOption>(DEFAULT_ACCESS_PLACE);
@@ -1149,6 +1188,9 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     | 'parksOpenSpace'
     | 'lowIncome'
     | 'neet'
+    | 'schoolAttendance'
+    | 'wardAttainment'
+    | 'youthUnemployment'
   >('deprivation');
 
   const [panelOpen, setPanelOpen] = useState<boolean>(() =>
@@ -1193,6 +1235,10 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     if (prefs.lowIncomeVisible) n += 1;
     if (prefs.neetVisible) n += 1;
     if (prefs.exclusionsVisible) n += 1;
+    if (prefs.schoolAttendanceVisible) n += 1;
+    if (prefs.persistentAbsenceVisible) n += 1;
+    if (prefs.wardAttainmentVisible) n += 1;
+    if (prefs.youthUnemploymentVisible) n += 1;
     if (prefs.asylumVisible) n += 1;
     if (prefs.existingOfferVisible) n += 1;
     if (prefs.activitiesAccessVisible) n += 1;
@@ -1437,6 +1483,22 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     exclusionsHeatmapMetric,
     exclusionsHeatmapRadius,
     exclusionsShowSchoolDots,
+    schoolAttendanceVisible,
+    schoolAttendancePeriod,
+    schoolAttendancePhase,
+    schoolAttendanceGeography,
+    schoolAttendanceShowPins,
+    persistentAbsenceVisible,
+    persistentAbsencePeriod,
+    persistentAbsencePhase,
+    persistentAbsenceMetric,
+    persistentAbsenceRadius,
+    persistentAbsenceShowDots,
+    wardAttainmentVisible,
+    wardAttainmentMeasure,
+    wardAttainmentGeography,
+    youthUnemploymentVisible,
+    youthUnemploymentGeography,
     asylumVisible,
     existingOfferVisible,
     activitiesAccessVisible,
@@ -1536,6 +1598,9 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
       youngCarersVisible ||
       parksOpenSpaceVisible ||
       lowIncomeVisible ||
+      schoolAttendanceVisible ||
+      wardAttainmentVisible ||
+      youthUnemploymentVisible ||
       (neetVisible && !publicTransportAccessVisible));
 
   const polygonShadingMode: PolygonShadingMode = (() => {
@@ -1555,6 +1620,12 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     if (lastActivatedFillLayer === 'parksOpenSpace' && parksOpenSpaceVisible)
       return 'parksOpenSpace';
     if (lastActivatedFillLayer === 'lowIncome' && lowIncomeVisible) return 'lowIncome';
+    if (lastActivatedFillLayer === 'schoolAttendance' && schoolAttendanceVisible)
+      return 'schoolAttendance';
+    if (lastActivatedFillLayer === 'wardAttainment' && wardAttainmentVisible)
+      return 'wardAttainment';
+    if (lastActivatedFillLayer === 'youthUnemployment' && youthUnemploymentVisible)
+      return 'youthUnemployment';
     if (lastActivatedFillLayer === 'deprivation' && deprivationVisible) return 'deprivation';
     if (neetVisible && !publicTransportAccessVisible) return 'neet';
     if (deprivationVisible) return 'deprivation';
@@ -1566,6 +1637,9 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     if (youngCarersVisible) return 'youngCarers';
     if (parksOpenSpaceVisible) return 'parksOpenSpace';
     if (lowIncomeVisible) return 'lowIncome';
+    if (schoolAttendanceVisible) return 'schoolAttendance';
+    if (wardAttainmentVisible) return 'wardAttainment';
+    if (youthUnemploymentVisible) return 'youthUnemployment';
     if (ethnicityUsesPolygonFill) return 'ethnicity';
     if (anyPopulationVisible) return 'population';
     if (districtsVisible) return 'districts';
@@ -1596,7 +1670,13 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
                         ? parksGeography
                         : polygonShadingMode === 'lowIncome'
                           ? lowIncomeGeography
-                          : 'wards';
+                          : polygonShadingMode === 'schoolAttendance'
+                            ? schoolAttendanceGeography
+                            : polygonShadingMode === 'wardAttainment'
+                              ? wardAttainmentGeography
+                              : polygonShadingMode === 'youthUnemployment'
+                                ? youthUnemploymentGeography
+                                : 'wards';
 
   const isDistrictOnlyMode =
     !deprivationVisible && activePolygonGeography === 'districts';
@@ -1886,6 +1966,83 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     lowIncomeMetric,
     lowIncomeScale,
   ]);
+
+  // --- School attendance & Persistent absence summaries ---
+  const schoolAttendanceSummaries = useMemo(
+    () => buildAttendanceWardSummaries(schoolAttendancePeriod, schoolAttendancePhase),
+    [schoolAttendancePeriod, schoolAttendancePhase]
+  );
+
+  const persistentAbsenceSummaries = useMemo(
+    () => buildAttendanceWardSummaries(persistentAbsencePeriod, persistentAbsencePhase),
+    [persistentAbsencePeriod, persistentAbsencePhase]
+  );
+
+  const schoolAttendanceRecords = useMemo(
+    () => filterAttendanceRecords(schoolAttendancePeriod, schoolAttendancePhase),
+    [schoolAttendancePeriod, schoolAttendancePhase]
+  );
+
+  const schoolAttendanceWardColorsByCode = useMemo(() => {
+    const colors: Record<string, string> = {};
+    for (const ward of WARDS) {
+      const summary =
+        schoolAttendanceGeography === 'wards'
+          ? schoolAttendanceSummaries.byWardCode[ward.wardCode]
+          : schoolAttendanceSummaries.byDistrict[ward.district];
+      colors[ward.wardCode] = getAttendanceBandColor(summary?.attendancePct).fill;
+    }
+    return colors;
+  }, [schoolAttendanceGeography, schoolAttendanceSummaries]);
+
+  // --- Ward attainment & youth unemployment (Oldham JSNA pp. 6–7) ---
+  const wardAttainmentSummaries = useMemo(
+    () => buildWardAttainmentSummaries(wardAttainmentMeasure),
+    [wardAttainmentMeasure]
+  );
+
+  const wardAttainmentScale: ChoroplethScale = useMemo(() => {
+    const values =
+      wardAttainmentGeography === 'wards'
+        ? WARDS.map((w) => wardAttainmentSummaries.byWardCode[w.wardCode]?.activeValue ?? 0)
+        : DISTRICTS.map((d) => wardAttainmentSummaries.byDistrict[d.district]?.activeValue ?? 0);
+    return buildWardAttainmentScale(values, wardAttainmentMeasure);
+  }, [wardAttainmentGeography, wardAttainmentSummaries, wardAttainmentMeasure]);
+
+  const wardAttainmentWardColorsByCode = useMemo(() => {
+    const colors: Record<string, string> = {};
+    for (const ward of WARDS) {
+      const summary =
+        wardAttainmentGeography === 'wards'
+          ? wardAttainmentSummaries.byWardCode[ward.wardCode]
+          : wardAttainmentSummaries.byDistrict[ward.district];
+      colors[ward.wardCode] = wardAttainmentScale.getColor(summary?.activeValue ?? 0);
+    }
+    return colors;
+  }, [wardAttainmentGeography, wardAttainmentSummaries, wardAttainmentScale]);
+
+  // --- Youth unemployment aged 18–24 (Nomis May 2026 via Oldham JSNA) ---
+  const youthUnemploymentSummaries = useMemo(() => buildYouthUnemploymentSummaries(), []);
+
+  const youthUnemploymentScale: ChoroplethScale = useMemo(() => {
+    const values =
+      youthUnemploymentGeography === 'wards'
+        ? WARDS.map((w) => youthUnemploymentSummaries.byWardCode[w.wardCode]?.activeValue ?? 0)
+        : DISTRICTS.map((d) => youthUnemploymentSummaries.byDistrict[d.district]?.activeValue ?? 0);
+    return buildYouthUnemploymentScale(values);
+  }, [youthUnemploymentGeography, youthUnemploymentSummaries]);
+
+  const youthUnemploymentWardColorsByCode = useMemo(() => {
+    const colors: Record<string, string> = {};
+    for (const ward of WARDS) {
+      const summary =
+        youthUnemploymentGeography === 'wards'
+          ? youthUnemploymentSummaries.byWardCode[ward.wardCode]
+          : youthUnemploymentSummaries.byDistrict[ward.district];
+      colors[ward.wardCode] = youthUnemploymentScale.getColor(summary?.activeValue ?? 0);
+    }
+    return colors;
+  }, [youthUnemploymentGeography, youthUnemploymentSummaries, youthUnemploymentScale]);
 
   // --- Disability & SEND Prevalence summaries (ONS Census 2021 TS038/RM073 + DfE Jan 2026 SEND/EHCP) ---
   const disabilityBoroughSummary = useMemo(
@@ -2364,7 +2521,13 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
                         ? parksWardColorsByCode
                         : polygonShadingMode === 'lowIncome'
                           ? lowIncomeWardColorsByCode
-                          : populationWardColorsByCode;
+                          : polygonShadingMode === 'schoolAttendance'
+                            ? schoolAttendanceWardColorsByCode
+                            : polygonShadingMode === 'wardAttainment'
+                              ? wardAttainmentWardColorsByCode
+                              : polygonShadingMode === 'youthUnemployment'
+                                ? youthUnemploymentWardColorsByCode
+                                : populationWardColorsByCode;
 
   const activePolygonSelectedKey = isDistrictOnlyMode ? selectedDistrict : selectedWardCode;
 
@@ -2552,6 +2715,60 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     () =>
       selectedDistrict ? (lowIncomeDistrictSummariesByName[selectedDistrict] ?? null) : null,
     [selectedDistrict, lowIncomeDistrictSummariesByName]
+  );
+
+  const selectedWardSchoolAttendanceSummary = useMemo(
+    () =>
+      selectedWardCode
+        ? (schoolAttendanceSummaries.byWardCode[selectedWardCode] ?? null)
+        : null,
+    [selectedWardCode, schoolAttendanceSummaries]
+  );
+
+  const selectedDistrictSchoolAttendanceSummary = useMemo(
+    () =>
+      selectedDistrict
+        ? (schoolAttendanceSummaries.byDistrict[selectedDistrict] ?? null)
+        : null,
+    [selectedDistrict, schoolAttendanceSummaries]
+  );
+
+  const selectedWardPersistentAbsenceSummary = useMemo(
+    () =>
+      selectedWardCode
+        ? (persistentAbsenceSummaries.byWardCode[selectedWardCode] ?? null)
+        : null,
+    [selectedWardCode, persistentAbsenceSummaries]
+  );
+
+  const selectedDistrictPersistentAbsenceSummary = useMemo(
+    () =>
+      selectedDistrict
+        ? (persistentAbsenceSummaries.byDistrict[selectedDistrict] ?? null)
+        : null,
+    [selectedDistrict, persistentAbsenceSummaries]
+  );
+
+  const selectedWardAttainmentSummary = useMemo(
+    () => (selectedWardCode ? (wardAttainmentSummaries.byWardCode[selectedWardCode] ?? null) : null),
+    [selectedWardCode, wardAttainmentSummaries]
+  );
+
+  const selectedDistrictAttainmentSummary = useMemo(
+    () => (selectedDistrict ? (wardAttainmentSummaries.byDistrict[selectedDistrict] ?? null) : null),
+    [selectedDistrict, wardAttainmentSummaries]
+  );
+
+  const selectedWardYouthUnemploymentSummary = useMemo(
+    () =>
+      selectedWardCode ? (youthUnemploymentSummaries.byWardCode[selectedWardCode] ?? null) : null,
+    [selectedWardCode, youthUnemploymentSummaries]
+  );
+
+  const selectedDistrictYouthUnemploymentSummary = useMemo(
+    () =>
+      selectedDistrict ? (youthUnemploymentSummaries.byDistrict[selectedDistrict] ?? null) : null,
+    [selectedDistrict, youthUnemploymentSummaries]
   );
 
   // Live ward-code cross-tabulation using whichever population vintage is selected
@@ -2995,6 +3212,141 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     setPrefs((prev) => ({ ...prev, exclusionsShowSchoolDots: next }));
   }, []);
 
+  const handleToggleSchoolAttendanceVisible = useCallback((next: boolean) => {
+    setHoveredKey(null);
+    setHoveredAttendancePin(null);
+    if (next) {
+      setLastActivatedFillLayer('schoolAttendance');
+    } else {
+      setSelectedAttendanceUrn('');
+    }
+    setPrefs((prev) => ({ ...prev, schoolAttendanceVisible: next }));
+  }, []);
+
+  const handleChangeSchoolAttendancePeriod = useCallback((next: AttendancePeriodId) => {
+    setHoveredAttendancePin(null);
+    setPrefs((prev) => ({ ...prev, schoolAttendancePeriod: next }));
+  }, []);
+
+  const handleChangeSchoolAttendancePhase = useCallback((next: AttendancePhaseFilter) => {
+    setHoveredAttendancePin(null);
+    setPrefs((prev) => ({ ...prev, schoolAttendancePhase: next }));
+  }, []);
+
+  const handleChangeSchoolAttendanceGeography = useCallback(
+    (next: GeographyMode) => {
+      setHoveredKey(null);
+      setPrefs((prev) =>
+        prev.schoolAttendanceGeography === next
+          ? prev
+          : { ...prev, schoolAttendanceGeography: next }
+      );
+      if (next === 'wards') {
+        setSelectedDistrict('');
+      } else if (selectedWardCode && WARDS_BY_CODE[selectedWardCode]) {
+        setSelectedDistrict(WARDS_BY_CODE[selectedWardCode].district);
+        setSelectedWardCode('');
+      }
+    },
+    [selectedWardCode]
+  );
+
+  const handleToggleSchoolAttendanceShowPins = useCallback((next: boolean) => {
+    setHoveredAttendancePin(null);
+    setPrefs((prev) => ({ ...prev, schoolAttendanceShowPins: next }));
+  }, []);
+
+  const handleTogglePersistentAbsenceVisible = useCallback((next: boolean) => {
+    setHoveredPersistentAbsencePin(null);
+    if (!next) {
+      setSelectedPersistentAbsenceUrn('');
+    }
+    setPrefs((prev) => ({ ...prev, persistentAbsenceVisible: next }));
+  }, []);
+
+  const handleChangePersistentAbsencePeriod = useCallback((next: AttendancePeriodId) => {
+    setHoveredPersistentAbsencePin(null);
+    setPrefs((prev) => ({ ...prev, persistentAbsencePeriod: next }));
+  }, []);
+
+  const handleChangePersistentAbsencePhase = useCallback((next: AttendancePhaseFilter) => {
+    setHoveredPersistentAbsencePin(null);
+    setPrefs((prev) => ({ ...prev, persistentAbsencePhase: next }));
+  }, []);
+
+  const handleChangePersistentAbsenceMetric = useCallback(
+    (next: PersistentAbsenceHeatmapMetric) => {
+      setPrefs((prev) => ({ ...prev, persistentAbsenceMetric: next }));
+    },
+    []
+  );
+
+  const handleChangePersistentAbsenceRadius = useCallback(
+    (next: PersistentAbsenceHeatmapRadius) => {
+      setPrefs((prev) => ({ ...prev, persistentAbsenceRadius: next }));
+    },
+    []
+  );
+
+  const handleTogglePersistentAbsenceShowDots = useCallback((next: boolean) => {
+    setHoveredPersistentAbsencePin(null);
+    setPrefs((prev) => ({ ...prev, persistentAbsenceShowDots: next }));
+  }, []);
+
+  const handleToggleWardAttainmentVisible = useCallback((next: boolean) => {
+    setHoveredKey(null);
+    if (next) {
+      setLastActivatedFillLayer('wardAttainment');
+    }
+    setPrefs((prev) => ({ ...prev, wardAttainmentVisible: next }));
+  }, []);
+
+  const handleChangeWardAttainmentMeasure = useCallback((next: WardAttainmentMeasureId) => {
+    setPrefs((prev) => ({ ...prev, wardAttainmentMeasure: next }));
+  }, []);
+
+  const handleChangeWardAttainmentGeography = useCallback(
+    (next: GeographyMode) => {
+      setHoveredKey(null);
+      setPrefs((prev) =>
+        prev.wardAttainmentGeography === next ? prev : { ...prev, wardAttainmentGeography: next }
+      );
+      if (next === 'wards') {
+        setSelectedDistrict('');
+      } else if (selectedWardCode && WARDS_BY_CODE[selectedWardCode]) {
+        setSelectedDistrict(WARDS_BY_CODE[selectedWardCode].district);
+        setSelectedWardCode('');
+      }
+    },
+    [selectedWardCode]
+  );
+
+  const handleToggleYouthUnemploymentVisible = useCallback((next: boolean) => {
+    setHoveredKey(null);
+    if (next) {
+      setLastActivatedFillLayer('youthUnemployment');
+    }
+    setPrefs((prev) => ({ ...prev, youthUnemploymentVisible: next }));
+  }, []);
+
+  const handleChangeYouthUnemploymentGeography = useCallback(
+    (next: GeographyMode) => {
+      setHoveredKey(null);
+      setPrefs((prev) =>
+        prev.youthUnemploymentGeography === next
+          ? prev
+          : { ...prev, youthUnemploymentGeography: next }
+      );
+      if (next === 'wards') {
+        setSelectedDistrict('');
+      } else if (selectedWardCode && WARDS_BY_CODE[selectedWardCode]) {
+        setSelectedDistrict(WARDS_BY_CODE[selectedWardCode].district);
+        setSelectedWardCode('');
+      }
+    },
+    [selectedWardCode]
+  );
+
   const handleFocusPolygonLayer = useCallback(
     (
       layer:
@@ -3010,6 +3362,9 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         | 'parksOpenSpace'
         | 'lowIncome'
         | 'neet'
+        | 'schoolAttendance'
+        | 'wardAttainment'
+        | 'youthUnemployment'
     ) => {
       setHoveredKey(null);
       setLastActivatedFillLayer(layer);
@@ -3507,6 +3862,10 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
       lowIncomeVisible: false,
       neetVisible: false,
       exclusionsVisible: false,
+      schoolAttendanceVisible: false,
+      persistentAbsenceVisible: false,
+      wardAttainmentVisible: false,
+      youthUnemploymentVisible: false,
       asylumVisible: false,
       existingOfferVisible: false,
       activitiesAccessVisible: false,
@@ -3531,6 +3890,10 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     setSelectedLibraryId('');
     setHoveredExclusionPin(null);
     setSelectedExclusionUrn('');
+    setHoveredAttendancePin(null);
+    setSelectedAttendanceUrn('');
+    setHoveredPersistentAbsencePin(null);
+    setSelectedPersistentAbsenceUrn('');
     setHoveredVenueId(null);
     setSelectedVenueId('');
     setHoveredOfferVenueId(null);
@@ -5009,6 +5372,71 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
       });
     }
 
+    // 9b. School attendance
+    if (schoolAttendanceVisible) {
+      const attSummary = distRec
+        ? schoolAttendanceSummaries.byDistrict[distRec.district]
+        : wardRec
+          ? schoolAttendanceSummaries.byWardCode[wardRec.wardCode]
+          : null;
+      const attRow = buildSchoolAttendanceHoverRow(
+        attSummary,
+        schoolAttendancePeriod,
+        schoolAttendancePhase
+      );
+      if (attRow) rows.push(attRow);
+    }
+
+    // 9c. Persistent absence
+    if (persistentAbsenceVisible) {
+      const paSummary = distRec
+        ? persistentAbsenceSummaries.byDistrict[distRec.district]
+        : wardRec
+          ? persistentAbsenceSummaries.byWardCode[wardRec.wardCode]
+          : null;
+      const paRow = buildPersistentAbsenceHoverRow(
+        paSummary,
+        persistentAbsencePeriod,
+        persistentAbsencePhase
+      );
+      if (paRow) rows.push(paRow);
+    }
+
+    // 9d. Ward attainment (Oldham JSNA pp. 6–7)
+    if (wardAttainmentVisible) {
+      const waSummary = distRec
+        ? wardAttainmentSummaries.byDistrict[distRec.district]
+        : wardRec
+          ? wardAttainmentSummaries.byWardCode[wardRec.wardCode]
+          : null;
+      if (waSummary) {
+        rows.push(
+          buildWardAttainmentHoverRow({
+            summary: waSummary,
+            measure: wardAttainmentMeasure,
+            scale: wardAttainmentScale,
+          })
+        );
+      }
+    }
+
+    // 9e. Youth unemployment aged 18–24 (Nomis May 2026 via Oldham JSNA)
+    if (youthUnemploymentVisible) {
+      const yuSummary = distRec
+        ? youthUnemploymentSummaries.byDistrict[distRec.district]
+        : wardRec
+          ? youthUnemploymentSummaries.byWardCode[wardRec.wardCode]
+          : null;
+      if (yuSummary) {
+        rows.push(
+          buildYouthUnemploymentHoverRow({
+            summary: yuSummary,
+            scale: youthUnemploymentScale,
+          })
+        );
+      }
+    }
+
     // 10. Weekly activities & sessions
     if (activitiesAccessVisible) {
       const { routableSessions } = buildRoutableSessionsForDate({
@@ -5161,6 +5589,27 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
       headerSwatchHex = getDistrictSwatchHex(distRec.district);
     } else if (wardRec && polygonShadingMode === 'districts') {
       headerSwatchHex = getDistrictSwatchHex(wardRec.district);
+    } else if (polygonShadingMode === 'schoolAttendance') {
+      const attS = distRec
+        ? schoolAttendanceSummaries.byDistrict[distRec.district]
+        : wardRec
+          ? schoolAttendanceSummaries.byWardCode[wardRec.wardCode]
+          : null;
+      headerSwatchHex = getAttendanceBandColor(attS?.attendancePct).fill;
+    } else if (polygonShadingMode === 'wardAttainment') {
+      const waS = distRec
+        ? wardAttainmentSummaries.byDistrict[distRec.district]
+        : wardRec
+          ? wardAttainmentSummaries.byWardCode[wardRec.wardCode]
+          : null;
+      headerSwatchHex = waS ? wardAttainmentScale.getColor(waS.activeValue) : null;
+    } else if (polygonShadingMode === 'youthUnemployment') {
+      const yuS = distRec
+        ? youthUnemploymentSummaries.byDistrict[distRec.district]
+        : wardRec
+          ? youthUnemploymentSummaries.byWardCode[wardRec.wardCode]
+          : null;
+      headerSwatchHex = yuS ? youthUnemploymentScale.getColor(yuS.activeValue) : null;
     }
 
     return {
@@ -5251,6 +5700,21 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     pupilProfileDataset,
     exclusionsVisible,
     exclusionsPeriod,
+    schoolAttendanceVisible,
+    schoolAttendanceSummaries,
+    schoolAttendancePeriod,
+    schoolAttendancePhase,
+    persistentAbsenceVisible,
+    persistentAbsenceSummaries,
+    persistentAbsencePeriod,
+    persistentAbsencePhase,
+    wardAttainmentVisible,
+    wardAttainmentSummaries,
+    wardAttainmentMeasure,
+    wardAttainmentScale,
+    youthUnemploymentVisible,
+    youthUnemploymentSummaries,
+    youthUnemploymentScale,
     activitiesAccessVisible,
     activitiesDate,
     activitiesAgeFilter,
@@ -5896,6 +6360,40 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
             }
           }}
           onHoverPin={setHoveredExclusionPin}
+        />
+
+        {/* School attendance clickable school dots */}
+        <SchoolAttendancePinsOverlay
+          visible={schoolAttendanceVisible && schoolAttendanceShowPins}
+          records={schoolAttendanceRecords}
+          selectedUrn={selectedAttendanceUrn}
+          onSelectUrn={(urn) => {
+            setSelectedAttendanceUrn(urn);
+            if (urn) {
+              openPanelOnTab('data');
+            }
+          }}
+          onHoverPin={setHoveredAttendancePin}
+        />
+
+        {/* Persistent & severe absence Gaussian thermal heat map + hotspot dots */}
+        <PersistentAbsenceOverlay
+          visible={persistentAbsenceVisible}
+          period={persistentAbsencePeriod}
+          phase={persistentAbsencePhase}
+          metric={persistentAbsenceMetric}
+          radiusMeters={persistentAbsenceRadius}
+          showSchoolDots={persistentAbsenceShowDots}
+          hasPolygonFillUnderneath={polygonShadingMode !== 'none'}
+          selectedUrn={selectedPersistentAbsenceUrn}
+          hoveredUrn={hoveredPersistentAbsencePin?.record.urn ?? null}
+          onSelectUrn={(urn) => {
+            setSelectedPersistentAbsenceUrn(urn);
+            if (urn) {
+              openPanelOnTab('data');
+            }
+          }}
+          onHoverPin={setHoveredPersistentAbsencePin}
         />
 
         {/* Dissolved, borough-clipped coverage colour zones around filtered Education places so gaps stand out */}
@@ -7069,6 +7567,56 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         onToggleExclusionsShowSchoolDots={handleToggleExclusionsShowSchoolDots}
         selectedExclusionUrn={selectedExclusionUrn}
         onSelectExclusionUrn={setSelectedExclusionUrn}
+        schoolAttendanceVisible={schoolAttendanceVisible}
+        onToggleSchoolAttendanceVisible={handleToggleSchoolAttendanceVisible}
+        schoolAttendancePeriod={schoolAttendancePeriod}
+        onChangeSchoolAttendancePeriod={handleChangeSchoolAttendancePeriod}
+        schoolAttendancePhase={schoolAttendancePhase}
+        onChangeSchoolAttendancePhase={handleChangeSchoolAttendancePhase}
+        schoolAttendanceGeography={schoolAttendanceGeography}
+        onChangeSchoolAttendanceGeography={handleChangeSchoolAttendanceGeography}
+        schoolAttendanceShowPins={schoolAttendanceShowPins}
+        onToggleSchoolAttendanceShowPins={handleToggleSchoolAttendanceShowPins}
+        schoolAttendanceBoroughSummary={schoolAttendanceSummaries.borough}
+        selectedWardSchoolAttendanceSummary={selectedWardSchoolAttendanceSummary}
+        selectedDistrictSchoolAttendanceSummary={selectedDistrictSchoolAttendanceSummary}
+        selectedAttendanceUrn={selectedAttendanceUrn}
+        onSelectAttendanceUrn={setSelectedAttendanceUrn}
+        persistentAbsenceVisible={persistentAbsenceVisible}
+        onTogglePersistentAbsenceVisible={handleTogglePersistentAbsenceVisible}
+        persistentAbsencePeriod={persistentAbsencePeriod}
+        onChangePersistentAbsencePeriod={handleChangePersistentAbsencePeriod}
+        persistentAbsencePhase={persistentAbsencePhase}
+        onChangePersistentAbsencePhase={handleChangePersistentAbsencePhase}
+        persistentAbsenceMetric={persistentAbsenceMetric}
+        onChangePersistentAbsenceMetric={handleChangePersistentAbsenceMetric}
+        persistentAbsenceRadius={persistentAbsenceRadius}
+        onChangePersistentAbsenceRadius={handleChangePersistentAbsenceRadius}
+        persistentAbsenceShowDots={persistentAbsenceShowDots}
+        onTogglePersistentAbsenceShowDots={handleTogglePersistentAbsenceShowDots}
+        persistentAbsenceBoroughSummary={persistentAbsenceSummaries.borough}
+        selectedWardPersistentAbsenceSummary={selectedWardPersistentAbsenceSummary}
+        selectedDistrictPersistentAbsenceSummary={selectedDistrictPersistentAbsenceSummary}
+        selectedPersistentAbsenceUrn={selectedPersistentAbsenceUrn}
+        onSelectPersistentAbsenceUrn={setSelectedPersistentAbsenceUrn}
+        wardAttainmentVisible={wardAttainmentVisible}
+        onToggleWardAttainmentVisible={handleToggleWardAttainmentVisible}
+        wardAttainmentMeasure={wardAttainmentMeasure}
+        onChangeWardAttainmentMeasure={handleChangeWardAttainmentMeasure}
+        wardAttainmentGeography={wardAttainmentGeography}
+        onChangeWardAttainmentGeography={handleChangeWardAttainmentGeography}
+        wardAttainmentBoroughSummary={wardAttainmentSummaries.borough}
+        selectedWardAttainmentSummary={selectedWardAttainmentSummary}
+        selectedDistrictAttainmentSummary={selectedDistrictAttainmentSummary}
+        wardAttainmentScale={wardAttainmentScale}
+        youthUnemploymentVisible={youthUnemploymentVisible}
+        onToggleYouthUnemploymentVisible={handleToggleYouthUnemploymentVisible}
+        youthUnemploymentGeography={youthUnemploymentGeography}
+        onChangeYouthUnemploymentGeography={handleChangeYouthUnemploymentGeography}
+        youthUnemploymentBoroughSummary={youthUnemploymentSummaries.borough}
+        selectedWardYouthUnemploymentSummary={selectedWardYouthUnemploymentSummary}
+        selectedDistrictYouthUnemploymentSummary={selectedDistrictYouthUnemploymentSummary}
+        youthUnemploymentScale={youthUnemploymentScale}
         educationPack={educationPack}
         educationPackLoading={educationPackLoading}
         educationPackError={educationPackError}
@@ -7910,6 +8458,10 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
             hoveredHealthCluster={hoveredHealthCluster}
             hoveredExclusionPin={hoveredExclusionPin}
             exclusionsVisible={exclusionsVisible}
+            hoveredAttendancePin={hoveredAttendancePin}
+            schoolAttendanceVisible={schoolAttendanceVisible}
+            hoveredPersistentAbsencePin={hoveredPersistentAbsencePin}
+            persistentAbsenceVisible={persistentAbsenceVisible}
             hoveredAccessCell={hoveredAccessCell}
             publicTransportAccessVisible={publicTransportAccessVisible}
             accessDestinationLabel={accessPlace.label}
