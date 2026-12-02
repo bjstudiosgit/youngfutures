@@ -199,12 +199,12 @@ export const ALL_MEASURE_COVERAGE_ROWS: readonly CoverageSummaryRow[] = [
     coverage: { borough: 'available', district: 'unavailable', ward: 'available' },
   },
   {
-    id: 'education-places-locations',
-    group: 'Education places',
-    label: 'Schools, colleges, SEND, AP, adult learning & careers (135 sites; Jan 2026 Pupil Profile + DfE Absence, Exclusions & SEN joined by URN)',
+    id: 'participation-education-training',
+    group: 'Participation in education and training',
+    label: 'College learner & Jan 2026 school roll headcounts mapped (Partial evidence; DfE LA 16–17 participation release identified)',
     hasMapOverlay: true,
-    coverageLabel: '135 locations across 20 wards (school URN)',
-    coverage: { borough: 'available', district: 'available', ward: 'available' },
+    coverageLabel: 'Provider sites mapped (resident counts/activity by area BI gap)',
+    coverage: { borough: 'available', district: 'data_needed', ward: 'data_needed' },
   },
   {
     id: 'school-attendance-persistent-absence',
@@ -223,11 +223,35 @@ export const ALL_MEASURE_COVERAGE_ROWS: readonly CoverageSummaryRow[] = [
     coverage: { borough: 'available', district: 'available', ward: 'available' },
   },
   {
+    id: 'apprenticeship-take-up',
+    group: 'Apprenticeship take-up',
+    label: 'DfE ILR & ONS starts/participation by home postcode (16–17: 3.3%; 16+: 1,042/100k; 16–24: 540; covers 16–18, 19–24 & 25+)',
+    hasMapOverlay: true,
+    coverageLabel: 'Oldham borough (E08000004) + 4 hubs (ward split not established)',
+    coverage: { borough: 'available', district: 'unavailable', ward: 'data_needed' },
+  },
+  {
     id: 'youth-unemployment-18-24',
     group: 'Youth unemployment',
     label: 'Unemployment rate aged 18–24 (Nomis May 2026)',
     hasMapOverlay: true,
     coverageLabel: 'Borough mean, 5 districts & all 20 wards (Nomis / Oldham JSNA)',
+    coverage: { borough: 'available', district: 'available', ward: 'available' },
+  },
+  {
+    id: 'destination-measures-ffp',
+    group: 'Destination measures',
+    label: 'Historical Positive Steps NEET service destinations & cohort district shares (Partial evidence; FFP p.55 & p.57)',
+    hasMapOverlay: true,
+    coverageLabel: 'Borough outcomes + 3 district shares (S/C/E); leaver cohorts BI gap',
+    coverage: { borough: 'available', district: 'available', ward: 'data_needed' },
+  },
+  {
+    id: 'education-places-locations',
+    group: 'Education places',
+    label: 'Schools, colleges, SEND, AP, adult learning & careers (135 sites; Jan 2026 Pupil Profile + DfE Absence, Exclusions & SEN joined by URN)',
+    hasMapOverlay: true,
+    coverageLabel: '135 locations across 20 wards (school URN)',
     coverage: { borough: 'available', district: 'available', ward: 'available' },
   },
   {
@@ -239,8 +263,24 @@ export const ALL_MEASURE_COVERAGE_ROWS: readonly CoverageSummaryRow[] = [
     coverage: { borough: 'available', district: 'data_needed', ward: 'data_needed' },
   },
   {
+    id: 'camhs-waiting-times',
+    group: 'Health and Wellbeing · CAMHS waiting times',
+    label: 'Oldham CAMHS waiting times (12.2w avg, 62.7% ≤18w, 744 waiting list Q4 25/26; Autism 17m / ADHD 16w) & 2019/20–2024/25 referrals (+200%)',
+    hasMapOverlay: true,
+    coverageLabel: 'Borough evidence (Pennine Care / Oldham ICP); ward & 2026/27 splits pending',
+    coverage: { borough: 'available', district: 'data_needed', ward: 'data_needed' },
+  },
+  {
+    id: 'obesity-reception-year6',
+    group: 'Health and Wellbeing · Obesity (Reception & yr 6)',
+    label: 'NCMP Reception & Year 6 child weight (Partial evidence; R031 FFP pp.50–54 · Oldham vs England)',
+    hasMapOverlay: true,
+    coverageLabel: 'Borough NCMP (24/25) + JSNA ward outliers (full ward workbook pending)',
+    coverage: { borough: 'available', district: 'unavailable', ward: 'data_needed' },
+  },
+  {
     id: 'public-health-services-mapped',
-    group: 'Health services',
+    group: 'Community and Neighbourhood Assets · Health services',
     label: `Verified public health services (${HEALTH_SUMMARY.verifiedPatientFacingServices} patient-facing clinic services across ${HEALTH_SUMMARY.verifiedMappedVenues} venues; ${HEALTH_SUMMARY.verifiedNonMappedServices} outreach/school-delivered/online services kept unmapped)`,
     hasMapOverlay: true,
     coverageLabel: `${HEALTH_SUMMARY.verifiedMappedVenues} venues across ${HEALTH_SUMMARY.wardsWithMappedVenues} wards (checked ${HEALTH_SERVICES_CHECKED_DATE})`,
@@ -248,7 +288,7 @@ export const ALL_MEASURE_COVERAGE_ROWS: readonly CoverageSummaryRow[] = [
   },
   {
     id: 'public-health-services-audit',
-    group: 'Health services',
+    group: 'Community and Neighbourhood Assets · Health services',
     label: `Unresolved / excluded directory entries (${HEALTH_SUMMARY.unresolvedOrExcludedAuditRecords} inactive, merged, duplicate, private/non-GP or BI-gap records kept out of mapped totals)`,
     hasMapOverlay: false,
     coverageLabel: 'Audit CSV only (excluded from map)',
@@ -256,7 +296,7 @@ export const ALL_MEASURE_COVERAGE_ROWS: readonly CoverageSummaryRow[] = [
   },
   {
     id: 'public-health-operational-bi',
-    group: 'Health services',
+    group: 'Community and Neighbourhood Assets · Health services',
     label: 'GP registration availability, exact practice catchments, opening hours, waiting times & home-ward referrals',
     hasMapOverlay: false,
     coverageLabel: 'Data needed (NHS GM ICB / provider BI)',
@@ -264,7 +304,7 @@ export const ALL_MEASURE_COVERAGE_ROWS: readonly CoverageSummaryRow[] = [
   },
   {
     id: 'activities-and-access-pack',
-    group: 'Activities and access',
+    group: 'Existing Youth Offer · Activities and access',
     label: `Verified public youth & family activities (${ACTIVITIES_SUMMARY.distinctVenues} venues, ${ACTIVITIES_SUMMARY.confirmedTimedActivities} timed + ${ACTIVITIES_SUMMARY.unconfirmedOrWithheldActivities} unconfirmed/withheld activities, ${ACTIVITIES_SUMMARY.activeSessionOccurrences} active + ${ACTIVITIES_SUMMARY.expiredHistoricalOccurrences} historical sessions)`,
     hasMapOverlay: true,
     coverageLabel: `${ACTIVITIES_SUMMARY.distinctVenues} venues + 250 m Access Gap Map (checked ${ACTIVITIES_CHECKED_DATE})`,
@@ -272,7 +312,7 @@ export const ALL_MEASURE_COVERAGE_ROWS: readonly CoverageSummaryRow[] = [
   },
   {
     id: 'activities-provider-bi-gaps',
-    group: 'Activities and access',
+    group: 'Existing Youth Offer · Activities and access',
     label: 'Session capacity, attendance, waiting lists, holiday timetables, Oldham Active youth slots & physical accessibility',
     hasMapOverlay: false,
     coverageLabel: 'Data needed (provider / BI confirmation)',
@@ -280,7 +320,7 @@ export const ALL_MEASURE_COVERAGE_ROWS: readonly CoverageSummaryRow[] = [
   },
   {
     id: 'parks-open-space-oss2022',
-    group: 'Parks & Open Spaces',
+    group: 'Community and Neighbourhood Assets · Parks & Open Spaces',
     label: 'Oldham Open Space Study 2022 (1,159 sites / 1,578.09 Ha across 20 wards, 387 quality/value audits) + 59 mapped parks, country parks & skateparks + 116 public playgrounds',
     hasMapOverlay: true,
     coverageLabel: 'Borough, 5 districts, 20 wards & verified site pins',
@@ -288,11 +328,19 @@ export const ALL_MEASURE_COVERAGE_ROWS: readonly CoverageSummaryRow[] = [
   },
   {
     id: 'libraries-oldham-hla',
-    group: 'Oldham Libraries (R062)',
+    group: 'Community and Neighbourhood Assets · Oldham Libraries (R062)',
     label: 'Central Library + 11 district/community branches verified from Oldham HLA (postcodes, current opening hours, accessibility, Royton temp relocation & live youth activities)',
     hasMapOverlay: true,
     coverageLabel: '12 verified branch pins + 800 m catchment rings',
     coverage: { borough: 'available', district: 'available', ward: 'available' },
+  },
+  {
+    id: 'faith-buildings-2010',
+    group: 'Community and Neighbourhood Assets · Faith buildings',
+    label: '148 historical faith building leads (112 Christian, 34 Muslim, 2 Hindu) across 6 historical 2010 District Partnership areas (Oldham Infrastructure Study Sep 2010, pp. 72–75)',
+    hasMapOverlay: true,
+    coverageLabel: '148 historical leads across 6 2010 districts (current use & addresses unverified)',
+    coverage: { borough: 'available', district: 'data_needed', ward: 'data_needed' },
   },
   {
     id: 'asylum-public-venues',
@@ -401,6 +449,16 @@ export const DATA_COVERAGE_CARDS: readonly CoverageCardDefinition[] = [
         coverage: { borough: 'available', district: 'data_needed', ward: 'data_needed' },
       },
       {
+        id: 'participation-resident-area-activity',
+        label: 'Participation in education & training by age, activity & resident area (Partial evidence)',
+        value: null,
+        status: 'data_needed',
+        availabilityLabel: 'Partial evidence (provider rolls only)',
+        definition:
+          'Selected college learner figures (Oldham Sixth Form 2,376; The Oldham College 3,114 aged 16–18 & 892 apprentices) and Jan 2026 school rolls (45,460 across 116 schools) are mapped by site, and DfE LA 16–17 participation release is identified. Resident participation counts, denominators by age, activity breakdown, and unknown activity separately by ward require Oldham BI / DfE LA extract.',
+        coverage: { borough: 'available', district: 'data_needed', ward: 'data_needed' },
+      },
+      {
         id: 'absence-exclusions-ap-home-ward',
         label: 'Absence, exclusions & alternative provision by pupil home ward × age',
         value: null,
@@ -409,6 +467,29 @@ export const DATA_COVERAGE_CARDS: readonly CoverageCardDefinition[] = [
         definition:
           'DfE publishes absence and exclusions by school URN (school location) and AP at Local Authority level only. Pupil home-ward × age-band breakdowns require Oldham BI.',
         coverage: { borough: 'available', district: 'data_needed', ward: 'data_needed' },
+      },
+      {
+        id: 'apprenticeship-take-up-extract',
+        label: 'Apprenticeship take-up (E08000004): public datasets cover 16–18, 19–24 & 25+ (partial extraction)',
+        value: 1042,
+        status: 'available',
+        availabilityLabel: 'Public DfE/ONS (partial extraction)',
+        date: '2019/20–2024/25 (prov. 2025/26)',
+        definition:
+          'Over-18 data uncertainty removed: DfE publishes Oldham (E08000004) starts, participation and achievements by learner home postcode across ages 16–18, 19–24 and 25+, plus Intermediate/Advanced/Higher levels and sex. Confirmed indicators: 3.3% (16–17, Mar 2026), 540 starts (16–24, 2023/24), and 1,042 per 100,000 (16+, 2024/25). Outstanding: extract full CSV age headcounts, isolate age 25, test ward availability and resident-by-provider split. Final 2025/26 DfE release due 10 December 2026.',
+        source: 'DfE ILR (Explore Education Statistics) · ONS Explore Local Statistics · Oldham Council',
+        coverage: { borough: 'available', district: 'unavailable', ward: 'data_needed' },
+      },
+      {
+        id: 'destination-measures-leaver-cohorts',
+        label: 'Destination measures: intended & sustained destinations, EET progression & unknown outcomes (Partial evidence)',
+        value: null,
+        status: 'data_needed',
+        availabilityLabel: 'Partial evidence (FFP p.57; WIP)',
+        definition:
+          'Historical Positive Steps NEET service destination categories include seeking employment/training (42.09%) and not yet ready for work (36.99%), plus Dec 2025 cohort shares for South (28.4%), Central (23.74%) and East (21.22%) from FFP evidence (pp. 55 & 57). Intended and sustained destinations, EET progression and unknown outcomes for defined leaver cohorts are a work in progress (Amanda Youlden, Post-16 Lead, Education & Skills).',
+        source: 'FFP evidence (p.57 & p.55) · Needs Assessment Report PDF',
+        coverage: { borough: 'available', district: 'available', ward: 'data_needed' },
       },
       {
         id: 'ehcp-resident-home-ward',
@@ -431,6 +512,30 @@ export const DATA_COVERAGE_CARDS: readonly CoverageCardDefinition[] = [
       ward: 'available',
     },
     measures: [
+      {
+        id: 'camhs-waiting-times-pack',
+        label: 'CAMHS waiting times & referrals: 744 waiting list (Q4 25/26), 12.2 wks avg (Sep 25), 62.7% ≤18w, 3,162 referrals in 24/25 (+200%)',
+        value: 744,
+        status: 'available',
+        availabilityLabel: 'Partial evidence – substantial data',
+        date: 'Sep 2025 – Q4 2025/26',
+        definition:
+          'Confirmed Oldham borough figures (up to age 18): 744 waiting list (Q4 25/26; targets 669/595/520 not achieved), 12.2 wks avg wait & 62.7% within 18 wks (2nd in Pennine Care, Sep 2025), 618 awaiting initial assessment (447/72% >12w, 17 Sep 2025 — distinct population basis from 744), Autism 17 months, ADHD 16 weeks, and 2019/20–2024/25 referrals (1,055 → 3,162; autism 129 → 710). Still needed: updated 2026/27 figures, ward/district, age, ethnicity, SEND & referral pathway breakdowns.',
+        source: 'Oldham SEND Reform Plan 2026 · SEND Scrutiny Report (Sep 2025) · Oldham ICP MH Update (Oct 2025) · Healthwatch CAMHS (Nov 2024)',
+        coverage: { borough: 'available', district: 'data_needed', ward: 'data_needed' },
+      },
+      {
+        id: 'obesity-reception-year6-ncmp',
+        label: 'Obesity Reception and yr 6 (R031): Reception 10.2% obese / 20.8% excess; Year 6 26.1% obese / 42.4% excess',
+        value: null,
+        status: 'data_needed',
+        availabilityLabel: 'Partial evidence (FFP pp.50–54)',
+        date: '2023/24–2024/25 NCMP',
+        definition:
+          'Ward Reception and Year 6 combined overweight/obesity rates are available in Ward child weight (FFP pp.50–54), with Oldham (R 10.2% / Y6 26.1% obesity in 2024/25) and England (R 10.5% / Y6 22.2%) benchmarks. Still needed: obesity-only rates and measured pupil bases if needed as separate indicators, plus upload of the local Ward child weight workbook. Contact: Public Health / NHS and commissioned services.',
+        source: 'Ward child weight (FFP pp.50–54) · OHID / ONS NCMP · Oldham JSNA',
+        coverage: { borough: 'available', district: 'unavailable', ward: 'data_needed' },
+      },
       {
         id: 'health-verified-mapped-venues',
         label: 'Verified patient-facing health venues mapped (incl. 10 shared sites & 3 reused IDs)',

@@ -1,0 +1,256 @@
+﻿"School rolls, capacity and provider headcounts",,,,,,,,,
+Education headcounts,,Overview,,,,,,,
+,,,,,,,,,
+School capacity and roll are separate measures. Provider-level measures have different units and timeframes and may overlap. Source extract: Oldham-education-headcounts.csv.,School capacity and roll are separate measures. Provider-level measures have different units and timeframes and may overlap. Source extract: Oldham-education-headcounts.csv.,School capacity and roll are separate measures. Provider-level measures have different units and timeframes and may overlap. Source extract: Oldham-education-headcounts.csv.,School capacity and roll are separate measures. Provider-level measures have different units and timeframes and may overlap. Source extract: Oldham-education-headcounts.csv.,School capacity and roll are separate measures. Provider-level measures have different units and timeframes and may overlap. Source extract: Oldham-education-headcounts.csv.,School capacity and roll are separate measures. Provider-level measures have different units and timeframes and may overlap. Source extract: Oldham-education-headcounts.csv.,School capacity and roll are separate measures. Provider-level measures have different units and timeframes and may overlap. Source extract: Oldham-education-headcounts.csv.,,,
+,,,,,,,,,
+Site ID,URN,Site,Metric,Value,Period,As at date,Source snapshot,Basis,Source URL
+gias-150694,150694,Alexandra Park Junior School,published_capacity,360,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-150694,150694,Alexandra Park Junior School,pupils_on_roll,342,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-141333,141333,Alt Academy,published_capacity,335,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-141333,141333,Alt Academy,pupils_on_roll,343,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-135258,135258,Bare Trees Primary School,published_capacity,700,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-135258,135258,Bare Trees Primary School,pupils_on_roll,636,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-147368,147368,Beal Vale Primary School,published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-147368,147368,Beal Vale Primary School,pupils_on_roll,202,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105627,105627,Beever Primary School,published_capacity,244,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105627,105627,Beever Primary School,pupils_on_roll,221,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-150121,150121,Blackshaw Lane Primary & Nursery School,published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-150121,150121,Blackshaw Lane Primary & Nursery School,pupils_on_roll,176,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105748,105748,Bright Futures School,published_capacity,18,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105748,105748,Bright Futures School,pupils_on_roll,15,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-149609,149609,Broadfield Primary School,published_capacity,399,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-149609,149609,Broadfield Primary School,pupils_on_roll,384,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105671,105671,Buckstones Primary School,published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105671,105671,Buckstones Primary School,pupils_on_roll,207,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105680,105680,Burnley Brow Community School,published_capacity,480,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105680,105680,Burnley Brow Community School,pupils_on_roll,473,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-151219,151219,Chances Mentoring,published_capacity,60,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-151219,151219,Chances Mentoring,pupils_on_roll,17,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105693,105693,Christ Church CofE Primary School,published_capacity,105,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105707,105707,Christ Church CofE Primary School,published_capacity,280,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105693,105693,Christ Church CofE Primary School,pupils_on_roll,47,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105707,105707,Christ Church CofE Primary School,pupils_on_roll,273,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-144627,144627,Co-op Academy Failsworth,published_capacity,"1,500",November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-144627,144627,Co-op Academy Failsworth,pupils_on_roll,"1,434",January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-144508,144508,Co-op Academy Strinesdale,published_capacity,"1,500",November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-144508,144508,Co-op Academy Strinesdale,pupils_on_roll,761,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-139704,139704,Coppice Primary Academy,published_capacity,490,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-139704,139704,Coppice Primary Academy,pupils_on_roll,525,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-152016,152016,"Corpus Christi RC Primary School, a Voluntary Academy",published_capacity,280,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-133286,133286,Crompton Primary School,published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-133286,133286,Crompton Primary School,pupils_on_roll,235,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-138568,138568,Darul Hadis Latifiah Northwest,published_capacity,110,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-138568,138568,Darul Hadis Latifiah Northwest,pupils_on_roll,67,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105669,105669,Delph Primary School,published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105669,105669,Delph Primary School,pupils_on_roll,205,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105665,105665,Diggle School,published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105665,105665,Diggle School,pupils_on_roll,169,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-146316,146316,E-ACT Royton and Crompton Academy,published_capacity,"1,200",November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-146316,146316,E-ACT Royton and Crompton Academy,pupils_on_roll,975,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-136115,136115,E-ACT the Oldham Academy North,published_capacity,"1,380",November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-136115,136115,E-ACT the Oldham Academy North,pupils_on_roll,"1,258",January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-142271,142271,East Crompton St George's CofE School,published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-142271,142271,East Crompton St George's CofE School,pupils_on_roll,122,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105710,105710,East Crompton St James CofE Primary School,published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105710,105710,East Crompton St James CofE Primary School,pupils_on_roll,185,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-151393,151393,EdStart Schools Oldham and Rochdale,published_capacity,35,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-151393,151393,EdStart Schools Oldham and Rochdale,pupils_on_roll,16,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-150669,150669,Ellen House Secondary,published_capacity,180,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-150669,150669,Ellen House Secondary,pupils_on_roll,54,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105747,105747,Farrowdale House School,published_capacity,146,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105747,105747,Farrowdale House School,pupils_on_roll,37,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-146813,146813,Fir Bank Primary School,published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-146813,146813,Fir Bank Primary School,pupils_on_roll,238,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-142425,142425,Freehold Community Academy,published_capacity,420,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-142425,142425,Freehold Community Academy,pupils_on_roll,447,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105666,105666,Friezland Primary School,published_capacity,105,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105666,105666,Friezland Primary School,pupils_on_roll,97,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-146551,146551,Future Finders Employability College,published_capacity,20,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105645,105645,Glodwick Infant and Nursery School,published_capacity,360,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105645,105645,Glodwick Infant and Nursery School,pupils_on_roll,365,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-146773,146773,Greater Manchester Independent School,published_capacity,40,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-146773,146773,Greater Manchester Independent School,pupils_on_roll,62,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-145537,145537,Greenacres Primary Academy,published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-145537,145537,Greenacres Primary Academy,pupils_on_roll,254,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105667,105667,Greenfield Primary School,published_capacity,480,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105667,105667,Greenfield Primary School,pupils_on_roll,347,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105723,105723,Greenfield St Mary's CofE School,published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105723,105723,Greenfield St Mary's CofE School,pupils_on_roll,158,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-140579,140579,Greenhill Academy,published_capacity,500,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-140579,140579,Greenhill Academy,pupils_on_roll,524,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-143762,143762,Halcyon Way School,published_capacity,140,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-143762,143762,Halcyon Way School,pupils_on_roll,130,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-150562,150562,Hey-with-Zion Primary School,published_capacity,320,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-150562,150562,Hey-with-Zion Primary School,pupils_on_roll,281,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-134784,134784,Higher Failsworth Primary School,published_capacity,474,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-134784,134784,Higher Failsworth Primary School,pupils_on_roll,396,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-136223,136223,Hodge Clough Primary School,published_capacity,420,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-136223,136223,Hodge Clough Primary School,pupils_on_roll,443,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-140388,140388,Hollinwood Academy,published_capacity,280,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-140388,140388,Hollinwood Academy,pupils_on_roll,294,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-135720,135720,Holy Cross Ceva Primary School,published_capacity,480,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-135720,135720,Holy Cross Ceva Primary School,pupils_on_roll,412,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-149454,149454,Holy Family RC Primary School,published_capacity,225,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-149454,149454,Holy Family RC Primary School,pupils_on_roll,206,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-151821,151821,"Holy Rosary RC Primary School, a Voluntary Academy",published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-151821,151821,"Holy Rosary RC Primary School, a Voluntary Academy",pupils_on_roll,226,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-152193,152193,Holy Trinity CofE Dobcross Primary School,published_capacity,236,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-152193,152193,Holy Trinity CofE Dobcross Primary School,pupils_on_roll,232,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105679,105679,Horton Mill Community Primary School,published_capacity,253,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105679,105679,Horton Mill Community Primary School,pupils_on_roll,238,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105745,105745,Hulme Grammar School,published_capacity,900,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105745,105745,Hulme Grammar School,pupils_on_roll,579,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-143304,143304,Kingfisher Special School,published_capacity,246,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-143304,143304,Kingfisher Special School,pupils_on_roll,218,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105670,105670,Knowsley Junior School,published_capacity,270,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105670,105670,Knowsley Junior School,pupils_on_roll,216,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105638,105638,Limehurst Community Primary School,published_capacity,354,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105638,105638,Limehurst Community Primary School,pupils_on_roll,323,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-148848,148848,Littlemoor Primary School,published_capacity,341,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-148848,148848,Littlemoor Primary School,pupils_on_roll,313,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-142471,142471,Lyndhurst Primary and Nursery School,published_capacity,472,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-142471,142471,Lyndhurst Primary and Nursery School,pupils_on_roll,460,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-152652,152652,Maple Leaf Primary School,published_capacity,100,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105649,105649,Mather Street Primary School,published_capacity,240,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105649,105649,Mather Street Primary School,pupils_on_roll,204,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-142550,142550,Mayfield Primary School,published_capacity,450,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-142550,142550,Mayfield Primary School,pupils_on_roll,413,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-147453,147453,Medlock Valley Primary School,published_capacity,341,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-147453,147453,Medlock Valley Primary School,pupils_on_roll,337,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105648,105648,Mills Hill Primary School,published_capacity,656,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105648,105648,Mills Hill Primary School,pupils_on_roll,604,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-138697,138697,New Bridge School,published_capacity,800,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-138697,138697,New Bridge School,pupils_on_roll,728,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-141248,141248,North Chadderton School,published_capacity,"1,656",November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-141248,141248,North Chadderton School,pupils_on_roll,"1,524",January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-142412,142412,Northmoor Academy,published_capacity,630,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-142412,142412,Northmoor Academy,pupils_on_roll,346,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-146767,146767,Oasis Academy Clarksfield,published_capacity,420,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-146767,146767,Oasis Academy Clarksfield,pupils_on_roll,461,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-145723,145723,Oasis Academy Leesbrook,published_capacity,"1,500",November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-145723,145723,Oasis Academy Leesbrook,pupils_on_roll,"1,349",January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-137479,137479,Oasis Academy Limeside,published_capacity,459,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-137479,137479,Oasis Academy Limeside,pupils_on_roll,452,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-136027,136027,Oasis Academy Oldham,published_capacity,"1,500",November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-136027,136027,Oasis Academy Oldham,pupils_on_roll,"1,415",January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-145002,145002,Oldham Sixth Form College,published_capacity,"2,300",November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-145002,145002,Oldham Sixth Form College,students_on_roll,"2,376",October 2025 college census,02 Oct 2025,,Trust-reported college census roll,find-and-update.company-information.service.gov.uk
+gias-151426,151426,Path 4,published_capacity,60,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-151426,151426,Path 4,pupils_on_roll,13,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105663,105663,Propps Hall Junior Infant and Nursery School,published_capacity,236,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105663,105663,Propps Hall Junior Infant and Nursery School,pupils_on_roll,237,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-139651,139651,Richmond Academy,published_capacity,510,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-139651,139651,Richmond Academy,pupils_on_roll,389,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-140100,140100,Roundthorn Primary Academy,published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-140100,140100,Roundthorn Primary Academy,pupils_on_roll,245,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-135341,135341,Royton Hall Primary School,published_capacity,391,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-135341,135341,Royton Hall Primary School,pupils_on_roll,324,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105659,105659,Rushcroft Primary School,published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105659,105659,Rushcroft Primary School,pupils_on_roll,164,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-151361,151361,Saddleworth School,published_capacity,"1,406",November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-151361,151361,Saddleworth School,pupils_on_roll,"1,444",January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-149461,149461,"Saint John Henry Newman Roman Catholic College, A Voluntary Academy",published_capacity,"1,650",November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-149461,149461,"Saint John Henry Newman Roman Catholic College, A Voluntary Academy",pupils_on_roll,"1,469",January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-149339,149339,Sapience Girls Academy,published_capacity,100,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-149339,149339,Sapience Girls Academy,pupils_on_roll,51,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-149808,149808,SEE (Oldham),published_capacity,56,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-149808,149808,SEE (Oldham),pupils_on_roll,22,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-146646,146646,SMS Changing Lives School,published_capacity,80,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-146646,146646,SMS Changing Lives School,pupils_on_roll,35,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105656,105656,South Failsworth Community Primary School,published_capacity,420,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105656,105656,South Failsworth Community Primary School,pupils_on_roll,441,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-143472,143472,Spring Brook Academy,published_capacity,78,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-143472,143472,Spring Brook Academy,pupils_on_roll,113,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105668,105668,Springhead Infant and Nursery School,published_capacity,207,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105668,105668,Springhead Infant and Nursery School,pupils_on_roll,150,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-152540,152540,"Ss Aidan and Oswald's RC Primary School, a Voluntary Academy",published_capacity,400,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105700,105700,St Agnes CofE Primary School,published_capacity,105,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105700,105700,St Agnes CofE Primary School,pupils_on_roll,107,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-144000,144000,St Anne's CofE Lydgate Primary School,published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-144000,144000,St Anne's CofE Lydgate Primary School,pupils_on_roll,209,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-152636,152636,St Anne's CofE Primary School,published_capacity,306,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-152018,152018,"St Anne's RC Primary School, a Voluntary Academy",published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-140589,140589,St Chad's Church of England Primary School,published_capacity,300,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-140589,140589,St Chad's Church of England Primary School,pupils_on_roll,269,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-149868,149868,"St Edwards Roman Catholic Primary, a Voluntary Academy",published_capacity,245,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-149868,149868,"St Edwards Roman Catholic Primary, a Voluntary Academy",pupils_on_roll,244,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-151822,151822,"St Herbert's RC Primary School, a Voluntary Academy",published_capacity,315,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-151822,151822,"St Herbert's RC Primary School, a Voluntary Academy",pupils_on_roll,322,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105702,105702,St Hilda's CofE Primary School,published_capacity,459,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105702,105702,St Hilda's CofE Primary School,pupils_on_roll,377,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-150039,150039,St Hugh's CofE Primary School,published_capacity,236,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-150039,150039,St Hugh's CofE Primary School,pupils_on_roll,211,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-146670,146670,St John's Church of England Primary School,published_capacity,311,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-146670,146670,St John's Church of England Primary School,pupils_on_roll,255,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-152017,152017,"St Joseph's RC Junior, Infant and Nursery School, A Voluntary Academy",published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105708,105708,St Luke's CofE Primary School,published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105708,105708,St Luke's CofE Primary School,pupils_on_roll,191,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105705,105705,St Margaret's CofE Junior Infant and Nursery School,published_capacity,334,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105705,105705,St Margaret's CofE Junior Infant and Nursery School,pupils_on_roll,333,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105703,105703,St Martin's CofE Junior Infant and Nursery School,published_capacity,240,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105703,105703,St Martin's CofE Junior Infant and Nursery School,pupils_on_roll,225,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-152635,152635,St Mary's CofE Primary School High Crompton,published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-151360,151360,"St Mary's RC Primary School, a Voluntary Academy",published_capacity,480,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-151360,151360,"St Mary's RC Primary School, a Voluntary Academy",pupils_on_roll,450,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-151460,151460,St Matthew's CofE Primary School,published_capacity,420,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-151460,151460,St Matthew's CofE Primary School,pupils_on_roll,400,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-151455,151455,"St Patrick's RC Primary School, a Voluntary Academy",published_capacity,236,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-151455,151455,"St Patrick's RC Primary School, a Voluntary Academy",pupils_on_roll,166,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-152538,152538,"St Theresa's RC Primary School, a Voluntary Academy",published_capacity,236,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-150014,150014,St Thomas CofE Primary School,published_capacity,522,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-150014,150014,St Thomas CofE Primary School,pupils_on_roll,491,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105695,105695,St Thomas Moorside CofE (VA) Primary School,published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105695,105695,St Thomas Moorside CofE (VA) Primary School,pupils_on_roll,223,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105714,105714,St Thomas' Leesfield CofE Primary School,published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105714,105714,St Thomas' Leesfield CofE Primary School,pupils_on_roll,200,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-151472,151472,St. Paul's CofE Primary School,published_capacity,248,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-151472,151472,St. Paul's CofE Primary School,pupils_on_roll,231,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105686,105686,Stanley Road Primary School,published_capacity,472,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105686,105686,Stanley Road Primary School,pupils_on_roll,443,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-151243,151243,Supreme Start Ltd,published_capacity,10,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-149857,149857,Teenage Kicks,published_capacity,80,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-149857,149857,Teenage Kicks,pupils_on_roll,64,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-137133,137133,The Blue Coat CofE School,published_capacity,"1,550",November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-137133,137133,The Blue Coat CofE School,pupils_on_roll,"1,702",January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-149137,149137,The Brian Clarke Church of England Academy,published_capacity,"1,200",November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-149137,149137,The Brian Clarke Church of England Academy,pupils_on_roll,950,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105587,105587,The Chadderton Preparatory School,published_capacity,143,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105587,105587,The Chadderton Preparatory School,pupils_on_roll,121,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-137294,137294,The Crompton House Church of England Academy,published_capacity,"1,840",November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-137294,137294,The Crompton House Church of England Academy,pupils_on_roll,"1,865",January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-134759,134759,The Grove Partnership,pupils_on_roll,68,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-137039,137039,The Hathershaw College,published_capacity,"1,050",November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-137039,137039,The Hathershaw College,pupils_on_roll,"1,034",January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-130505,130505,The Oldham College,adult_learners,"2,099",2024/25 academic year,,,Provider-wide academic-year group,oldham.ac.uk
+gias-130505,130505,The Oldham College,annual_student_enrolments,"6,685",2024/25 academic year,,,Approximate provider-wide academic-year enrolments,oldham.ac.uk
+gias-130505,130505,The Oldham College,apprentices,892,2024/25 academic year,,,Provider-wide academic-year group,oldham.ac.uk
+gias-130505,130505,The Oldham College,higher_education_students,580,2024/25 academic year,,,Provider-wide academic-year group,oldham.ac.uk
+gias-130505,130505,The Oldham College,published_capacity,"10,000",November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-130505,130505,The Oldham College,students_aged_16_to_18,"3,114",2024/25 academic year,,,Provider-wide academic-year group,oldham.ac.uk
+gias-151610,151610,The Radclyffe School,published_capacity,"1,500",November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-151610,151610,The Radclyffe School,pupils_on_roll,"1,430",January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-145922,145922,The Springboard Project,published_capacity,127,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-145922,145922,The Springboard Project,pupils_on_roll,155,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-151315,151315,Thornham St. James CofE Primary School,published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-151315,151315,Thornham St. James CofE Primary School,pupils_on_roll,197,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-152361,152361,Thornycroft School,published_capacity,70,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-146811,146811,Thorp Primary School,published_capacity,236,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-146811,146811,Thorp Primary School,pupils_on_roll,217,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-140597,140597,Werneth Primary School,published_capacity,450,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-140597,140597,Werneth Primary School,pupils_on_roll,429,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-141401,141401,Westwood Academy,published_capacity,245,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-141401,141401,Westwood Academy,pupils_on_roll,242,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-147912,147912,Westwood Boys School,published_capacity,80,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-147912,147912,Westwood Boys School,pupils_on_roll,44,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-137822,137822,Westwood High,published_capacity,360,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-137822,137822,Westwood High,pupils_on_roll,349,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105658,105658,Whitegate End Primary and Nursery School,published_capacity,210,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105658,105658,Whitegate End Primary and Nursery School,pupils_on_roll,208,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-144507,144507,Willowpark Primary Academy,published_capacity,222,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-144507,144507,Willowpark Primary Academy,pupils_on_roll,226,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-105688,105688,Woodhouses Voluntary Primary School,published_capacity,140,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-105688,105688,Woodhouses Voluntary Primary School,pupils_on_roll,133,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-144025,144025,Woodlands Primary Academy,published_capacity,315,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-144025,144025,Woodlands Primary Academy,pupils_on_roll,292,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment
+gias-133712,133712,Yew Tree Community School,published_capacity,660,November 2026 DfE register extract,,25 Nov 2026,Published capacity field in the DfE register,GIAS establishment
+gias-133712,133712,Yew Tree Community School,pupils_on_roll,619,January 2026 school census,15 Jan 2026,25 Nov 2026,School census roll,GIAS establishment

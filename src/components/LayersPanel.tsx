@@ -6,6 +6,7 @@ import {
   ChevronRight,
   ChevronUp,
   ExternalLink,
+  Landmark,
   Layers,
   RotateCcw,
   SlidersHorizontal,
@@ -238,6 +239,18 @@ import {
   LibrariesLegend,
 } from './LibrariesComponents';
 import {
+  FAITH_BUILDINGS_PACK_META,
+  filterFaithBuildings,
+  type FaithCategoryId,
+  type FaithHistoricalDistrictId,
+  type FaithHistoricalDistrictSummary,
+} from '../lib/faithBuildingsMetrics';
+import {
+  FaithBuildingsDetailCard,
+  FaithBuildingsFilterControls,
+  FaithBuildingsLegend,
+} from './FaithBuildingsComponents';
+import {
   EthnicityDetailCard,
   EthnicityFilterControls,
   EthnicityLegend,
@@ -295,6 +308,46 @@ import {
   YouthUnemploymentFilterControls,
   YouthUnemploymentLegend,
 } from './WardAttainmentComponents';
+import {
+  PARTICIPATION_BOROUGH_SUMMARY,
+  type ParticipationScopeFilter,
+  type ParticipationSiteEntry,
+} from '../lib/participationMetrics';
+import {
+  ParticipationDetailCard,
+  ParticipationFilterControls,
+  ParticipationLegend,
+} from './ParticipationComponents';
+import {
+  DestinationMeasuresDetailCard,
+  DestinationMeasuresFilterControls,
+  DestinationMeasuresLegend,
+} from './DestinationMeasuresComponents';
+import {
+  APPRENTICESHIP_PACK_META,
+  type ApprenticeshipAnchorSite,
+} from '../lib/apprenticeshipMetrics';
+import {
+  ApprenticeshipDetailCard,
+  ApprenticeshipFilterControls,
+  ApprenticeshipLegend,
+} from './ApprenticeshipComponents';
+import {
+  OBESITY_BENCHMARKS,
+  type ObesityStageId,
+  type ObesityWardOutlier,
+} from '../lib/obesityMetrics';
+import {
+  ObesityDetailCard,
+  ObesityFilterControls,
+  ObesityLegend,
+} from './ObesityComponents';
+import type { CamhsServiceSite, CamhsViewTab } from '../lib/camhsMetrics';
+import {
+  CamhsDetailCard,
+  CamhsFilterControls,
+  CamhsLegend,
+} from './CamhsComponents';
 import {
   HEALTH_CATEGORY_META,
   HEALTH_CATEGORY_ORDER,
@@ -465,6 +518,17 @@ export interface LayersPanelProps {
   filteredLibraries: OldhamLibraryBranch[];
   selectedLibraryId: string;
   onFocusLibrary: (branch: OldhamLibraryBranch) => void;
+  /** Faith buildings (148 historical leads from 2010 Oldham Infrastructure Study; current use & address unverified) */
+  faithBuildingsVisible: boolean;
+  onToggleFaithBuildingsVisible: (next: boolean) => void;
+  faithBuildingsCategory: FaithCategoryId;
+  onChangeFaithBuildingsCategory: (next: FaithCategoryId) => void;
+  faithBuildingsHistoricalDistrict: FaithHistoricalDistrictId | 'all';
+  onChangeFaithBuildingsHistoricalDistrict: (next: FaithHistoricalDistrictId | 'all') => void;
+  faithBuildingsShowBadges: boolean;
+  onToggleFaithBuildingsShowBadges: (next: boolean) => void;
+  onFocusFaithHistoricalDistrict: (summary: FaithHistoricalDistrictSummary) => void;
+  onHoverFaithHistoricalDistrict?: (summary: FaithHistoricalDistrictSummary | null) => void;
   lowIncomeVisible: boolean;
   onToggleLowIncomeVisible: (next: boolean) => void;
   lowIncomeMeasure: LowIncomeMeasureId;
@@ -484,6 +548,15 @@ export interface LayersPanelProps {
   onChangeNeetPeriod: (next: NeetPeriodId) => void;
   neetFillOpacity: number;
   onChangeNeetFillOpacity: (next: number) => void;
+  /** Participation in education and training (Partial evidence · college learner & school roll figures) */
+  participationVisible: boolean;
+  onToggleParticipationVisible: (next: boolean) => void;
+  participationScope: ParticipationScopeFilter;
+  onChangeParticipationScope: (next: ParticipationScopeFilter) => void;
+  selectedParticipationSiteId: string;
+  onSelectParticipationSiteId: (siteId: string) => void;
+  onFocusParticipationSite: (entry: ParticipationSiteEntry) => void;
+  onHoverParticipationSite: (entry: ParticipationSiteEntry | null) => void;
   exclusionsVisible: boolean;
   onToggleExclusionsVisible: (next: boolean) => void;
   exclusionsPeriod: ExclusionsPeriodId;
@@ -540,6 +613,14 @@ export interface LayersPanelProps {
   selectedWardAttainmentSummary: WardAttainmentAreaSummary | null;
   selectedDistrictAttainmentSummary: WardAttainmentAreaSummary | null;
   wardAttainmentScale: ChoroplethScale;
+  /** Apprenticeship take-up (DfE ILR & ONS Explore Local Statistics, E08000004) */
+  apprenticeshipVisible: boolean;
+  onToggleApprenticeshipVisible: (next: boolean) => void;
+  apprenticeshipShowPins: boolean;
+  onToggleApprenticeshipShowPins: (next: boolean) => void;
+  selectedApprenticeshipSiteId: string;
+  onFocusApprenticeshipSite: (site: ApprenticeshipAnchorSite) => void;
+  onHoverApprenticeshipSite?: (site: ApprenticeshipAnchorSite | null) => void;
   /** Youth unemployment aged 18–24 (Nomis May 2026 via Oldham JSNA) */
   youthUnemploymentVisible: boolean;
   onToggleYouthUnemploymentVisible: (next: boolean) => void;
@@ -549,6 +630,30 @@ export interface LayersPanelProps {
   selectedWardYouthUnemploymentSummary: WardAttainmentAreaSummary | null;
   selectedDistrictYouthUnemploymentSummary: WardAttainmentAreaSummary | null;
   youthUnemploymentScale: ChoroplethScale;
+  /** Destination measures (Partial evidence · FFP p.55 & p.57) */
+  destinationMeasuresVisible: boolean;
+  onToggleDestinationMeasuresVisible: (next: boolean) => void;
+  destinationMeasuresShowBadges: boolean;
+  onToggleDestinationMeasuresShowBadges: (next: boolean) => void;
+  onFocusDestinationHub: () => void;
+  /** CAMHS waiting times under Health and Wellbeing (Partial evidence – substantial data obtained) */
+  camhsVisible: boolean;
+  onToggleCamhsVisible: (next: boolean) => void;
+  camhsTab: CamhsViewTab;
+  onChangeCamhsTab: (next: CamhsViewTab) => void;
+  camhsShowPins: boolean;
+  onToggleCamhsShowPins: (next: boolean) => void;
+  selectedCamhsSiteId: string;
+  onFocusCamhsSite: (site: CamhsServiceSite) => void;
+  onHoverCamhsSite?: (site: CamhsServiceSite | null) => void;
+  /** Obesity (Reception & Year 6) under Health and Wellbeing (Partial evidence: R031) */
+  obesityVisible: boolean;
+  onToggleObesityVisible: (next: boolean) => void;
+  obesityStage: ObesityStageId;
+  onChangeObesityStage: (next: ObesityStageId) => void;
+  obesityShowPins: boolean;
+  onToggleObesityShowPins: (next: boolean) => void;
+  onFocusObesityOutlier: (outlier: ObesityWardOutlier) => void;
   educationPack: EducationPackBundle | null;
   educationPackLoading: boolean;
   educationPackError: string | null;
@@ -569,7 +674,8 @@ export interface LayersPanelProps {
     | 'neet'
     | 'schoolAttendance'
     | 'wardAttainment'
-    | 'youthUnemployment';
+    | 'youthUnemployment'
+    | 'destinationMeasures';
   onFocusPolygonLayer?: (
     layer:
       | 'districts'
@@ -587,6 +693,7 @@ export interface LayersPanelProps {
       | 'schoolAttendance'
       | 'wardAttainment'
       | 'youthUnemployment'
+      | 'destinationMeasures'
   ) => void;
   asylumVisible: boolean;
   onToggleAsylumVisible: (next: boolean) => void;
@@ -937,6 +1044,16 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   filteredLibraries,
   selectedLibraryId,
   onFocusLibrary,
+  faithBuildingsVisible,
+  onToggleFaithBuildingsVisible,
+  faithBuildingsCategory,
+  onChangeFaithBuildingsCategory,
+  faithBuildingsHistoricalDistrict,
+  onChangeFaithBuildingsHistoricalDistrict,
+  faithBuildingsShowBadges,
+  onToggleFaithBuildingsShowBadges,
+  onFocusFaithHistoricalDistrict,
+  onHoverFaithHistoricalDistrict,
   lowIncomeVisible,
   onToggleLowIncomeVisible,
   lowIncomeMeasure,
@@ -955,6 +1072,14 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   onChangeNeetPeriod,
   neetFillOpacity,
   onChangeNeetFillOpacity,
+  participationVisible,
+  onToggleParticipationVisible,
+  participationScope,
+  onChangeParticipationScope,
+  selectedParticipationSiteId,
+  onSelectParticipationSiteId,
+  onFocusParticipationSite,
+  onHoverParticipationSite,
   exclusionsVisible,
   onToggleExclusionsVisible,
   exclusionsPeriod,
@@ -1009,6 +1134,13 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   selectedWardAttainmentSummary,
   selectedDistrictAttainmentSummary,
   wardAttainmentScale,
+  apprenticeshipVisible,
+  onToggleApprenticeshipVisible,
+  apprenticeshipShowPins,
+  onToggleApprenticeshipShowPins,
+  selectedApprenticeshipSiteId,
+  onFocusApprenticeshipSite,
+  onHoverApprenticeshipSite,
   youthUnemploymentVisible,
   onToggleYouthUnemploymentVisible,
   youthUnemploymentGeography,
@@ -1017,6 +1149,27 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   selectedWardYouthUnemploymentSummary,
   selectedDistrictYouthUnemploymentSummary,
   youthUnemploymentScale,
+  destinationMeasuresVisible,
+  onToggleDestinationMeasuresVisible,
+  destinationMeasuresShowBadges,
+  onToggleDestinationMeasuresShowBadges,
+  onFocusDestinationHub,
+  camhsVisible,
+  onToggleCamhsVisible,
+  camhsTab,
+  onChangeCamhsTab,
+  camhsShowPins,
+  onToggleCamhsShowPins,
+  selectedCamhsSiteId,
+  onFocusCamhsSite,
+  onHoverCamhsSite,
+  obesityVisible,
+  onToggleObesityVisible,
+  obesityStage,
+  onChangeObesityStage,
+  obesityShowPins,
+  onToggleObesityShowPins,
+  onFocusObesityOutlier,
   educationPack,
   educationPackLoading,
   educationPackError,
@@ -1215,13 +1368,19 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   const [youngCarersSettingsOpen, setYoungCarersSettingsOpen] = useState(true);
   const [parksSettingsOpen, setParksSettingsOpen] = useState(true);
   const [librariesSettingsOpen, setLibrariesSettingsOpen] = useState(true);
+  const [faithBuildingsSettingsOpen, setFaithBuildingsSettingsOpen] = useState(true);
   const [lowIncomeSettingsOpen, setLowIncomeSettingsOpen] = useState(true);
   const [neetSettingsOpen, setNeetSettingsOpen] = useState(true);
+  const [participationSettingsOpen, setParticipationSettingsOpen] = useState(true);
   const [exclusionsSettingsOpen, setExclusionsSettingsOpen] = useState(true);
   const [schoolAttendanceSettingsOpen, setSchoolAttendanceSettingsOpen] = useState(true);
   const [persistentAbsenceSettingsOpen, setPersistentAbsenceSettingsOpen] = useState(true);
   const [wardAttainmentSettingsOpen, setWardAttainmentSettingsOpen] = useState(true);
+  const [apprenticeshipSettingsOpen, setApprenticeshipSettingsOpen] = useState(true);
   const [youthUnemploymentSettingsOpen, setYouthUnemploymentSettingsOpen] = useState(true);
+  const [destinationMeasuresSettingsOpen, setDestinationMeasuresSettingsOpen] = useState(true);
+  const [camhsSettingsOpen, setCamhsSettingsOpen] = useState(true);
+  const [obesitySettingsOpen, setObesitySettingsOpen] = useState(true);
   const [asylumSettingsOpen, setAsylumSettingsOpen] = useState(true);
   const [existingOfferOpen, setExistingOfferOpen] = useState(true);
   const [activitiesAccessOpen, setActivitiesAccessOpen] = useState(true);
@@ -1235,6 +1394,7 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   const [depBreakdownOpen, setDepBreakdownOpen] = useState(false);
 
   const detailsHeadingRef = useRef<HTMLDivElement | null>(null);
+  const participationSectionRef = useRef<HTMLElement | null>(null);
   const exclusionsSectionRef = useRef<HTMLElement | null>(null);
   const schoolAttendanceSectionRef = useRef<HTMLElement | null>(null);
   const persistentAbsenceSectionRef = useRef<HTMLElement | null>(null);
@@ -1243,6 +1403,16 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   const healthDetailRef = useRef<HTMLDivElement | null>(null);
   const educationDetailRef = useRef<HTMLDivElement | null>(null);
   const transitDetailRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (selectedParticipationSiteId && isOpen) {
+      setDataCollapsed(false);
+      setParticipationSettingsOpen(true);
+      window.setTimeout(() => {
+        participationSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 40);
+    }
+  }, [selectedParticipationSiteId, isOpen]);
 
   useEffect(() => {
     if (selectedExclusionUrn && isOpen) {
@@ -1352,7 +1522,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
       lowIncomeVisible ||
       schoolAttendanceVisible ||
       wardAttainmentVisible ||
-      youthUnemploymentVisible);
+      youthUnemploymentVisible ||
+      destinationMeasuresVisible);
   const anyTransitVisible =
     busStopsVisible || busRoutesVisible || tramStopsVisible || tramRoutesVisible;
 
@@ -1372,13 +1543,19 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
     (youngCarersVisible ? 1 : 0) +
     (parksOpenSpaceVisible ? 1 : 0) +
     (librariesVisible ? 1 : 0) +
+    (faithBuildingsVisible ? 1 : 0) +
     (lowIncomeVisible ? 1 : 0) +
     (neetVisible ? 1 : 0) +
+    (participationVisible ? 1 : 0) +
     (exclusionsVisible ? 1 : 0) +
     (schoolAttendanceVisible ? 1 : 0) +
     (persistentAbsenceVisible ? 1 : 0) +
     (wardAttainmentVisible ? 1 : 0) +
+    (apprenticeshipVisible ? 1 : 0) +
     (youthUnemploymentVisible ? 1 : 0) +
+    (destinationMeasuresVisible ? 1 : 0) +
+    (camhsVisible ? 1 : 0) +
+    (obesityVisible ? 1 : 0) +
     (asylumVisible ? 1 : 0) +
     (existingOfferVisible ? 1 : 0) +
     (activitiesAccessVisible ? 1 : 0) +
@@ -1395,6 +1572,14 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
     (timetableSimVisible ? 1 : 0);
 
   const educationCategoryCounts = useMemo(() => getEducationCategoryCounts(), []);
+  const filteredFaithBuildingsCount = useMemo(
+    () =>
+      filterFaithBuildings({
+        category: faithBuildingsCategory,
+        historicalDistrict: faithBuildingsHistoricalDistrict,
+      }).length,
+    [faithBuildingsCategory, faithBuildingsHistoricalDistrict]
+  );
   const activeCoverageRadiusOption =
     EDUCATION_COVERAGE_RADIUS_OPTIONS.find((opt) => opt.meters === educationCoverageRadius) ??
     EDUCATION_COVERAGE_RADIUS_OPTIONS[1];
@@ -1439,7 +1624,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
     (activePolygonShadingMode === 'schoolAttendance' && schoolAttendanceGeography === 'districts') ||
     (activePolygonShadingMode === 'wardAttainment' && wardAttainmentGeography === 'districts') ||
     (activePolygonShadingMode === 'youthUnemployment' &&
-      youthUnemploymentGeography === 'districts');
+      youthUnemploymentGeography === 'districts') ||
+    activePolygonShadingMode === 'destinationMeasures';
   const activeBand2024Config = AGE_BAND_MAP[ageBand];
   const activeBand2025Config = MODEL_2025_AGE_BAND_MAP[ageBand2025];
   const activeMeasureCfg = DEPRIVATION_MEASURE_MAP[deprivationMeasure];
@@ -1904,6 +2090,7 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   const hasDataPanelContent =
     visibleCount > 0 ||
     hasSelection ||
+    Boolean(selectedParticipationSiteId) ||
     Boolean(selectedExclusionUrn) ||
     Boolean(selectedAttendanceUrn) ||
     Boolean(selectedPersistentAbsenceUrn) ||
@@ -2813,6 +3000,60 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                   </button>
                 </div>
 
+                {/* 6c. Participation in education and training (Partial evidence · college learner & school roll headcounts) */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-3.5 w-4 shrink-0 items-center justify-center rounded-xs border border-violet-900/25 bg-violet-100"
+                    title="Participation in education and training — college learner figures & Jan 2026 school rolls (Partial evidence)"
+                  >
+                    <span className="h-2 w-2 rounded-full bg-violet-700" />
+                  </span>
+                  <label
+                    htmlFor="layer-toggle-participation"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-semibold text-slate-900 truncate">
+                        Participation in education and training
+                      </span>
+                    </div>
+                    <div className="text-[10px] text-amber-800 truncate tabular-nums">
+                      Partial evidence ·{' '}
+                      {PARTICIPATION_BOROUGH_SUMMARY.fe16to18Combined.toLocaleString('en-GB')} FE
+                      16–18 +{' '}
+                      {PARTICIPATION_BOROUGH_SUMMARY.oldhamCollegeApprentices.toLocaleString(
+                        'en-GB'
+                      )}{' '}
+                      appr. · {PARTICIPATION_BOROUGH_SUMMARY.schoolRollSites} school rolls
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-participation"
+                    type="button"
+                    role="switch"
+                    aria-checked={participationVisible}
+                    aria-label="Toggle Participation in education and training layer visibility"
+                    onClick={() => {
+                      const next = !participationVisible;
+                      onToggleParticipationVisible(next);
+                      if (next) {
+                        setDataCollapsed(false);
+                        setParticipationSettingsOpen(true);
+                      }
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 cursor-pointer ${
+                      participationVisible ? 'bg-violet-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        participationVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
                 {/* 6d. School attendance (106 schools across 20 wards & 5 districts) */}
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
@@ -3034,6 +3275,52 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                   </button>
                 </div>
 
+                {/* 6f-b. Apprenticeship take-up (DfE ILR & ONS Explore Local Statistics · E08000004) */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-3.5 w-4 shrink-0 items-center justify-center rounded-xs border border-sky-900/25 bg-sky-100"
+                    title="Apprenticeship take-up — Oldham borough (E08000004) DfE ILR & ONS rates (Partial extraction)"
+                  >
+                    <span className="h-2 w-2 rounded-full bg-sky-700" />
+                  </span>
+                  <label
+                    htmlFor="layer-toggle-apprenticeship"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      Apprenticeship take-up
+                    </div>
+                    <div className="text-[10px] text-sky-800 truncate tabular-nums">
+                      Borough (E08000004) · 3.3% (16–17) · 1,042/100k (16+) · 16–25+
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-apprenticeship"
+                    type="button"
+                    role="switch"
+                    aria-checked={apprenticeshipVisible}
+                    aria-label="Toggle Apprenticeship take-up layer visibility"
+                    onClick={() => {
+                      const next = !apprenticeshipVisible;
+                      onToggleApprenticeshipVisible(next);
+                      if (next) {
+                        setDataCollapsed(false);
+                        setApprenticeshipSettingsOpen(true);
+                      }
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 cursor-pointer ${
+                      apprenticeshipVisible ? 'bg-sky-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        apprenticeshipVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
                 {/* 6g. Youth unemployment aged 18–24 (Nomis May 2026 via Oldham JSNA) */}
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
@@ -3082,8 +3369,160 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                   </button>
                 </div>
 
+                {/* 6h. Destination measures (Partial evidence · FFP p.55 & p.57 Positive Steps NEET service) */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="h-3.5 w-4 shrink-0 rounded-xs border border-cyan-950/25"
+                    style={{
+                      background:
+                        'linear-gradient(90deg, #e2e8f0 0%, #22d3ee 40%, #0891b2 72%, #0e7490 100%)',
+                    }}
+                    title="Destination measures — Positive Steps NEET service destinations & cohort distribution (Partial evidence, FFP p.55/57)"
+                  />
+                  <label
+                    htmlFor="layer-toggle-destination-measures"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      Destination measures
+                    </div>
+                    <div className="text-[10px] text-amber-800 truncate tabular-nums">
+                      Partial evidence · 42.09% seeking EET · 36.99% not yet ready (FFP p.57)
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-destination-measures"
+                    type="button"
+                    role="switch"
+                    aria-checked={destinationMeasuresVisible}
+                    aria-label="Toggle Destination measures layer visibility"
+                    onClick={() => {
+                      const next = !destinationMeasuresVisible;
+                      onToggleDestinationMeasuresVisible(next);
+                      if (next) {
+                        setDataCollapsed(false);
+                        setDestinationMeasuresSettingsOpen(true);
+                      }
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700 cursor-pointer ${
+                      destinationMeasuresVisible ? 'bg-cyan-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        destinationMeasuresVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
                 <div className="bg-slate-50/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                  Youth Offer &amp; Community Assets
+                  Health and Wellbeing
+                </div>
+
+                {/* Health & Wellbeing: CAMHS waiting times (Partial evidence – substantial data obtained) */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="h-3.5 w-4 shrink-0 rounded-xs border border-violet-950/25"
+                    style={{
+                      background:
+                        'linear-gradient(90deg, #5b21b6 0%, #7c3aed 60%, #a78bfa 100%)',
+                    }}
+                    title="CAMHS waiting times (Pennine Care NHS FT / Oldham ICP · Partial evidence – substantial data obtained)"
+                  />
+                  <label
+                    htmlFor="layer-toggle-camhs"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      CAMHS waiting times
+                    </div>
+                    <div className="text-[10px] text-amber-800 truncate tabular-nums">
+                      {camhsVisible
+                        ? 'Partial · 12.2w avg wait (Sep 25) · 744 list (Q4 25/26)'
+                        : 'Partial · 12.2w avg · 744 list · Autism 17m · +200% refs'}
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-camhs"
+                    type="button"
+                    role="switch"
+                    aria-checked={camhsVisible}
+                    aria-label="Toggle CAMHS waiting times layer visibility"
+                    onClick={() => {
+                      const next = !camhsVisible;
+                      onToggleCamhsVisible(next);
+                      if (next) {
+                        setDataCollapsed(false);
+                        setCamhsSettingsOpen(true);
+                      }
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 cursor-pointer ${
+                      camhsVisible ? 'bg-violet-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        camhsVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* Health & Wellbeing: Obesity Reception and Year 6 (Partial evidence · R031 FFP pp.50–54) */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="h-3.5 w-4 shrink-0 rounded-xs border border-rose-950/25"
+                    style={{
+                      background:
+                        'linear-gradient(90deg, #0f766e 0%, #f59e0b 52%, #be123c 100%)',
+                    }}
+                    title="Obesity Reception and Year 6 (NCMP child weight · Partial evidence, FFP pp.50–54)"
+                  />
+                  <label
+                    htmlFor="layer-toggle-obesity"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      Obesity (Reception &amp; Year 6)
+                    </div>
+                    <div className="text-[10px] text-amber-800 truncate tabular-nums">
+                      {obesityVisible
+                        ? `Partial · ${OBESITY_BENCHMARKS[obesityStage].stageLabel}: ${OBESITY_BENCHMARKS[obesityStage].oldhamObesity2024_25Pct.toFixed(1)}% obese`
+                        : 'Partial evidence · R: 10.2% obese · Y6: 26.1% obese (24/25)'}
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-obesity"
+                    type="button"
+                    role="switch"
+                    aria-checked={obesityVisible}
+                    aria-label="Toggle Obesity Reception and Year 6 layer visibility"
+                    onClick={() => {
+                      const next = !obesityVisible;
+                      onToggleObesityVisible(next);
+                      if (next) {
+                        setDataCollapsed(false);
+                        setObesitySettingsOpen(true);
+                      }
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700 cursor-pointer ${
+                      obesityVisible ? 'bg-rose-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        obesityVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                <div className="bg-slate-50/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Existing Youth Offer
                 </div>
 
                 {/* 8. Existing offer */}
@@ -3230,49 +3669,96 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                   </button>
                 </div>
 
-                {/* 8b. Health services (verified public NHS & commissioned services) */}
+                <div className="bg-slate-50/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Community and Neighbourhood Assets
+                </div>
+
+                {/* 9c. Oldham Libraries (Central Library + 11 district branches · HLA Dec 2026) */}
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
-                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-700 text-white"
-                    title="Verified public health services (GP surgeries, health centres, CAMHS, sexual health & recovery)"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-700 text-white"
+                    title="Oldham Libraries: Central Library + 11 district branches with postcodes, hours, accessibility & youth activities"
                   >
-                    <HealthCategoryGlyph category="gp_surgery" className="h-3 w-3" />
+                    <BookOpen className="h-3 w-3" />
                   </span>
                   <label
-                    htmlFor="layer-toggle-health-services"
+                    htmlFor="layer-toggle-oldham-libraries"
                     className="min-w-0 flex-1 cursor-pointer leading-tight"
                   >
                     <div className="text-xs font-semibold text-slate-900 truncate">
-                      Health services
+                      Libraries
                     </div>
                     <div className="text-[10px] text-slate-500 truncate tabular-nums">
-                      {healthServicesVisible
-                        ? `${filteredHealthVenues.length} venues · ${totalFilteredHealthServices} clinics · ${filteredNonMappedHealthServices.length} outreach/digital`
-                        : `${HEALTH_SUMMARY.verifiedMappedVenues} verified venues · ${HEALTH_SUMMARY.verifiedPatientFacingServices} clinics · ${HEALTH_SERVICES_CHECKED_DATE}`}
+                      Central + 11 branches · {filteredLibraries.length}/{OLDHAM_LIBRARIES_DATA.totalBranches} shown · HLA
                     </div>
                   </label>
                   <button
-                    id="layer-toggle-health-services"
+                    id="layer-toggle-oldham-libraries"
                     type="button"
                     role="switch"
-                    aria-checked={healthServicesVisible}
-                    aria-label="Toggle Health services layer visibility"
+                    aria-checked={librariesVisible}
+                    aria-label="Toggle Oldham Libraries layer visibility"
                     onClick={() => {
-                      const next = !healthServicesVisible;
-                      onToggleHealthServicesVisible(next);
-                      if (next) {
-                        setDataCollapsed(false);
-                        setHealthServicesOpen(true);
-                      }
+                      const next = !librariesVisible;
+                      onToggleLibrariesVisible(next);
+                      if (next) setDataCollapsed(false);
                     }}
-                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 cursor-pointer ${
-                      healthServicesVisible ? 'bg-sky-700' : 'bg-slate-300'
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 cursor-pointer ${
+                      librariesVisible ? 'bg-indigo-700' : 'bg-slate-300'
                     }`}
                   >
                     <span
                       className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                        healthServicesVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                        librariesVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 9d. Faith buildings (148 historical leads from Sep 2010 Oldham Infrastructure Study; current use & address unverified) */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-700 text-white"
+                    title="Faith buildings: 148 historical leads (112 Christian, 34 Muslim, 2 Hindu) across 6 historical 2010 districts · current use and address unverified"
+                  >
+                    <Landmark className="h-3 w-3" />
+                  </span>
+                  <label
+                    htmlFor="layer-toggle-faith-buildings"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-semibold text-slate-900 truncate">
+                        Faith buildings
+                      </span>
+                      <span className="shrink-0 rounded bg-amber-100 px-1 py-0.2 text-[9px] font-semibold text-amber-900">
+                        2010 leads
+                      </span>
+                    </div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
+                      {filteredFaithBuildingsCount}/{FAITH_BUILDINGS_PACK_META.totalRecords} historical leads · 112 Christian · 34 Muslim · 2 Hindu
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-faith-buildings"
+                    type="button"
+                    role="switch"
+                    aria-checked={faithBuildingsVisible}
+                    aria-label="Toggle Faith buildings layer visibility"
+                    onClick={() => {
+                      const next = !faithBuildingsVisible;
+                      onToggleFaithBuildingsVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 cursor-pointer ${
+                      faithBuildingsVisible ? 'bg-amber-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        faithBuildingsVisible ? 'translate-x-4.5' : 'translate-x-0.5'
                       }`}
                     />
                   </button>
@@ -3321,44 +3807,49 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                   </button>
                 </div>
 
-                {/* 9c. Oldham Libraries (Central Library + 11 district branches · HLA Dec 2026) */}
+                {/* 8b. Health services (verified public NHS & commissioned services) */}
                 <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
-                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-700 text-white"
-                    title="Oldham Libraries: Central Library + 11 district branches with postcodes, hours, accessibility & youth activities"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-700 text-white"
+                    title="Verified public health services (GP surgeries, health centres, CAMHS, sexual health & recovery)"
                   >
-                    <BookOpen className="h-3 w-3" />
+                    <HealthCategoryGlyph category="gp_surgery" className="h-3 w-3" />
                   </span>
                   <label
-                    htmlFor="layer-toggle-oldham-libraries"
+                    htmlFor="layer-toggle-health-services"
                     className="min-w-0 flex-1 cursor-pointer leading-tight"
                   >
                     <div className="text-xs font-semibold text-slate-900 truncate">
-                      Libraries
+                      Health services
                     </div>
                     <div className="text-[10px] text-slate-500 truncate tabular-nums">
-                      Central + 11 branches · {filteredLibraries.length}/{OLDHAM_LIBRARIES_DATA.totalBranches} shown · HLA
+                      {healthServicesVisible
+                        ? `${filteredHealthVenues.length} venues · ${totalFilteredHealthServices} clinics · ${filteredNonMappedHealthServices.length} outreach/digital`
+                        : `${HEALTH_SUMMARY.verifiedMappedVenues} verified venues · ${HEALTH_SUMMARY.verifiedPatientFacingServices} clinics · ${HEALTH_SERVICES_CHECKED_DATE}`}
                     </div>
                   </label>
                   <button
-                    id="layer-toggle-oldham-libraries"
+                    id="layer-toggle-health-services"
                     type="button"
                     role="switch"
-                    aria-checked={librariesVisible}
-                    aria-label="Toggle Oldham Libraries layer visibility"
+                    aria-checked={healthServicesVisible}
+                    aria-label="Toggle Health services layer visibility"
                     onClick={() => {
-                      const next = !librariesVisible;
-                      onToggleLibrariesVisible(next);
-                      if (next) setDataCollapsed(false);
+                      const next = !healthServicesVisible;
+                      onToggleHealthServicesVisible(next);
+                      if (next) {
+                        setDataCollapsed(false);
+                        setHealthServicesOpen(true);
+                      }
                     }}
-                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 cursor-pointer ${
-                      librariesVisible ? 'bg-indigo-700' : 'bg-slate-300'
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 cursor-pointer ${
+                      healthServicesVisible ? 'bg-sky-700' : 'bg-slate-300'
                     }`}
                   >
                     <span
                       className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                        librariesVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                        healthServicesVisible ? 'translate-x-4.5' : 'translate-x-0.5'
                       }`}
                     />
                   </button>
@@ -4759,6 +5250,43 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     </section>
                   )}
 
+                  {faithBuildingsVisible && (
+                    <section
+                      aria-label="Faith buildings filters"
+                      className="rounded-lg border border-amber-200/90 bg-amber-50/30 px-2.5 py-2 space-y-2"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={faithBuildingsSettingsOpen}
+                        onClick={() => setFaithBuildingsSettingsOpen((p) => !p)}
+                        className="flex w-full items-center justify-between gap-2 text-left cursor-pointer"
+                      >
+                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
+                          Faith buildings · 148 historical leads (2010-09)
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-amber-800">
+                          <span>{faithBuildingsSettingsOpen ? 'Hide' : 'Show'}</span>
+                          {faithBuildingsSettingsOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" />
+                          )}
+                        </span>
+                      </button>
+                      {faithBuildingsSettingsOpen && (
+                        <FaithBuildingsFilterControls
+                          selectedCategory={faithBuildingsCategory}
+                          onChangeCategory={onChangeFaithBuildingsCategory}
+                          selectedHistoricalDistrict={faithBuildingsHistoricalDistrict}
+                          onChangeHistoricalDistrict={onChangeFaithBuildingsHistoricalDistrict}
+                          showDistrictBadges={faithBuildingsShowBadges}
+                          onToggleShowDistrictBadges={onToggleFaithBuildingsShowBadges}
+                          filteredCount={filteredFaithBuildingsCount}
+                        />
+                      )}
+                    </section>
+                  )}
+
                   {lowIncomeVisible && (
                     <section
                       aria-label="Children in low-income families filters"
@@ -4843,7 +5371,126 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     </section>
                   )}
 
-                  {/* 1e. Suspensions and exclusions (independent layer section) */}
+                  {/* 1d-b. Participation in education and training */}
+                  {participationVisible && (
+                    <section
+                      ref={participationSectionRef}
+                      aria-label="Participation in education and training"
+                      className="rounded-lg border border-violet-200/90 bg-violet-50/30 px-2.5 py-2 space-y-2"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={participationSettingsOpen}
+                        onClick={() => setParticipationSettingsOpen((prev) => !prev)}
+                        className="flex w-full items-center justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-violet-700 cursor-pointer"
+                      >
+                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
+                          Participation in education &amp; training
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-violet-800">
+                          <span>{participationSettingsOpen ? 'Hide' : 'Show'}</span>
+                          {participationSettingsOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                        </span>
+                      </button>
+
+                      {participationSettingsOpen && (
+                        <ParticipationFilterControls
+                          scope={participationScope}
+                          onChangeScope={onChangeParticipationScope}
+                        />
+                      )}
+                    </section>
+                  )}
+
+                  {/* 1e. School attendance filters */}
+                  {schoolAttendanceVisible && (
+                    <section
+                      ref={schoolAttendanceSectionRef}
+                      aria-label="School attendance filters"
+                      className="rounded-lg border border-emerald-200/90 bg-emerald-50/25 px-2.5 py-2 space-y-2"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={schoolAttendanceSettingsOpen}
+                        onClick={() => setSchoolAttendanceSettingsOpen((prev) => !prev)}
+                        className="flex w-full items-center justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-emerald-700 cursor-pointer"
+                      >
+                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
+                          School attendance · {schoolAttendancePeriod === '202526' ? '2025/26' : '2024/25'}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-emerald-800">
+                          <span>{schoolAttendanceSettingsOpen ? 'Hide' : 'Show'}</span>
+                          {schoolAttendanceSettingsOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                        </span>
+                      </button>
+
+                      {schoolAttendanceSettingsOpen && (
+                        <SchoolAttendanceFilterControls
+                          period={schoolAttendancePeriod}
+                          onChangePeriod={onChangeSchoolAttendancePeriod}
+                          phase={schoolAttendancePhase}
+                          onChangePhase={onChangeSchoolAttendancePhase}
+                          geography={schoolAttendanceGeography}
+                          onChangeGeography={onChangeSchoolAttendanceGeography}
+                          showPins={schoolAttendanceShowPins}
+                          onToggleShowPins={onToggleSchoolAttendanceShowPins}
+                        />
+                      )}
+                    </section>
+                  )}
+
+                  {/* 1f. Persistent absence filters */}
+                  {persistentAbsenceVisible && (
+                    <section
+                      ref={persistentAbsenceSectionRef}
+                      aria-label="Persistent absence filters"
+                      className="rounded-lg border border-rose-200/90 bg-rose-50/25 px-2.5 py-2 space-y-2"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={persistentAbsenceSettingsOpen}
+                        onClick={() => setPersistentAbsenceSettingsOpen((prev) => !prev)}
+                        className="flex w-full items-center justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-rose-700 cursor-pointer"
+                      >
+                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
+                          Persistent absence · {persistentAbsencePeriod === '202526' ? '2025/26' : '2024/25'}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-rose-800">
+                          <span>{persistentAbsenceSettingsOpen ? 'Hide' : 'Show'}</span>
+                          {persistentAbsenceSettingsOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                        </span>
+                      </button>
+
+                      {persistentAbsenceSettingsOpen && (
+                        <PersistentAbsenceFilterControls
+                          metric={persistentAbsenceMetric}
+                          onChangeMetric={onChangePersistentAbsenceMetric}
+                          period={persistentAbsencePeriod}
+                          onChangePeriod={onChangePersistentAbsencePeriod}
+                          phase={persistentAbsencePhase}
+                          onChangePhase={onChangePersistentAbsencePhase}
+                          radiusMeters={persistentAbsenceRadius}
+                          onChangeRadiusMeters={onChangePersistentAbsenceRadius}
+                          showDots={persistentAbsenceShowDots}
+                          onToggleShowDots={onTogglePersistentAbsenceShowDots}
+                        />
+                      )}
+                    </section>
+                  )}
+
+                  {/* 1g. Suspensions and exclusions (independent layer section) */}
                   {exclusionsVisible && (
                     <section
                       ref={exclusionsSectionRef}
@@ -4890,90 +5537,6 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     </section>
                   )}
 
-                  {/* 1f. School attendance filters */}
-                  {schoolAttendanceVisible && (
-                    <section
-                      ref={schoolAttendanceSectionRef}
-                      aria-label="School attendance filters"
-                      className="rounded-lg border border-emerald-200/90 bg-emerald-50/25 px-2.5 py-2 space-y-2"
-                    >
-                      <button
-                        type="button"
-                        aria-expanded={schoolAttendanceSettingsOpen}
-                        onClick={() => setSchoolAttendanceSettingsOpen((prev) => !prev)}
-                        className="flex w-full items-center justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-emerald-700 cursor-pointer"
-                      >
-                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
-                          School attendance · {schoolAttendancePeriod === '202526' ? '2025/26' : '2024/25'}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-emerald-800">
-                          <span>{schoolAttendanceSettingsOpen ? 'Hide' : 'Show'}</span>
-                          {schoolAttendanceSettingsOpen ? (
-                            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                          ) : (
-                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                          )}
-                        </span>
-                      </button>
-
-                      {schoolAttendanceSettingsOpen && (
-                        <SchoolAttendanceFilterControls
-                          period={schoolAttendancePeriod}
-                          onChangePeriod={onChangeSchoolAttendancePeriod}
-                          phase={schoolAttendancePhase}
-                          onChangePhase={onChangeSchoolAttendancePhase}
-                          geography={schoolAttendanceGeography}
-                          onChangeGeography={onChangeSchoolAttendanceGeography}
-                          showPins={schoolAttendanceShowPins}
-                          onToggleShowPins={onToggleSchoolAttendanceShowPins}
-                        />
-                      )}
-                    </section>
-                  )}
-
-                  {/* 1g. Persistent absence filters */}
-                  {persistentAbsenceVisible && (
-                    <section
-                      ref={persistentAbsenceSectionRef}
-                      aria-label="Persistent absence filters"
-                      className="rounded-lg border border-rose-200/90 bg-rose-50/25 px-2.5 py-2 space-y-2"
-                    >
-                      <button
-                        type="button"
-                        aria-expanded={persistentAbsenceSettingsOpen}
-                        onClick={() => setPersistentAbsenceSettingsOpen((prev) => !prev)}
-                        className="flex w-full items-center justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-rose-700 cursor-pointer"
-                      >
-                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
-                          Persistent absence · {persistentAbsencePeriod === '202526' ? '2025/26' : '2024/25'}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-rose-800">
-                          <span>{persistentAbsenceSettingsOpen ? 'Hide' : 'Show'}</span>
-                          {persistentAbsenceSettingsOpen ? (
-                            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                          ) : (
-                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                          )}
-                        </span>
-                      </button>
-
-                      {persistentAbsenceSettingsOpen && (
-                        <PersistentAbsenceFilterControls
-                          metric={persistentAbsenceMetric}
-                          onChangeMetric={onChangePersistentAbsenceMetric}
-                          period={persistentAbsencePeriod}
-                          onChangePeriod={onChangePersistentAbsencePeriod}
-                          phase={persistentAbsencePhase}
-                          onChangePhase={onChangePersistentAbsencePhase}
-                          radiusMeters={persistentAbsenceRadius}
-                          onChangeRadiusMeters={onChangePersistentAbsenceRadius}
-                          showDots={persistentAbsenceShowDots}
-                          onToggleShowDots={onTogglePersistentAbsenceShowDots}
-                        />
-                      )}
-                    </section>
-                  )}
-
                   {/* 1h. Ward attainment filters */}
                   {wardAttainmentVisible && (
                     <section
@@ -5010,6 +5573,41 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     </section>
                   )}
 
+                  {/* 1h-b. Apprenticeship take-up (DfE ILR & ONS Explore Local Statistics) */}
+                  {apprenticeshipVisible && (
+                    <section
+                      aria-label="Apprenticeship take-up filters"
+                      className="rounded-lg border border-sky-200/90 bg-sky-50/30 px-2.5 py-2 space-y-2"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={apprenticeshipSettingsOpen}
+                        onClick={() => setApprenticeshipSettingsOpen((prev) => !prev)}
+                        className="flex w-full items-center justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-sky-700 cursor-pointer"
+                      >
+                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
+                          Apprenticeship take-up · {APPRENTICESHIP_PACK_META.laCode}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-sky-800">
+                          <span>{apprenticeshipSettingsOpen ? 'Hide' : 'Show'}</span>
+                          {apprenticeshipSettingsOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                        </span>
+                      </button>
+
+                      {apprenticeshipSettingsOpen && (
+                        <ApprenticeshipFilterControls
+                          showPins={apprenticeshipShowPins}
+                          onToggleShowPins={onToggleApprenticeshipShowPins}
+                          onFocusProviderSite={onFocusApprenticeshipSite}
+                        />
+                      )}
+                    </section>
+                  )}
+
                   {/* 1i. Youth unemployment (18–24) filters */}
                   {youthUnemploymentVisible && (
                     <section
@@ -5039,6 +5637,115 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                         <YouthUnemploymentFilterControls
                           geography={youthUnemploymentGeography}
                           onChangeGeography={onChangeYouthUnemploymentGeography}
+                        />
+                      )}
+                    </section>
+                  )}
+
+                  {/* 1j. Destination measures (Partial evidence · FFP p.55 & p.57) */}
+                  {destinationMeasuresVisible && (
+                    <section
+                      aria-label="Destination measures filters"
+                      className="rounded-lg border border-cyan-200/90 bg-cyan-50/30 px-2.5 py-2 space-y-2"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={destinationMeasuresSettingsOpen}
+                        onClick={() => setDestinationMeasuresSettingsOpen((prev) => !prev)}
+                        className="flex w-full items-center justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-cyan-700 cursor-pointer"
+                      >
+                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
+                          Destination measures · FFP p.55/57
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-cyan-800">
+                          <span>{destinationMeasuresSettingsOpen ? 'Hide' : 'Show'}</span>
+                          {destinationMeasuresSettingsOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                        </span>
+                      </button>
+
+                      {destinationMeasuresSettingsOpen && (
+                        <DestinationMeasuresFilterControls
+                          showBadges={destinationMeasuresShowBadges}
+                          onToggleShowBadges={onToggleDestinationMeasuresShowBadges}
+                          onFocusHub={onFocusDestinationHub}
+                        />
+                      )}
+                    </section>
+                  )}
+
+                  {/* 1k-0. Health and Wellbeing: CAMHS waiting times */}
+                  {camhsVisible && (
+                    <section
+                      aria-label="CAMHS waiting times filters"
+                      className="rounded-lg border border-violet-200/90 bg-violet-50/30 px-2.5 py-2 space-y-2"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={camhsSettingsOpen}
+                        onClick={() => setCamhsSettingsOpen((prev) => !prev)}
+                        className="flex w-full items-center justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-violet-700 cursor-pointer"
+                      >
+                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
+                          CAMHS waiting times · Up to age 18
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-violet-800">
+                          <span>{camhsSettingsOpen ? 'Hide' : 'Show'}</span>
+                          {camhsSettingsOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                        </span>
+                      </button>
+
+                      {camhsSettingsOpen && (
+                        <CamhsFilterControls
+                          activeTab={camhsTab}
+                          onChangeTab={onChangeCamhsTab}
+                          showPins={camhsShowPins}
+                          onToggleShowPins={onToggleCamhsShowPins}
+                          onFocusPrimaryHub={onFocusCamhsSite}
+                        />
+                      )}
+                    </section>
+                  )}
+
+                  {/* 1k. Health and Wellbeing: Obesity (Reception & Year 6) */}
+                  {obesityVisible && (
+                    <section
+                      aria-label="Obesity Reception and Year 6 filters"
+                      className="rounded-lg border border-rose-200/90 bg-rose-50/30 px-2.5 py-2 space-y-2"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={obesitySettingsOpen}
+                        onClick={() => setObesitySettingsOpen((prev) => !prev)}
+                        className="flex w-full items-center justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-rose-700 cursor-pointer"
+                      >
+                        <span className="text-[11px] font-bold tracking-tight text-slate-900">
+                          Obesity · {OBESITY_BENCHMARKS[obesityStage].stageLabel}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-rose-800">
+                          <span>{obesitySettingsOpen ? 'Hide' : 'Show'}</span>
+                          {obesitySettingsOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                        </span>
+                      </button>
+
+                      {obesitySettingsOpen && (
+                        <ObesityFilterControls
+                          stage={obesityStage}
+                          onChangeStage={onChangeObesityStage}
+                          showPins={obesityShowPins}
+                          onToggleShowPins={onToggleObesityShowPins}
+                          onFocusOutlier={onFocusObesityOutlier}
                         />
                       )}
                     </section>
@@ -5322,6 +6029,7 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
               schoolAttendanceVisible ||
               wardAttainmentVisible ||
               youthUnemploymentVisible ||
+              destinationMeasuresVisible ||
               hasSelection) && (
             <div className="space-y-2">
               <div>
@@ -6302,9 +7010,35 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
               />
             )}
 
+            {/* 4b-xi. Faith Buildings (2010 Infrastructure Study historical leads directory) */}
+            {faithBuildingsVisible && (
+              <FaithBuildingsDetailCard
+                selectedCategory={faithBuildingsCategory}
+                onChangeCategory={onChangeFaithBuildingsCategory}
+                selectedHistoricalDistrict={faithBuildingsHistoricalDistrict}
+                onChangeHistoricalDistrict={onChangeFaithBuildingsHistoricalDistrict}
+                selectedCurrentDistrict={selectedDistrict}
+                onFocusHistoricalDistrict={onFocusFaithHistoricalDistrict}
+                onHoverHistoricalDistrict={onHoverFaithHistoricalDistrict}
+              />
+            )}
+
             {/* 4c. Children in Low-Income Families (DWP FYE 2025) Area Summary Card (distinct from Deprivation) */}
             {lowIncomeVisible && (
               <LowIncomeDetailCard summary={activeLowIncomeDetailSummary} />
+            )}
+
+            {/* 4c-b. Participation in education and training (Partial evidence · college & school rolls) */}
+            {participationVisible && (
+              <ParticipationDetailCard
+                scope={participationScope}
+                selectedSiteId={selectedParticipationSiteId}
+                onSelectSiteId={onSelectParticipationSiteId}
+                onFocusSite={onFocusParticipationSite}
+                onHoverSite={onHoverParticipationSite}
+                educationPack={educationPack}
+                neetPeriod={neetPeriod}
+              />
             )}
 
             {/* 4d. School Attendance & Persistent Absence Detail Cards */}
@@ -6339,6 +7073,13 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                 onHoverWardCode={onHoverWardCode}
               />
             )}
+            {apprenticeshipVisible && (
+              <ApprenticeshipDetailCard
+                selectedSiteId={selectedApprenticeshipSiteId}
+                onFocusSite={onFocusApprenticeshipSite}
+                onHoverSite={onHoverApprenticeshipSite}
+              />
+            )}
             {youthUnemploymentVisible && (
               <YouthUnemploymentDetailCard
                 summary={activeYouthUnemploymentDetailSummary}
@@ -6349,6 +7090,43 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                   onSelectWardCode(code);
                 }}
                 onHoverWardCode={onHoverWardCode}
+              />
+            )}
+            {destinationMeasuresVisible && (
+              <DestinationMeasuresDetailCard
+                selectedDistrict={selectedDistrict}
+                onSelectDistrict={(dist) => {
+                  onSelectWardCode('');
+                  onSelectDistrict(dist);
+                }}
+                onFocusHub={onFocusDestinationHub}
+              />
+            )}
+            {camhsVisible && (
+              <CamhsDetailCard
+                activeTab={camhsTab}
+                onChangeTab={onChangeCamhsTab}
+                selectedSiteId={selectedCamhsSiteId}
+                selectedWardName={
+                  selectedWardCode
+                    ? WARDS.find((w) => w.wardCode === selectedWardCode)?.wardName
+                    : undefined
+                }
+                onFocusSite={onFocusCamhsSite}
+                onHoverSite={onHoverCamhsSite}
+              />
+            )}
+            {obesityVisible && (
+              <ObesityDetailCard
+                stage={obesityStage}
+                onChangeStage={onChangeObesityStage}
+                selectedWardCode={selectedWardCode}
+                selectedWardName={
+                  selectedWardCode
+                    ? WARDS.find((w) => w.wardCode === selectedWardCode)?.wardName
+                    : undefined
+                }
+                onFocusOutlier={onFocusObesityOutlier}
               />
             )}
 
@@ -6906,11 +7684,17 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
               popProjectionsVisible ||
               youngCarersVisible ||
               lowIncomeVisible ||
+              participationVisible ||
+              apprenticeshipVisible ||
+              destinationMeasuresVisible ||
+              camhsVisible ||
+              obesityVisible ||
               asylumVisible ||
               healthServicesVisible ||
               educationPlacesVisible ||
               parksOpenSpaceVisible ||
               librariesVisible ||
+              faithBuildingsVisible ||
               pupilsHeatmapVisible ||
               educationCoverageVisible ||
               anyTransitVisible ||
@@ -7479,6 +8263,9 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                 />
               )}
 
+              {/* Faith buildings Legend */}
+              {faithBuildingsVisible && <FaithBuildingsLegend />}
+
               {/* Children in low-income families (DWP FYE 2025) Legend */}
               {lowIncomeVisible && (
                 <LowIncomeLegend
@@ -7492,6 +8279,11 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     onFocusPolygonLayer ? () => onFocusPolygonLayer('lowIncome') : undefined
                   }
                 />
+              )}
+
+              {/* Participation in education & training Legend */}
+              {participationVisible && (
+                <ParticipationLegend scope={participationScope} />
               )}
 
               {/* School attendance Legend */}
@@ -7536,6 +8328,9 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                 />
               )}
 
+              {/* Apprenticeship take-up Legend */}
+              {apprenticeshipVisible && <ApprenticeshipLegend />}
+
               {/* Youth unemployment (18–24) Legend */}
               {youthUnemploymentVisible && (
                 <YouthUnemploymentLegend
@@ -7548,6 +8343,24 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                   }
                 />
               )}
+
+              {/* Destination measures Legend */}
+              {destinationMeasuresVisible && (
+                <DestinationMeasuresLegend
+                  isActiveFillLayer={activePolygonShadingMode === 'destinationMeasures'}
+                  onFocusMapFill={
+                    onFocusPolygonLayer
+                      ? () => onFocusPolygonLayer('destinationMeasures')
+                      : undefined
+                  }
+                />
+              )}
+
+              {/* CAMHS waiting times Legend */}
+              {camhsVisible && <CamhsLegend />}
+
+              {/* Obesity (Reception & Year 6) Legend */}
+              {obesityVisible && <ObesityLegend stage={obesityStage} />}
 
               {/* Population Legend (vintage-labelled: 2025 modelled estimate OR 2024 ONS) */}
               {anyPopulationVisible && (

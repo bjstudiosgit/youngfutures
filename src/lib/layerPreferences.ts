@@ -63,6 +63,13 @@ import type {
   PersistentAbsenceHeatmapRadius,
 } from './schoolAttendanceMetrics';
 import type { WardAttainmentMeasureId } from './wardAttainmentMetrics';
+import type { ParticipationScopeFilter } from './participationMetrics';
+import type { ObesityStageId } from './obesityMetrics';
+import type { CamhsViewTab } from './camhsMetrics';
+import type {
+  FaithCategoryId,
+  FaithHistoricalDistrictId,
+} from './faithBuildingsMetrics';
 
 export const LAYER_PREFS_STORAGE_KEY = 'oldham_young_futures_layers_v1';
 
@@ -86,12 +93,20 @@ export interface LayerPreferences {
   youngCarersVisible: boolean;
   parksOpenSpaceVisible: boolean;
   librariesVisible: boolean;
+  /** Faith buildings (148 historical leads from 2010 Oldham Infrastructure Study; current use & address unverified) */
+  faithBuildingsVisible: boolean;
+  faithBuildingsCategory: FaithCategoryId;
+  faithBuildingsHistoricalDistrict: FaithHistoricalDistrictId | 'all';
+  faithBuildingsShowBadges: boolean;
   lowIncomeVisible: boolean;
   /** Ward-level 16–17 NEET layer (June 2026 / June 2024; overlayable on travel-time heat map) */
   neetVisible: boolean;
   neetPeriod: NeetPeriodId;
   /** Adjustable ward fill opacity (0 to 0.8) for NEET overlay alongside transport access heat map */
   neetFillOpacity: number;
+  /** Participation in education and training (Partial evidence: college learners, post-16 & school rolls) */
+  participationVisible: boolean;
+  participationScope: ParticipationScopeFilter;
   /** Independent Suspensions and exclusions heat map layer */
   exclusionsVisible: boolean;
   /** School & borough exclusions reporting period (defaults to full 2024/25 academic year) */
@@ -119,9 +134,23 @@ export interface LayerPreferences {
   wardAttainmentVisible: boolean;
   wardAttainmentMeasure: WardAttainmentMeasureId;
   wardAttainmentGeography: GeographyMode;
+  /** Apprenticeship take-up (DfE ILR & ONS Explore Local Statistics, Oldham E08000004) */
+  apprenticeshipVisible: boolean;
+  apprenticeshipShowPins: boolean;
   /** Youth unemployment age 18–24 (Nomis May 2026 via Oldham JSNA) */
   youthUnemploymentVisible: boolean;
   youthUnemploymentGeography: GeographyMode;
+  /** Destination measures (Partial evidence: FFP p.55/57 Positive Steps NEET service destinations & cohort share) */
+  destinationMeasuresVisible: boolean;
+  destinationMeasuresShowBadges: boolean;
+  /** CAMHS waiting times under Health and Wellbeing (Partial evidence – substantial data obtained) */
+  camhsVisible: boolean;
+  camhsTab: CamhsViewTab;
+  camhsShowPins: boolean;
+  /** Obesity (Reception & Year 6) under Health and Wellbeing (Partial evidence: R031, FFP pp.50–54) */
+  obesityVisible: boolean;
+  obesityStage: ObesityStageId;
+  obesityShowPins: boolean;
   asylumVisible: boolean;
   existingOfferVisible: boolean;
   /** Weekly activities & sessions timetable and per-session round-trip check */
@@ -231,10 +260,16 @@ export const DEFAULT_LAYER_PREFERENCES: LayerPreferences = {
   youngCarersVisible: false,
   parksOpenSpaceVisible: false,
   librariesVisible: false,
+  faithBuildingsVisible: false,
+  faithBuildingsCategory: 'all',
+  faithBuildingsHistoricalDistrict: 'all',
+  faithBuildingsShowBadges: true,
   lowIncomeVisible: false,
   neetVisible: false,
   neetPeriod: 'june_2026',
   neetFillOpacity: 0.35,
+  participationVisible: false,
+  participationScope: 'post_16',
   exclusionsVisible: false,
   exclusionsPeriod: 'full_2024_25',
   exclusionsHeatmapMetric: 'suspensions',
@@ -254,8 +289,18 @@ export const DEFAULT_LAYER_PREFERENCES: LayerPreferences = {
   wardAttainmentVisible: false,
   wardAttainmentMeasure: 'ks4_eng_maths_9_5',
   wardAttainmentGeography: 'wards',
+  apprenticeshipVisible: false,
+  apprenticeshipShowPins: true,
   youthUnemploymentVisible: false,
   youthUnemploymentGeography: 'wards',
+  destinationMeasuresVisible: false,
+  destinationMeasuresShowBadges: true,
+  camhsVisible: false,
+  camhsTab: 'waits',
+  camhsShowPins: true,
+  obesityVisible: false,
+  obesityStage: 'year_6',
+  obesityShowPins: true,
   asylumVisible: true,
   existingOfferVisible: false,
   activitiesAccessVisible: false,
@@ -493,6 +538,10 @@ function isNeetPeriodId(v: unknown): v is NeetPeriodId {
   return v === 'june_2026' || v === 'june_2024';
 }
 
+function isParticipationScopeFilter(v: unknown): v is ParticipationScopeFilter {
+  return v === 'post_16' || v === 'all_headcounts';
+}
+
 function isExclusionsPeriodId(v: unknown): v is ExclusionsPeriodId {
   return v === 'full_2024_25' || v === 'autumn_2024_25' || v === 'autumn_2025_26';
 }
@@ -537,6 +586,32 @@ function isWardAttainmentMeasureId(v: unknown): v is WardAttainmentMeasureId {
     v === 'attainment_8' ||
     v === 'gld_2025' ||
     v === 'no_quals_16_plus'
+  );
+}
+
+function isObesityStageId(v: unknown): v is ObesityStageId {
+  return v === 'year_6' || v === 'reception';
+}
+
+function isCamhsViewTab(v: unknown): v is CamhsViewTab {
+  return v === 'waits' || v === 'referrals' || v === 'targets';
+}
+
+function isFaithCategoryId(v: unknown): v is FaithCategoryId {
+  return v === 'all' || v === 'Christian' || v === 'Muslim' || v === 'Hindu';
+}
+
+function isFaithHistoricalDistrictFilter(
+  v: unknown
+): v is FaithHistoricalDistrictId | 'all' {
+  return (
+    v === 'all' ||
+    v === 'Chadderton' ||
+    v === 'East Oldham' ||
+    v === 'Failsworth and Hollinwood' ||
+    v === 'Royton, Shaw and Crompton' ||
+    v === 'Saddleworth and Lees' ||
+    v === 'West Oldham'
   );
 }
 
@@ -621,6 +696,20 @@ export function loadLayerPreferences(): LayerPreferences {
         typeof obj.parksOpenSpaceVisible === 'boolean' ? obj.parksOpenSpaceVisible : false,
       librariesVisible:
         typeof obj.librariesVisible === 'boolean' ? obj.librariesVisible : false,
+      faithBuildingsVisible:
+        typeof obj.faithBuildingsVisible === 'boolean' ? obj.faithBuildingsVisible : false,
+      faithBuildingsCategory: isFaithCategoryId(obj.faithBuildingsCategory)
+        ? obj.faithBuildingsCategory
+        : DEFAULT_LAYER_PREFERENCES.faithBuildingsCategory,
+      faithBuildingsHistoricalDistrict: isFaithHistoricalDistrictFilter(
+        obj.faithBuildingsHistoricalDistrict
+      )
+        ? obj.faithBuildingsHistoricalDistrict
+        : DEFAULT_LAYER_PREFERENCES.faithBuildingsHistoricalDistrict,
+      faithBuildingsShowBadges:
+        typeof obj.faithBuildingsShowBadges === 'boolean'
+          ? obj.faithBuildingsShowBadges
+          : DEFAULT_LAYER_PREFERENCES.faithBuildingsShowBadges,
       lowIncomeVisible:
         typeof obj.lowIncomeVisible === 'boolean' ? obj.lowIncomeVisible : false,
       neetVisible:
@@ -629,6 +718,11 @@ export function loadLayerPreferences(): LayerPreferences {
         ? obj.neetPeriod
         : DEFAULT_LAYER_PREFERENCES.neetPeriod,
       neetFillOpacity: clampNeetFillOpacity(obj.neetFillOpacity),
+      participationVisible:
+        typeof obj.participationVisible === 'boolean' ? obj.participationVisible : false,
+      participationScope: isParticipationScopeFilter(obj.participationScope)
+        ? obj.participationScope
+        : DEFAULT_LAYER_PREFERENCES.participationScope,
       exclusionsVisible:
         typeof obj.exclusionsVisible === 'boolean' ? obj.exclusionsVisible : false,
       exclusionsPeriod: isExclusionsPeriodId(obj.exclusionsPeriod)
@@ -685,6 +779,12 @@ export function loadLayerPreferences(): LayerPreferences {
       wardAttainmentGeography: isGeographyMode(obj.wardAttainmentGeography)
         ? obj.wardAttainmentGeography
         : DEFAULT_LAYER_PREFERENCES.wardAttainmentGeography,
+      apprenticeshipVisible:
+        typeof obj.apprenticeshipVisible === 'boolean' ? obj.apprenticeshipVisible : false,
+      apprenticeshipShowPins:
+        typeof obj.apprenticeshipShowPins === 'boolean'
+          ? obj.apprenticeshipShowPins
+          : DEFAULT_LAYER_PREFERENCES.apprenticeshipShowPins,
       youthUnemploymentVisible:
         typeof obj.youthUnemploymentVisible === 'boolean'
           ? obj.youthUnemploymentVisible
@@ -692,6 +792,32 @@ export function loadLayerPreferences(): LayerPreferences {
       youthUnemploymentGeography: isGeographyMode(obj.youthUnemploymentGeography)
         ? obj.youthUnemploymentGeography
         : DEFAULT_LAYER_PREFERENCES.youthUnemploymentGeography,
+      destinationMeasuresVisible:
+        typeof obj.destinationMeasuresVisible === 'boolean'
+          ? obj.destinationMeasuresVisible
+          : false,
+      destinationMeasuresShowBadges:
+        typeof obj.destinationMeasuresShowBadges === 'boolean'
+          ? obj.destinationMeasuresShowBadges
+          : DEFAULT_LAYER_PREFERENCES.destinationMeasuresShowBadges,
+      camhsVisible:
+        typeof obj.camhsVisible === 'boolean' ? obj.camhsVisible : false,
+      camhsTab: isCamhsViewTab(obj.camhsTab)
+        ? obj.camhsTab
+        : DEFAULT_LAYER_PREFERENCES.camhsTab,
+      camhsShowPins:
+        typeof obj.camhsShowPins === 'boolean'
+          ? obj.camhsShowPins
+          : DEFAULT_LAYER_PREFERENCES.camhsShowPins,
+      obesityVisible:
+        typeof obj.obesityVisible === 'boolean' ? obj.obesityVisible : false,
+      obesityStage: isObesityStageId(obj.obesityStage)
+        ? obj.obesityStage
+        : DEFAULT_LAYER_PREFERENCES.obesityStage,
+      obesityShowPins:
+        typeof obj.obesityShowPins === 'boolean'
+          ? obj.obesityShowPins
+          : DEFAULT_LAYER_PREFERENCES.obesityShowPins,
       asylumVisible:
         typeof obj.asylumVisible === 'boolean'
           ? obj.asylumVisible

@@ -85,6 +85,30 @@ import type { HoveredExclusionPinInfo } from './ExclusionsOverlay';
 import type { HoveredPersistentAbsencePinInfo } from './PersistentAbsenceOverlay';
 import type { HoveredAttendanceSchoolInfo } from './SchoolAttendanceComponents';
 import { getAttendanceBandColor, getPersistentAbsencePinColor } from '../lib/schoolAttendanceMetrics';
+import { formatHeadcountFigure } from '../data/educationHeadcountsData';
+import {
+  PARTICIPATION_TIER_META,
+  type ParticipationAreaSummary,
+  type ParticipationSiteEntry,
+} from '../lib/participationMetrics';
+import {
+  DESTINATION_WEST_NORTH_COMBINED_PCT,
+  FFP_NEET_DISTRICT_SHARES,
+  POSITIVE_STEPS_DESTINATION_HUB,
+} from '../lib/destinationMeasuresMetrics';
+import type { ApprenticeshipAnchorSite } from '../lib/apprenticeshipMetrics';
+import {
+  OBESITY_BENCHMARKS,
+  getObesityOutlierForWard,
+  type ObesityHubSite,
+  type ObesityStageId,
+  type ObesityWardOutlier,
+} from '../lib/obesityMetrics';
+import type { CamhsServiceSite } from '../lib/camhsMetrics';
+import {
+  getHistoricalFaithSummaryForCurrentDistrict,
+  type FaithHistoricalDistrictSummary,
+} from '../lib/faithBuildingsMetrics';
 import { EducationPinIcon } from './EducationPlacesSection';
 import { ExistingOfferPinIcon } from './ExistingOfferSection';
 import { VenuePinIcon } from './VenueServiceRecordCard';
@@ -160,6 +184,13 @@ export interface MapHoverInspectorProps {
   hoveredAsylumVenue: PublicSupportVenue | null;
   hoveredParkSite?: OldhamParkSite | null;
   hoveredLibrary?: OldhamLibraryBranch | null;
+  hoveredParticipationSite?: ParticipationSiteEntry | null;
+  hoveredApprenticeshipAnchor?: ApprenticeshipAnchorSite | null;
+  hoveredDestinationHub?: boolean;
+  hoveredCamhsSite?: CamhsServiceSite | null;
+  hoveredFaithDistrict?: FaithHistoricalDistrictSummary | null;
+  hoveredObesityOutlier?: ObesityWardOutlier | null;
+  hoveredObesityHub?: ObesityHubSite | null;
 }
 
 function InspectorTableShell({
@@ -385,6 +416,13 @@ export const MapHoverInspector: React.FC<MapHoverInspectorProps> = ({
   hoveredAsylumVenue,
   hoveredParkSite,
   hoveredLibrary,
+  hoveredParticipationSite,
+  hoveredApprenticeshipAnchor,
+  hoveredDestinationHub,
+  hoveredCamhsSite,
+  hoveredFaithDistrict,
+  hoveredObesityOutlier,
+  hoveredObesityHub,
 }) => {
   // 1. Activities Gap Map / Round-Trip Cell hover
   if (activitiesOverlayVisible && activityHoveredCell) {
@@ -1085,6 +1123,312 @@ export const MapHoverInspector: React.FC<MapHoverInspectorProps> = ({
     );
   }
 
+  // 7c-bis. Faith buildings 2010 historical district badge hover
+  if (hoveredFaithDistrict) {
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker="Hover preview · Faith buildings · 2010 Infrastructure Study (pp. 72–75)"
+        title={`${hoveredFaithDistrict.id} (2010 District)`}
+        subtitle={`Maps to ${hoveredFaithDistrict.currentDistrictHint} · Current use & address unverified`}
+        swatchHex="#b45309"
+        col2Label="Leads"
+        col3Label="Share"
+        footerHint="Click badge to filter · Historical leads only (2010-09; no verified addresses)"
+      >
+        <InspectorTableRow
+          row={{
+            id: 'faith-total',
+            label: 'Total historical faith leads',
+            context: `Printed pages ${hoveredFaithDistrict.printedPages} · Oldham Infrastructure Study (Sep 2010)`,
+            countValue: `${hoveredFaithDistrict.totalCount}`,
+            countSub: 'of 148 leads',
+            pctValue: `${((hoveredFaithDistrict.totalCount / 148) * 100).toFixed(1)}%`,
+            pctSub: 'of borough',
+            pctColorClass: 'text-amber-800',
+            swatchHex: '#b45309',
+          }}
+        />
+        <InspectorTableRow
+          row={{
+            id: 'faith-christian',
+            label: 'Christian',
+            context: 'Named in council table (pp. 72–74)',
+            countValue: `${hoveredFaithDistrict.christianCount}`,
+            pctValue:
+              hoveredFaithDistrict.totalCount > 0
+                ? `${((hoveredFaithDistrict.christianCount / hoveredFaithDistrict.totalCount) * 100).toFixed(0)}%`
+                : '0%',
+            pctSub: 'of district',
+            pctColorClass: 'text-amber-800',
+            swatchHex: '#b45309',
+          }}
+        />
+        {hoveredFaithDistrict.muslimCount > 0 ? (
+          <InspectorTableRow
+            row={{
+              id: 'faith-muslim',
+              label: 'Muslim',
+              context: 'Named in council table (pp. 74–75)',
+              countValue: `${hoveredFaithDistrict.muslimCount}`,
+              pctValue: `${((hoveredFaithDistrict.muslimCount / hoveredFaithDistrict.totalCount) * 100).toFixed(0)}%`,
+              pctSub: 'of district',
+              pctColorClass: 'text-teal-800',
+              swatchHex: '#0f766e',
+            }}
+          />
+        ) : null}
+        {hoveredFaithDistrict.hinduCount > 0 ? (
+          <InspectorTableRow
+            row={{
+              id: 'faith-hindu',
+              label: 'Hindu',
+              context: 'Named in council table (p. 74)',
+              countValue: `${hoveredFaithDistrict.hinduCount}`,
+              pctValue: `${((hoveredFaithDistrict.hinduCount / hoveredFaithDistrict.totalCount) * 100).toFixed(0)}%`,
+              pctSub: 'of district',
+              pctColorClass: 'text-purple-800',
+              swatchHex: '#7c3aed',
+            }}
+          />
+        ) : null}
+      </InspectorTableShell>
+    );
+  }
+
+  // 7d. Participation in education & training provider hover
+  if (hoveredParticipationSite) {
+    const tierMeta = PARTICIPATION_TIER_META[hoveredParticipationSite.tier];
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker={`Hover preview · Participation (${tierMeta.shortLabel}) · Partial evidence`}
+        title={hoveredParticipationSite.site.name}
+        subtitle={`${hoveredParticipationSite.site.ward} (${hoveredParticipationSite.site.district}) · ${hoveredParticipationSite.site.postcode}`}
+        swatchHex={tierMeta.color}
+        col2Label="Figure"
+        col3Label="Period / Basis"
+        footerHint="Click marker to inspect full headcounts · Site figures only (not resident area counts)"
+      >
+        {hoveredParticipationSite.headcounts.length > 0 ? (
+          hoveredParticipationSite.headcounts.slice(0, 4).map((row) => (
+            <InspectorTableRow
+              key={`${row.siteId}-${row.metric}`}
+              row={{
+                id: `part-${row.metric}`,
+                label: row.metric.replace(/_/g, ' '),
+                context: row.basis,
+                countValue: formatHeadcountFigure(row),
+                pctValue: row.period.split(' ')[0] ?? 'Published',
+                pctSub: row.period.split(' ').slice(1, 3).join(' '),
+                pctColorClass: 'text-violet-800',
+                swatchHex: tierMeta.color,
+              }}
+            />
+          ))
+        ) : (
+          <InspectorTableRow
+            row={{
+              id: 'part-hub',
+              label: hoveredParticipationSite.site.type,
+              context: 'Verified education / careers site (no headcount row in CSV extract)',
+              countValue: 'Hub',
+              pctValue: hoveredParticipationSite.site.category,
+              pctColorClass: 'text-violet-800',
+              swatchHex: tierMeta.color,
+            }}
+          />
+        )}
+      </InspectorTableShell>
+    );
+  }
+
+  // 7e-pre. Apprenticeship take-up anchor hub pin hover
+  if (hoveredApprenticeshipAnchor) {
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker="Hover preview · Apprenticeship take-up · E08000004"
+        title={hoveredApprenticeshipAnchor.name}
+        subtitle={`${hoveredApprenticeshipAnchor.address}, ${hoveredApprenticeshipAnchor.postcode} · ${hoveredApprenticeshipAnchor.wardName}`}
+        swatchHex="#0369a1"
+        col2Label="Metric"
+        col3Label="Scope"
+        footerHint="Click pin to focus & view borough-wide DfE/ONS apprenticeship datasets"
+      >
+        <InspectorTableRow
+          row={{
+            id: 'appr-anchor-stat',
+            label: hoveredApprenticeshipAnchor.roleLabel,
+            context: hoveredApprenticeshipAnchor.detailNote,
+            countValue: hoveredApprenticeshipAnchor.headlineStat.split(' ')[0],
+            countSub: hoveredApprenticeshipAnchor.headlineStat.split(' ').slice(1).join(' '),
+            pctValue: 'Borough',
+            pctSub: 'E08000004 ILR',
+            pctColorClass: 'text-sky-800',
+            swatchHex: '#0369a1',
+          }}
+        />
+      </InspectorTableShell>
+    );
+  }
+
+  // 7e. Positive Steps Destination measures hub pin hover
+  if (hoveredDestinationHub) {
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker="Hover preview · Destination measures · Partial evidence (FFP p.57)"
+        title={POSITIVE_STEPS_DESTINATION_HUB.name}
+        subtitle={`${POSITIVE_STEPS_DESTINATION_HUB.address}, ${POSITIVE_STEPS_DESTINATION_HUB.postcode}`}
+        swatchHex="#0e7490"
+        col2Label="Outcome"
+        col3Label="Period / Page"
+        footerHint="Click hub to focus & view full FFP destination measures & BI gap"
+      >
+        <InspectorTableRow
+          row={{
+            id: 'dest-hub-seeking',
+            label: 'Seeking employment or training',
+            context: 'At end of time in Positive Steps NEET service',
+            countValue: '42.09%',
+            pctValue: 'Dec 2025',
+            pctSub: 'FFP p. 57',
+            pctColorClass: 'text-cyan-900',
+            swatchHex: '#0e7490',
+          }}
+        />
+        <InspectorTableRow
+          row={{
+            id: 'dest-hub-not-ready',
+            label: 'Not yet ready for work',
+            context: 'At end of time in Positive Steps NEET service',
+            countValue: '36.99%',
+            pctValue: 'Dec 2025',
+            pctSub: 'FFP p. 57',
+            pctColorClass: 'text-amber-800',
+            swatchHex: '#d97706',
+          }}
+        />
+        <InspectorTableRow
+          row={{
+            id: 'dest-hub-male',
+            label: 'Last in Year 12 who were male',
+            context: 'Historical Positive Steps NEET service cohort profile',
+            countValue: '60%',
+            pctValue: 'Dec 2025',
+            pctSub: 'FFP p. 55',
+            pctColorClass: 'text-slate-700',
+            swatchHex: '#475569',
+          }}
+        />
+      </InspectorTableShell>
+    );
+  }
+
+  // 7e-bis. CAMHS waiting times / CYP mental health hub pin hover
+  if (hoveredCamhsSite) {
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker="Hover preview · CAMHS waiting times · Health & Wellbeing"
+        title={hoveredCamhsSite.name}
+        subtitle={`${hoveredCamhsSite.address} · ${hoveredCamhsSite.wardName} (${hoveredCamhsSite.postcode})`}
+        swatchHex="#6d28d9"
+        col2Label="Borough wait"
+        col3Label="Waiting list"
+        footerHint="Click pin to focus · Borough figures (Pennine Care / Oldham ICP); no ward split"
+      >
+        <InspectorTableRow
+          row={{
+            id: hoveredCamhsSite.venueId,
+            label: hoveredCamhsSite.roleLabel,
+            context: hoveredCamhsSite.headlineNote,
+            countValue: '12.2 wks',
+            countSub: 'avg wait (Sep 25)',
+            pctValue: '744',
+            pctSub: 'Q4 2025/26 list',
+            pctColorClass: 'text-violet-800',
+            swatchHex: '#6d28d9',
+          }}
+        />
+      </InspectorTableShell>
+    );
+  }
+
+  // 7f. Obesity (Reception & Year 6) JSNA ward outlier pin hover
+  if (hoveredObesityOutlier) {
+    const bench = OBESITY_BENCHMARKS[hoveredObesityOutlier.stage];
+    const isHighest = hoveredObesityOutlier.rankingRole === 'highest';
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker={`Hover preview · Obesity (${bench.stageLabel}) · Partial evidence`}
+        title={`${hoveredObesityOutlier.wardName} (${hoveredObesityOutlier.district})`}
+        subtitle={`${hoveredObesityOutlier.periodLabel} · ${hoveredObesityOutlier.sourceNote}`}
+        swatchHex={isHighest ? '#be123c' : '#0f766e'}
+        col2Label="Ward highlight"
+        col3Label="Oldham (24/25)"
+        footerHint="Click pin to select ward & compare Reception vs Year 6 NCMP benchmarks"
+      >
+        <InspectorTableRow
+          row={{
+            id: hoveredObesityOutlier.id,
+            label: isHighest
+              ? 'Highest combined excess weight'
+              : 'Lowest combined excess weight',
+            context: hoveredObesityOutlier.detailNote,
+            countValue:
+              hoveredObesityOutlier.combinedExcessPct !== null
+                ? `${hoveredObesityOutlier.combinedExcessPct.toFixed(1)}%`
+                : 'Lowest',
+            countSub: 'Overweight + obese',
+            pctValue: `${bench.oldhamObesity2024_25Pct.toFixed(1)}%`,
+            pctSub: `Eng ${bench.englandObesity2024_25Pct.toFixed(1)}% obese`,
+            pctColorClass: isHighest ? 'text-rose-800' : 'text-teal-800',
+            swatchHex: isHighest ? '#be123c' : '#0f766e',
+          }}
+        />
+      </InspectorTableShell>
+    );
+  }
+
+  // 7g. Obesity Best Start Family Hub pin hover
+  if (hoveredObesityHub) {
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker="Hover preview · Best Start Family Hub · Health & Wellbeing"
+        title={hoveredObesityHub.name}
+        subtitle={`${hoveredObesityHub.address} · ${hoveredObesityHub.wardName}`}
+        swatchHex="#d97706"
+        col2Label="Support"
+        col3Label="District"
+        footerHint="Click hub to focus Best Start early-years & family weight support location"
+      >
+        <InspectorTableRow
+          row={{
+            id: hoveredObesityHub.id,
+            label: 'Best Start Family Hub',
+            context: hoveredObesityHub.notes,
+            countValue: '0–19 hub',
+            pctValue: hoveredObesityHub.district,
+            pctSub: hoveredObesityHub.postcode,
+            pctColorClass: 'text-amber-800',
+            swatchHex: '#d97706',
+          }}
+        />
+      </InspectorTableShell>
+    );
+  }
+
   // 8. Ward or District polygon hover OR selection — full filtered breakdown table down the right!
   if (areaData) {
     const isSelected = areaData.mode === 'selected';
@@ -1433,6 +1777,23 @@ export function buildLibrariesHoverRow(
   };
 }
 
+export function buildFaithBuildingsHoverRow(
+  currentDistrict: DistrictName
+): HoverInspectorMetricRow {
+  const summary = getHistoricalFaithSummaryForCurrentDistrict(currentDistrict);
+  return {
+    id: 'faith-buildings-2010',
+    label: 'Faith buildings (2010 leads)',
+    context: `${summary.label} · ${summary.detailText} · Current use & address unverified`,
+    countValue: `${summary.totalLeads}`,
+    countSub: 'of 148 leads',
+    pctValue: `${((summary.totalLeads / 148) * 100).toFixed(1)}%`,
+    pctSub: '2010 study',
+    pctColorClass: 'text-amber-800',
+    swatchHex: '#b45309',
+  };
+}
+
 export function buildNeetWardHoverRow(params: {
   ratePct: number | null;
   periodLabel: string;
@@ -1447,6 +1808,126 @@ export function buildNeetWardHoverRow(params: {
     pctSub: 'ward rate',
     pctColorClass: 'text-indigo-700',
     swatchHex: getNeetBandStyle(params.ratePct).fill,
+  };
+}
+
+export function buildParticipationHoverRow(
+  summary: ParticipationAreaSummary
+): HoverInspectorMetricRow {
+  const hasColleges = summary.college16to18Total > 0;
+  return {
+    id: 'participation-education-training',
+    label: 'Participation (site headcounts)',
+    context: hasColleges
+      ? `Partial evidence · ${summary.post16SiteCount} post-16 sites (${formatCount(summary.college16to18Total)} FE 16–18, ${formatCount(summary.apprenticesTotal)} appr.)`
+      : summary.allSiteCount > 0
+        ? `Partial evidence · ${summary.post16SiteCount} post-16 · ${summary.schoolRollSiteCount} school rolls (site location)`
+        : 'Partial evidence · no headcount site in area (resident area counts BI gap)',
+    countValue:
+      summary.college16to18Total > 0
+        ? formatCount(summary.college16to18Total)
+        : summary.schoolRollTotal > 0
+          ? formatCount(summary.schoolRollTotal)
+          : '—',
+    countSub:
+      summary.college16to18Total > 0
+        ? 'FE 16–18'
+        : summary.schoolRollTotal > 0
+          ? 'Jan 26 rolls'
+          : '0 sites',
+    pctValue: summary.post16SiteCount > 0 ? `${summary.post16SiteCount}` : 'Partial',
+    pctSub: summary.post16SiteCount > 0 ? 'post-16 sites' : 'resident gap',
+    pctColorClass: 'text-violet-800',
+    swatchHex: '#6d28d9',
+  };
+}
+
+export function buildApprenticeshipHoverRow(): HoverInspectorMetricRow {
+  return {
+    id: 'apprenticeship-take-up',
+    label: 'Apprenticeship take-up (E08000004)',
+    context:
+      'Oldham borough by learner home postcode (DfE ILR / ONS) · covers 16–18, 19–24 & 25+ · ward breakdown not established',
+    countValue: '1,042',
+    countSub: '/100k (16+, 24/25)',
+    pctValue: '3.3%',
+    pctSub: '16–17 (Mar 26)',
+    pctColorClass: 'text-sky-800',
+    swatchHex: '#0369a1',
+  };
+}
+
+export function buildDestinationMeasuresHoverRow(
+  districtName: DistrictName
+): HoverInspectorMetricRow {
+  const share = FFP_NEET_DISTRICT_SHARES[districtName];
+  const hasDistrictPct = share.sharePct !== null;
+  return {
+    id: 'destination-measures',
+    label: 'Destination measures (FFP)',
+    context: hasDistrictPct
+      ? `Partial evidence · ${districtName} share of Positive Steps NEET service cohort (p.55); Oldham outcomes: 42.09% seeking EET, 36.99% not ready (p.57)`
+      : `Partial evidence · W+N ${DESTINATION_WEST_NORTH_COMBINED_PCT}% combined (unsplit in FFP p.55); Oldham outcomes: 42.09% seeking EET, 36.99% not ready (p.57)`,
+    countValue: '42.09%',
+    countSub: 'seeking EET',
+    pctValue: hasDistrictPct ? `${share.sharePct}%` : 'Unsplit',
+    pctSub: hasDistrictPct ? `${districtName} cohort` : 'W+N 26.64%',
+    pctColorClass: hasDistrictPct ? 'text-cyan-800' : 'text-slate-500',
+    swatchHex: share.fillHex,
+  };
+}
+
+export function buildCamhsWaitingTimesHoverRow(): HoverInspectorMetricRow {
+  return {
+    id: 'camhs-waiting-times',
+    label: 'CAMHS waiting times (up to 18)',
+    context:
+      'Oldham borough only (Pennine Care / Oldham ICP) · 62.7% treated ≤18 wks · Autism 17 mo / ADHD 16 wks · No ward-level dataset',
+    countValue: '744',
+    countSub: 'list (Q4 25/26)',
+    pctValue: '12.2w',
+    pctSub: 'avg wait (Sep 25)',
+    pctColorClass: 'text-violet-800',
+    swatchHex: '#6d28d9',
+  };
+}
+
+export function buildObesityHoverRow(params: {
+  stage: ObesityStageId;
+  wardCode?: string;
+}): HoverInspectorMetricRow {
+  const { stage, wardCode } = params;
+  const bench = OBESITY_BENCHMARKS[stage];
+  const outlier = wardCode ? getObesityOutlierForWard(wardCode, stage) : null;
+
+  if (outlier) {
+    const isHighest = outlier.rankingRole === 'highest';
+    return {
+      id: 'obesity-reception-year6',
+      label: `Obesity (${bench.stageLabel})`,
+      context: `JSNA ward outlier · ${outlier.detailNote}`,
+      countValue:
+        outlier.combinedExcessPct !== null
+          ? `${outlier.combinedExcessPct.toFixed(1)}%`
+          : 'Lowest',
+      countSub: 'Ward excess wt',
+      pctValue: `${bench.oldhamObesity2024_25Pct.toFixed(1)}%`,
+      pctSub: `Oldham (Eng ${bench.englandObesity2024_25Pct.toFixed(1)}%)`,
+      pctColorClass: isHighest ? 'text-rose-800' : 'text-teal-800',
+      swatchHex: isHighest ? '#be123c' : '#0f766e',
+    };
+  }
+
+  return {
+    id: 'obesity-reception-year6',
+    label: `Obesity (${bench.stageLabel})`,
+    context: `Partial evidence (FFP pp.50–54) · Oldham NCMP 2024/25 vs England; full 20-ward CSV extract pending`,
+    countValue: stage === 'year_6' ? '42.4%' : '20.8%',
+    countSub: 'Oldham excess wt',
+    pctValue: `${bench.oldhamObesity2024_25Pct.toFixed(1)}%`,
+    pctSub: `Eng ${bench.englandObesity2024_25Pct.toFixed(1)}% obese`,
+    pctColorClass: 'text-rose-800',
+    swatchHex: '#be123c',
   };
 }
 

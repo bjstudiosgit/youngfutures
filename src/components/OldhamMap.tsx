@@ -359,6 +359,13 @@ import {
   type OldhamLibraryBranch,
 } from '../data/oldhamLibrariesData';
 import { LibrariesOverlay } from './LibrariesComponents';
+import {
+  FAITH_BUILDINGS_PACK_META,
+  type FaithCategoryId,
+  type FaithHistoricalDistrictId,
+  type FaithHistoricalDistrictSummary,
+} from '../lib/faithBuildingsMetrics';
+import { FaithBuildingsOverlay } from './FaithBuildingsComponents';
 import { EarlyHelpCscOverlay } from './EarlyHelpCscOverlay';
 import { NeetOverlay } from './NeetOverlay';
 import {
@@ -407,17 +414,44 @@ import {
   type NeetPeriodId,
 } from '../lib/educationPackTypes';
 import {
+  getParticipationAreaSummary,
+  type ParticipationScopeFilter,
+  type ParticipationSiteEntry,
+} from '../lib/participationMetrics';
+import { ParticipationOverlay } from './ParticipationComponents';
+import {
+  FFP_NEET_DISTRICT_SHARES,
+  POSITIVE_STEPS_DESTINATION_HUB,
+} from '../lib/destinationMeasuresMetrics';
+import { DestinationMeasuresOverlay } from './DestinationMeasuresComponents';
+import type { ApprenticeshipAnchorSite } from '../lib/apprenticeshipMetrics';
+import { ApprenticeshipOverlay } from './ApprenticeshipComponents';
+import type {
+  ObesityHubSite,
+  ObesityStageId,
+  ObesityWardOutlier,
+} from '../lib/obesityMetrics';
+import { ObesityOverlay } from './ObesityComponents';
+import type { CamhsServiceSite, CamhsViewTab } from '../lib/camhsMetrics';
+import { CamhsOverlay } from './CamhsComponents';
+import {
   MapHoverInspector,
+  buildApprenticeshipHoverRow,
+  buildCamhsWaitingTimesHoverRow,
   buildDeprivationWardHoverRow,
+  buildDestinationMeasuresHoverRow,
   buildDisabilitySendHoverRow,
   buildEthnicityHoverRow,
+  buildFaithBuildingsHoverRow,
   buildFsmHoverRow,
   buildGenderHoverRow,
   buildLgbtqHoverRow,
   buildLibrariesHoverRow,
   buildLowIncomeHoverRow,
   buildNeetWardHoverRow,
+  buildObesityHoverRow,
   buildParksOpenSpaceHoverRow,
+  buildParticipationHoverRow,
   buildPopProjectionsHoverRow,
   buildPopulationHoverRow,
   buildYoungCarersHoverRow,
@@ -707,7 +741,8 @@ type PolygonShadingMode =
   | 'neet'
   | 'schoolAttendance'
   | 'wardAttainment'
-  | 'youthUnemployment';
+  | 'youthUnemployment'
+  | 'destinationMeasures';
 
 interface WardChoroplethLayerProps {
   wardsVisible: boolean;
@@ -1106,6 +1141,19 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
   const [selectedPersistentAbsenceUrn, setSelectedPersistentAbsenceUrn] = useState<string>('');
   const [hoveredPersistentAbsencePin, setHoveredPersistentAbsencePin] =
     useState<HoveredPersistentAbsencePinInfo | null>(null);
+  const [selectedParticipationSiteId, setSelectedParticipationSiteId] = useState<string>('');
+  const [hoveredParticipationSite, setHoveredParticipationSite] =
+    useState<ParticipationSiteEntry | null>(null);
+  const [selectedApprenticeshipSiteId, setSelectedApprenticeshipSiteId] = useState<string>('');
+  const [hoveredApprenticeshipAnchor, setHoveredApprenticeshipAnchor] =
+    useState<ApprenticeshipAnchorSite | null>(null);
+  const [hoveredDestinationHub, setHoveredDestinationHub] = useState<boolean>(false);
+  const [selectedCamhsSiteId, setSelectedCamhsSiteId] = useState<string>('');
+  const [hoveredCamhsSite, setHoveredCamhsSite] = useState<CamhsServiceSite | null>(null);
+  const [hoveredObesityOutlier, setHoveredObesityOutlier] =
+    useState<ObesityWardOutlier | null>(null);
+  const [hoveredObesityHub, setHoveredObesityHub] =
+    useState<ObesityHubSite | null>(null);
 
   // Public transport access travel-time heat map state
   const [accessPlace, setAccessPlace] = useState<AccessPlaceOption>(DEFAULT_ACCESS_PLACE);
@@ -1175,6 +1223,8 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
   const [selectedParkSiteId, setSelectedParkSiteId] = useState<string>('');
   const [hoveredLibrary, setHoveredLibrary] = useState<OldhamLibraryBranch | null>(null);
   const [selectedLibraryId, setSelectedLibraryId] = useState<string>('');
+  const [hoveredFaithDistrict, setHoveredFaithDistrict] =
+    useState<FaithHistoricalDistrictSummary | null>(null);
   const [lastActivatedFillLayer, setLastActivatedFillLayer] = useState<
     | 'districts'
     | 'deprivation'
@@ -1191,6 +1241,7 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     | 'schoolAttendance'
     | 'wardAttainment'
     | 'youthUnemployment'
+    | 'destinationMeasures'
   >('deprivation');
 
   const [panelOpen, setPanelOpen] = useState<boolean>(() =>
@@ -1232,13 +1283,19 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     if (prefs.youngCarersVisible) n += 1;
     if (prefs.parksOpenSpaceVisible) n += 1;
     if (prefs.librariesVisible) n += 1;
+    if (prefs.faithBuildingsVisible) n += 1;
     if (prefs.lowIncomeVisible) n += 1;
     if (prefs.neetVisible) n += 1;
+    if (prefs.participationVisible) n += 1;
     if (prefs.exclusionsVisible) n += 1;
     if (prefs.schoolAttendanceVisible) n += 1;
     if (prefs.persistentAbsenceVisible) n += 1;
     if (prefs.wardAttainmentVisible) n += 1;
+    if (prefs.apprenticeshipVisible) n += 1;
     if (prefs.youthUnemploymentVisible) n += 1;
+    if (prefs.destinationMeasuresVisible) n += 1;
+    if (prefs.camhsVisible) n += 1;
+    if (prefs.obesityVisible) n += 1;
     if (prefs.asylumVisible) n += 1;
     if (prefs.existingOfferVisible) n += 1;
     if (prefs.activitiesAccessVisible) n += 1;
@@ -1478,6 +1535,8 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     neetVisible,
     neetPeriod,
     neetFillOpacity,
+    participationVisible,
+    participationScope,
     exclusionsVisible,
     exclusionsPeriod,
     exclusionsHeatmapMetric,
@@ -1497,8 +1556,18 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     wardAttainmentVisible,
     wardAttainmentMeasure,
     wardAttainmentGeography,
+    apprenticeshipVisible,
+    apprenticeshipShowPins,
     youthUnemploymentVisible,
     youthUnemploymentGeography,
+    destinationMeasuresVisible,
+    destinationMeasuresShowBadges,
+    camhsVisible,
+    camhsTab,
+    camhsShowPins,
+    obesityVisible,
+    obesityStage,
+    obesityShowPins,
     asylumVisible,
     existingOfferVisible,
     activitiesAccessVisible,
@@ -1569,6 +1638,10 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     librariesVisible,
     librariesFilter,
     librariesShowCatchment,
+    faithBuildingsVisible,
+    faithBuildingsCategory,
+    faithBuildingsHistoricalDistrict,
+    faithBuildingsShowBadges,
   } = prefs;
 
   const activePopVintage: '2025' | '2024' | null = population2025Visible
@@ -1601,6 +1674,7 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
       schoolAttendanceVisible ||
       wardAttainmentVisible ||
       youthUnemploymentVisible ||
+      destinationMeasuresVisible ||
       (neetVisible && !publicTransportAccessVisible));
 
   const polygonShadingMode: PolygonShadingMode = (() => {
@@ -1626,6 +1700,8 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
       return 'wardAttainment';
     if (lastActivatedFillLayer === 'youthUnemployment' && youthUnemploymentVisible)
       return 'youthUnemployment';
+    if (lastActivatedFillLayer === 'destinationMeasures' && destinationMeasuresVisible)
+      return 'destinationMeasures';
     if (lastActivatedFillLayer === 'deprivation' && deprivationVisible) return 'deprivation';
     if (neetVisible && !publicTransportAccessVisible) return 'neet';
     if (deprivationVisible) return 'deprivation';
@@ -1640,6 +1716,7 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     if (schoolAttendanceVisible) return 'schoolAttendance';
     if (wardAttainmentVisible) return 'wardAttainment';
     if (youthUnemploymentVisible) return 'youthUnemployment';
+    if (destinationMeasuresVisible) return 'destinationMeasures';
     if (ethnicityUsesPolygonFill) return 'ethnicity';
     if (anyPopulationVisible) return 'population';
     if (districtsVisible) return 'districts';
@@ -1676,7 +1753,9 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
                               ? wardAttainmentGeography
                               : polygonShadingMode === 'youthUnemployment'
                                 ? youthUnemploymentGeography
-                                : 'wards';
+                                : polygonShadingMode === 'destinationMeasures'
+                                  ? 'districts'
+                                  : 'wards';
 
   const isDistrictOnlyMode =
     !deprivationVisible && activePolygonGeography === 'districts';
@@ -2043,6 +2122,14 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     }
     return colors;
   }, [youthUnemploymentGeography, youthUnemploymentSummaries, youthUnemploymentScale]);
+
+  const destinationMeasuresWardColorsByCode = useMemo(() => {
+    const colors: Record<string, string> = {};
+    for (const ward of WARDS) {
+      colors[ward.wardCode] = FFP_NEET_DISTRICT_SHARES[ward.district].fillHex;
+    }
+    return colors;
+  }, []);
 
   // --- Disability & SEND Prevalence summaries (ONS Census 2021 TS038/RM073 + DfE Jan 2026 SEND/EHCP) ---
   const disabilityBoroughSummary = useMemo(
@@ -2527,7 +2614,9 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
                               ? wardAttainmentWardColorsByCode
                               : polygonShadingMode === 'youthUnemployment'
                                 ? youthUnemploymentWardColorsByCode
-                                : populationWardColorsByCode;
+                                : polygonShadingMode === 'destinationMeasures'
+                                  ? destinationMeasuresWardColorsByCode
+                                  : populationWardColorsByCode;
 
   const activePolygonSelectedKey = isDistrictOnlyMode ? selectedDistrict : selectedWardCode;
 
@@ -3166,6 +3255,42 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     [openPanelOnTab]
   );
 
+  const handleToggleFaithBuildingsVisible = useCallback((next: boolean) => {
+    setHoveredFaithDistrict(null);
+    setPrefs((prev) => ({ ...prev, faithBuildingsVisible: next }));
+  }, []);
+
+  const handleChangeFaithBuildingsCategory = useCallback((next: FaithCategoryId) => {
+    setHoveredFaithDistrict(null);
+    setPrefs((prev) => ({ ...prev, faithBuildingsCategory: next }));
+  }, []);
+
+  const handleChangeFaithBuildingsHistoricalDistrict = useCallback(
+    (next: FaithHistoricalDistrictId | 'all') => {
+      setHoveredFaithDistrict(null);
+      setPrefs((prev) => ({ ...prev, faithBuildingsHistoricalDistrict: next }));
+    },
+    []
+  );
+
+  const handleToggleFaithBuildingsShowBadges = useCallback((next: boolean) => {
+    setHoveredFaithDistrict(null);
+    setPrefs((prev) => ({ ...prev, faithBuildingsShowBadges: next }));
+  }, []);
+
+  const handleFocusFaithHistoricalDistrict = useCallback(
+    (summary: FaithHistoricalDistrictSummary) => {
+      setHoveredFaithDistrict(summary);
+      setPrefs((prev) => ({
+        ...prev,
+        faithBuildingsHistoricalDistrict: summary.historicalDistrict,
+      }));
+      mapCameraRef.current?.focusPosition(summary.anchorPosition, 13);
+      openPanelOnTab('data');
+    },
+    [openPanelOnTab]
+  );
+
   const handleToggleLowIncomeVisible = useCallback((next: boolean) => {
     setHoveredKey(null);
     if (next) setLastActivatedFillLayer('lowIncome');
@@ -3186,6 +3311,33 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     const clamped = Math.max(0, Math.min(0.8, Math.round(next * 100) / 100));
     setPrefs((prev) => ({ ...prev, neetFillOpacity: clamped }));
   }, []);
+
+  const handleToggleParticipationVisible = useCallback((next: boolean) => {
+    setHoveredParticipationSite(null);
+    if (!next) {
+      setSelectedParticipationSiteId('');
+    }
+    setPrefs((prev) => ({ ...prev, participationVisible: next }));
+  }, []);
+
+  const handleChangeParticipationScope = useCallback((next: ParticipationScopeFilter) => {
+    setHoveredParticipationSite(null);
+    setPrefs((prev) => ({ ...prev, participationScope: next }));
+  }, []);
+
+  const handleFocusParticipationSite = useCallback(
+    (entry: ParticipationSiteEntry) => {
+      setSelectedParticipationSiteId(entry.site.siteId);
+      setHoveredParticipationSite(entry);
+      if (entry.site.wardCode) {
+        setSelectedDistrict('');
+        setSelectedWardCode(entry.site.wardCode);
+      }
+      mapCameraRef.current?.focusPosition(entry.site.position, 14);
+      openPanelOnTab('data');
+    },
+    [openPanelOnTab]
+  );
 
   const handleToggleExclusionsVisible = useCallback((next: boolean) => {
     setHoveredExclusionPin(null);
@@ -3321,6 +3473,86 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     [selectedWardCode]
   );
 
+  const handleToggleApprenticeshipVisible = useCallback((next: boolean) => {
+    setHoveredApprenticeshipAnchor(null);
+    if (!next) {
+      setSelectedApprenticeshipSiteId('');
+    }
+    setPrefs((prev) => ({ ...prev, apprenticeshipVisible: next }));
+  }, []);
+
+  const handleToggleApprenticeshipShowPins = useCallback((next: boolean) => {
+    setHoveredApprenticeshipAnchor(null);
+    setPrefs((prev) => ({ ...prev, apprenticeshipShowPins: next }));
+  }, []);
+
+  const handleFocusApprenticeshipSite = useCallback(
+    (site: ApprenticeshipAnchorSite) => {
+      setSelectedApprenticeshipSiteId(site.siteId);
+      mapCameraRef.current?.focusPosition(site.position, 14);
+      openPanelOnTab('data');
+    },
+    [openPanelOnTab]
+  );
+
+  const handleToggleCamhsVisible = useCallback((next: boolean) => {
+    setHoveredCamhsSite(null);
+    setPrefs((prev) => ({ ...prev, camhsVisible: next }));
+  }, []);
+
+  const handleChangeCamhsTab = useCallback((next: CamhsViewTab) => {
+    setPrefs((prev) => ({ ...prev, camhsTab: next }));
+  }, []);
+
+  const handleToggleCamhsShowPins = useCallback((next: boolean) => {
+    setHoveredCamhsSite(null);
+    setPrefs((prev) => ({ ...prev, camhsShowPins: next }));
+  }, []);
+
+  const handleFocusCamhsSite = useCallback(
+    (site: CamhsServiceSite) => {
+      setSelectedCamhsSiteId(site.venueId);
+      mapCameraRef.current?.focusPosition(site.position, 14.5);
+      openPanelOnTab('data');
+    },
+    [openPanelOnTab]
+  );
+
+  const handleToggleObesityVisible = useCallback((next: boolean) => {
+    setHoveredObesityOutlier(null);
+    setHoveredObesityHub(null);
+    setPrefs((prev) => ({ ...prev, obesityVisible: next }));
+  }, []);
+
+  const handleChangeObesityStage = useCallback((next: ObesityStageId) => {
+    setHoveredObesityOutlier(null);
+    setPrefs((prev) => ({ ...prev, obesityStage: next }));
+  }, []);
+
+  const handleToggleObesityShowPins = useCallback((next: boolean) => {
+    setHoveredObesityOutlier(null);
+    setHoveredObesityHub(null);
+    setPrefs((prev) => ({ ...prev, obesityShowPins: next }));
+  }, []);
+
+  const handleFocusObesityOutlier = useCallback(
+    (outlier: ObesityWardOutlier) => {
+      setSelectedDistrict('');
+      setSelectedWardCode(outlier.wardCode);
+      mapCameraRef.current?.focusPosition(outlier.position, 13);
+      openPanelOnTab('data');
+    },
+    [openPanelOnTab]
+  );
+
+  const handleFocusObesityHub = useCallback(
+    (hub: ObesityHubSite) => {
+      mapCameraRef.current?.focusPosition(hub.position, 14);
+      openPanelOnTab('data');
+    },
+    [openPanelOnTab]
+  );
+
   const handleToggleYouthUnemploymentVisible = useCallback((next: boolean) => {
     setHoveredKey(null);
     if (next) {
@@ -3347,6 +3579,27 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     [selectedWardCode]
   );
 
+  const handleToggleDestinationMeasuresVisible = useCallback((next: boolean) => {
+    setHoveredKey(null);
+    setHoveredDestinationHub(false);
+    if (next) {
+      setLastActivatedFillLayer('destinationMeasures');
+    }
+    setPrefs((prev) => ({ ...prev, destinationMeasuresVisible: next }));
+  }, []);
+
+  const handleToggleDestinationMeasuresShowBadges = useCallback((next: boolean) => {
+    setHoveredDestinationHub(false);
+    setPrefs((prev) => ({ ...prev, destinationMeasuresShowBadges: next }));
+  }, []);
+
+  const handleFocusDestinationHub = useCallback(() => {
+    setSelectedWardCode('');
+    setSelectedDistrict(POSITIVE_STEPS_DESTINATION_HUB.district);
+    mapCameraRef.current?.focusPosition(POSITIVE_STEPS_DESTINATION_HUB.position, 14);
+    openPanelOnTab('data');
+  }, [openPanelOnTab]);
+
   const handleFocusPolygonLayer = useCallback(
     (
       layer:
@@ -3365,6 +3618,7 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         | 'schoolAttendance'
         | 'wardAttainment'
         | 'youthUnemployment'
+        | 'destinationMeasures'
     ) => {
       setHoveredKey(null);
       setLastActivatedFillLayer(layer);
@@ -3859,13 +4113,19 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
       youngCarersVisible: false,
       parksOpenSpaceVisible: false,
       librariesVisible: false,
+      faithBuildingsVisible: false,
       lowIncomeVisible: false,
       neetVisible: false,
+      participationVisible: false,
       exclusionsVisible: false,
       schoolAttendanceVisible: false,
       persistentAbsenceVisible: false,
       wardAttainmentVisible: false,
+      apprenticeshipVisible: false,
       youthUnemploymentVisible: false,
+      destinationMeasuresVisible: false,
+      camhsVisible: false,
+      obesityVisible: false,
       asylumVisible: false,
       existingOfferVisible: false,
       activitiesAccessVisible: false,
@@ -3888,12 +4148,18 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     setSelectedParkSiteId('');
     setHoveredLibrary(null);
     setSelectedLibraryId('');
+    setHoveredFaithDistrict(null);
     setHoveredExclusionPin(null);
     setSelectedExclusionUrn('');
     setHoveredAttendancePin(null);
     setSelectedAttendanceUrn('');
     setHoveredPersistentAbsencePin(null);
     setSelectedPersistentAbsenceUrn('');
+    setHoveredParticipationSite(null);
+    setSelectedParticipationSiteId('');
+    setHoveredDestinationHub(false);
+    setSelectedCamhsSiteId('');
+    setHoveredCamhsSite(null);
     setHoveredVenueId(null);
     setSelectedVenueId('');
     setHoveredOfferVenueId(null);
@@ -5164,6 +5430,14 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
       rows.push(buildLibrariesHoverRow(areaLibs, filteredLibraries.length));
     }
 
+    // 3j. Faith buildings (Sept 2010 Oldham Infrastructure Study · 148 historical leads)
+    if (faithBuildingsVisible) {
+      const faithDist = distRec ? distRec.district : wardRec?.district ?? null;
+      if (faithDist) {
+        rows.push(buildFaithBuildingsHoverRow(faithDist));
+      }
+    }
+
     // 4. Children in low-income families (DWP FYE 2025)
     if (lowIncomeVisible) {
       const lowIncSummary = distRec
@@ -5181,7 +5455,8 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
       }
     }
 
-    // 5. Ward NEET (16–17)
+    // 5. Education, Employment and Skills (sorted 1–8)
+    // 5a. Ward NEET (16–17)
     const activeNeetEntry =
       neetVisible && educationPack && wardRec
         ? getNeetPeriodEntry(educationPack.neet.byWardCode[wardRec.wardCode], neetPeriod)
@@ -5214,6 +5489,144 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
           });
         }
       }
+    }
+
+    // 5b. Participation in education and training (Partial evidence · college & school rolls)
+    if (participationVisible) {
+      const partSummary = getParticipationAreaSummary({
+        wardCodes: areaWardCodes,
+        districtName: distRec?.district ?? null,
+        areaLabel: wardRec ? wardRec.wardName : (distRec?.district ?? ''),
+      });
+      rows.push(buildParticipationHoverRow(partSummary));
+    }
+
+    // 5c. School attendance
+    if (schoolAttendanceVisible) {
+      const attSummary = distRec
+        ? schoolAttendanceSummaries.byDistrict[distRec.district]
+        : wardRec
+          ? schoolAttendanceSummaries.byWardCode[wardRec.wardCode]
+          : null;
+      const attRow = buildSchoolAttendanceHoverRow(
+        attSummary,
+        schoolAttendancePeriod,
+        schoolAttendancePhase
+      );
+      if (attRow) rows.push(attRow);
+    }
+
+    // 5d. Persistent absence
+    if (persistentAbsenceVisible) {
+      const paSummary = distRec
+        ? persistentAbsenceSummaries.byDistrict[distRec.district]
+        : wardRec
+          ? persistentAbsenceSummaries.byWardCode[wardRec.wardCode]
+          : null;
+      const paRow = buildPersistentAbsenceHoverRow(
+        paSummary,
+        persistentAbsencePeriod,
+        persistentAbsencePhase
+      );
+      if (paRow) rows.push(paRow);
+    }
+
+    // 5e. Suspensions & exclusions
+    if (exclusionsVisible && educationPack) {
+      let matchedSchools = 0;
+      let totalSusp = 0;
+      let totalPerm = 0;
+      let boroughSusp = 0;
+      for (const r of EDUCATION_PLACES) {
+        if (!r.urn) continue;
+        const m = getSchoolExclusionsForPeriod(
+          educationPack.schoolsByUrn[r.urn],
+          exclusionsPeriod
+        );
+        if (!m) continue;
+        if (m.suspensions.value !== null) boroughSusp += m.suspensions.value;
+        const inArea =
+          areaWardNames.has(r.ward) || (distRec !== null && r.district === distRec.district);
+        if (!inArea) continue;
+        matchedSchools += 1;
+        if (m.suspensions.value !== null) totalSusp += m.suspensions.value;
+        if (m.permExclusions.value !== null) totalPerm += m.permExclusions.value;
+      }
+      const suspSharePct = boroughSusp > 0 ? (totalSusp / boroughSusp) * 100 : 0;
+      rows.push({
+        id: 'exclusions',
+        label: 'Suspensions & exclusions',
+        context: `${formatExclusionsPeriodShort(exclusionsPeriod)} · ${matchedSchools} schools`,
+        countValue: matchedSchools > 0 ? formatCount(totalSusp) : '0',
+        countSub: matchedSchools > 0 ? `${formatCount(totalPerm)} perm` : 'no records',
+        pctValue: matchedSchools > 0 && boroughSusp > 0 ? `${suspSharePct.toFixed(1)}%` : '—',
+        pctSub: 'of Oldham',
+        pctColorClass: totalSusp > 0 ? 'text-rose-700' : 'text-slate-400',
+        swatchHex: '#be123c',
+      });
+    }
+
+    // 5f. Ward attainment (Oldham JSNA pp. 6–7)
+    if (wardAttainmentVisible) {
+      const waSummary = distRec
+        ? wardAttainmentSummaries.byDistrict[distRec.district]
+        : wardRec
+          ? wardAttainmentSummaries.byWardCode[wardRec.wardCode]
+          : null;
+      if (waSummary) {
+        rows.push(
+          buildWardAttainmentHoverRow({
+            summary: waSummary,
+            measure: wardAttainmentMeasure,
+            scale: wardAttainmentScale,
+          })
+        );
+      }
+    }
+
+    // 5f-b. Apprenticeship take-up (DfE ILR & ONS Explore Local Statistics, E08000004)
+    if (apprenticeshipVisible) {
+      rows.push(buildApprenticeshipHoverRow());
+    }
+
+    // 5g. Youth unemployment aged 18–24 (Nomis May 2026 via Oldham JSNA)
+    if (youthUnemploymentVisible) {
+      const yuSummary = distRec
+        ? youthUnemploymentSummaries.byDistrict[distRec.district]
+        : wardRec
+          ? youthUnemploymentSummaries.byWardCode[wardRec.wardCode]
+          : null;
+      if (yuSummary) {
+        rows.push(
+          buildYouthUnemploymentHoverRow({
+            summary: yuSummary,
+            scale: youthUnemploymentScale,
+          })
+        );
+      }
+    }
+
+    // 5h. Destination measures (Partial evidence · FFP p.55 & p.57 Positive Steps NEET service)
+    if (destinationMeasuresVisible) {
+      const destDistrict = distRec ? distRec.district : wardRec?.district ?? null;
+      if (destDistrict) {
+        rows.push(buildDestinationMeasuresHoverRow(destDistrict));
+      }
+    }
+
+    // 5i-0. CAMHS waiting times under Health & Wellbeing (Partial evidence – substantial data obtained)
+    if (camhsVisible) {
+      rows.push(buildCamhsWaitingTimesHoverRow());
+    }
+
+    // 5i. Obesity (Reception & Year 6) under Health & Wellbeing (Partial evidence · R031 FFP pp.50–54)
+    if (obesityVisible) {
+      rows.push(
+        buildObesityHoverRow({
+          stage: obesityStage,
+          wardCode: wardRec?.wardCode,
+        })
+      );
     }
 
     // 6. Existing youth & family offer (filtered)
@@ -5335,106 +5748,6 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         pctColorClass: areaPlaces.length > 0 ? 'text-teal-700' : 'text-slate-400',
         swatchHex: '#0f766e',
       });
-    }
-
-    // 9. Suspensions & exclusions
-    if (exclusionsVisible && educationPack) {
-      let matchedSchools = 0;
-      let totalSusp = 0;
-      let totalPerm = 0;
-      let boroughSusp = 0;
-      for (const r of EDUCATION_PLACES) {
-        if (!r.urn) continue;
-        const m = getSchoolExclusionsForPeriod(
-          educationPack.schoolsByUrn[r.urn],
-          exclusionsPeriod
-        );
-        if (!m) continue;
-        if (m.suspensions.value !== null) boroughSusp += m.suspensions.value;
-        const inArea =
-          areaWardNames.has(r.ward) || (distRec !== null && r.district === distRec.district);
-        if (!inArea) continue;
-        matchedSchools += 1;
-        if (m.suspensions.value !== null) totalSusp += m.suspensions.value;
-        if (m.permExclusions.value !== null) totalPerm += m.permExclusions.value;
-      }
-      const suspSharePct = boroughSusp > 0 ? (totalSusp / boroughSusp) * 100 : 0;
-      rows.push({
-        id: 'exclusions',
-        label: 'Suspensions & exclusions',
-        context: `${formatExclusionsPeriodShort(exclusionsPeriod)} · ${matchedSchools} schools`,
-        countValue: matchedSchools > 0 ? formatCount(totalSusp) : '0',
-        countSub: matchedSchools > 0 ? `${formatCount(totalPerm)} perm` : 'no records',
-        pctValue: matchedSchools > 0 && boroughSusp > 0 ? `${suspSharePct.toFixed(1)}%` : '—',
-        pctSub: 'of Oldham',
-        pctColorClass: totalSusp > 0 ? 'text-rose-700' : 'text-slate-400',
-        swatchHex: '#be123c',
-      });
-    }
-
-    // 9b. School attendance
-    if (schoolAttendanceVisible) {
-      const attSummary = distRec
-        ? schoolAttendanceSummaries.byDistrict[distRec.district]
-        : wardRec
-          ? schoolAttendanceSummaries.byWardCode[wardRec.wardCode]
-          : null;
-      const attRow = buildSchoolAttendanceHoverRow(
-        attSummary,
-        schoolAttendancePeriod,
-        schoolAttendancePhase
-      );
-      if (attRow) rows.push(attRow);
-    }
-
-    // 9c. Persistent absence
-    if (persistentAbsenceVisible) {
-      const paSummary = distRec
-        ? persistentAbsenceSummaries.byDistrict[distRec.district]
-        : wardRec
-          ? persistentAbsenceSummaries.byWardCode[wardRec.wardCode]
-          : null;
-      const paRow = buildPersistentAbsenceHoverRow(
-        paSummary,
-        persistentAbsencePeriod,
-        persistentAbsencePhase
-      );
-      if (paRow) rows.push(paRow);
-    }
-
-    // 9d. Ward attainment (Oldham JSNA pp. 6–7)
-    if (wardAttainmentVisible) {
-      const waSummary = distRec
-        ? wardAttainmentSummaries.byDistrict[distRec.district]
-        : wardRec
-          ? wardAttainmentSummaries.byWardCode[wardRec.wardCode]
-          : null;
-      if (waSummary) {
-        rows.push(
-          buildWardAttainmentHoverRow({
-            summary: waSummary,
-            measure: wardAttainmentMeasure,
-            scale: wardAttainmentScale,
-          })
-        );
-      }
-    }
-
-    // 9e. Youth unemployment aged 18–24 (Nomis May 2026 via Oldham JSNA)
-    if (youthUnemploymentVisible) {
-      const yuSummary = distRec
-        ? youthUnemploymentSummaries.byDistrict[distRec.district]
-        : wardRec
-          ? youthUnemploymentSummaries.byWardCode[wardRec.wardCode]
-          : null;
-      if (yuSummary) {
-        rows.push(
-          buildYouthUnemploymentHoverRow({
-            summary: yuSummary,
-            scale: youthUnemploymentScale,
-          })
-        );
-      }
     }
 
     // 10. Weekly activities & sessions
@@ -5610,6 +5923,11 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
           ? youthUnemploymentSummaries.byWardCode[wardRec.wardCode]
           : null;
       headerSwatchHex = yuS ? youthUnemploymentScale.getColor(yuS.activeValue) : null;
+    } else if (polygonShadingMode === 'destinationMeasures') {
+      const destDistrict = distRec ? distRec.district : wardRec?.district ?? null;
+      headerSwatchHex = destDistrict
+        ? FFP_NEET_DISTRICT_SHARES[destDistrict].fillHex
+        : null;
     }
 
     return {
@@ -5674,11 +5992,13 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     parksWardSummariesByCode,
     librariesVisible,
     filteredLibraries,
+    faithBuildingsVisible,
     lowIncomeVisible,
     lowIncomeDistrictSummariesByName,
     lowIncomeWardSummariesByCode,
     lowIncomeMeasure,
     neetVisible,
+    participationVisible,
     educationPack,
     neetPeriod,
     existingOfferVisible,
@@ -5712,9 +6032,14 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     wardAttainmentSummaries,
     wardAttainmentMeasure,
     wardAttainmentScale,
+    apprenticeshipVisible,
     youthUnemploymentVisible,
     youthUnemploymentSummaries,
     youthUnemploymentScale,
+    destinationMeasuresVisible,
+    camhsVisible,
+    obesityVisible,
+    obesityStage,
     activitiesAccessVisible,
     activitiesDate,
     activitiesAgeFilter,
@@ -6316,6 +6641,64 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
           onHoverWardCode={setHoveredKey}
         />
 
+        {/* Participation in education and training (Partial evidence · college learner & school roll sites) */}
+        <ParticipationOverlay
+          visible={participationVisible}
+          scope={participationScope}
+          selectedSiteId={selectedParticipationSiteId}
+          onSelectSiteId={(siteId) => {
+            setSelectedParticipationSiteId(siteId);
+            if (siteId) {
+              openPanelOnTab('data');
+            }
+          }}
+          onHoverSite={setHoveredParticipationSite}
+        />
+
+        {/* Apprenticeship take-up (DfE ILR & ONS Explore Local Statistics · Oldham delivery & careers hubs) */}
+        <ApprenticeshipOverlay
+          visible={apprenticeshipVisible}
+          showPins={apprenticeshipShowPins}
+          selectedSiteId={selectedApprenticeshipSiteId}
+          onSelectSite={handleFocusApprenticeshipSite}
+          onHoverSite={setHoveredApprenticeshipAnchor}
+        />
+
+        {/* Destination measures (Partial evidence · FFP p.55/57 district cohort shares & Positive Steps hub) */}
+        <DestinationMeasuresOverlay
+          visible={destinationMeasuresVisible}
+          showBadges={destinationMeasuresShowBadges}
+          selectedDistrict={selectedDistrict}
+          onSelectDistrict={(dist) => {
+            setSelectedWardCode('');
+            setSelectedDistrict(dist);
+            openPanelOnTab('data');
+          }}
+          onHoverHub={setHoveredDestinationHub}
+          onFocusHub={handleFocusDestinationHub}
+        />
+
+        {/* Health & Wellbeing: CAMHS waiting times & mapped CYP mental health hubs */}
+        <CamhsOverlay
+          visible={camhsVisible}
+          showPins={camhsShowPins}
+          selectedSiteId={selectedCamhsSiteId}
+          onSelectSite={handleFocusCamhsSite}
+          onHoverSite={setHoveredCamhsSite}
+        />
+
+        {/* Health & Wellbeing: Obesity (Reception & Year 6) JSNA ward highlights & Best Start Family Hubs */}
+        <ObesityOverlay
+          visible={obesityVisible}
+          stage={obesityStage}
+          showPins={obesityShowPins}
+          selectedWardCode={selectedWardCode}
+          onSelectOutlier={handleFocusObesityOutlier}
+          onHoverOutlier={setHoveredObesityOutlier}
+          onHoverHub={setHoveredObesityHub}
+          onFocusHub={handleFocusObesityHub}
+        />
+
         {/* Early Help & CSC Family Hubs, District Hubs & MASH Front Door pins */}
         <EarlyHelpCscOverlay visible={earlyHelpCscVisible} />
 
@@ -6340,6 +6723,15 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
           hoveredLibraryId={hoveredLibrary?.id ?? null}
           onHoverLibrary={setHoveredLibrary}
           onSelectLibrary={handleFocusLibrary}
+        />
+
+        {/* Faith buildings: 2010 historical district count badges (148 unverified historical leads · Sept 2010 Oldham Infrastructure Study) */}
+        <FaithBuildingsOverlay
+          visible={faithBuildingsVisible && faithBuildingsShowBadges}
+          selectedCategory={faithBuildingsCategory}
+          selectedHistoricalDistrict={faithBuildingsHistoricalDistrict}
+          onSelectHistoricalDistrict={handleChangeFaithBuildingsHistoricalDistrict}
+          onHoverHistoricalDistrict={setHoveredFaithDistrict}
         />
 
         {/* Independent school-level Suspensions and exclusions heat map layer */}
@@ -7537,6 +7929,16 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         filteredLibraries={filteredLibraries}
         selectedLibraryId={selectedLibraryId}
         onFocusLibrary={handleFocusLibrary}
+        faithBuildingsVisible={faithBuildingsVisible}
+        onToggleFaithBuildingsVisible={handleToggleFaithBuildingsVisible}
+        faithBuildingsCategory={faithBuildingsCategory}
+        onChangeFaithBuildingsCategory={handleChangeFaithBuildingsCategory}
+        faithBuildingsHistoricalDistrict={faithBuildingsHistoricalDistrict}
+        onChangeFaithBuildingsHistoricalDistrict={handleChangeFaithBuildingsHistoricalDistrict}
+        faithBuildingsShowBadges={faithBuildingsShowBadges}
+        onToggleFaithBuildingsShowBadges={handleToggleFaithBuildingsShowBadges}
+        onFocusFaithHistoricalDistrict={handleFocusFaithHistoricalDistrict}
+        onHoverFaithHistoricalDistrict={setHoveredFaithDistrict}
         lowIncomeVisible={lowIncomeVisible}
         onToggleLowIncomeVisible={handleToggleLowIncomeVisible}
         lowIncomeMeasure={lowIncomeMeasure}
@@ -7555,6 +7957,14 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         onChangeNeetPeriod={handleChangeNeetPeriod}
         neetFillOpacity={neetFillOpacity}
         onChangeNeetFillOpacity={handleChangeNeetFillOpacity}
+        participationVisible={participationVisible}
+        onToggleParticipationVisible={handleToggleParticipationVisible}
+        participationScope={participationScope}
+        onChangeParticipationScope={handleChangeParticipationScope}
+        selectedParticipationSiteId={selectedParticipationSiteId}
+        onSelectParticipationSiteId={setSelectedParticipationSiteId}
+        onFocusParticipationSite={handleFocusParticipationSite}
+        onHoverParticipationSite={setHoveredParticipationSite}
         exclusionsVisible={exclusionsVisible}
         onToggleExclusionsVisible={handleToggleExclusionsVisible}
         exclusionsPeriod={exclusionsPeriod}
@@ -7609,6 +8019,13 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         selectedWardAttainmentSummary={selectedWardAttainmentSummary}
         selectedDistrictAttainmentSummary={selectedDistrictAttainmentSummary}
         wardAttainmentScale={wardAttainmentScale}
+        apprenticeshipVisible={apprenticeshipVisible}
+        onToggleApprenticeshipVisible={handleToggleApprenticeshipVisible}
+        apprenticeshipShowPins={apprenticeshipShowPins}
+        onToggleApprenticeshipShowPins={handleToggleApprenticeshipShowPins}
+        selectedApprenticeshipSiteId={selectedApprenticeshipSiteId}
+        onFocusApprenticeshipSite={handleFocusApprenticeshipSite}
+        onHoverApprenticeshipSite={setHoveredApprenticeshipAnchor}
         youthUnemploymentVisible={youthUnemploymentVisible}
         onToggleYouthUnemploymentVisible={handleToggleYouthUnemploymentVisible}
         youthUnemploymentGeography={youthUnemploymentGeography}
@@ -7617,6 +8034,27 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         selectedWardYouthUnemploymentSummary={selectedWardYouthUnemploymentSummary}
         selectedDistrictYouthUnemploymentSummary={selectedDistrictYouthUnemploymentSummary}
         youthUnemploymentScale={youthUnemploymentScale}
+        destinationMeasuresVisible={destinationMeasuresVisible}
+        onToggleDestinationMeasuresVisible={handleToggleDestinationMeasuresVisible}
+        destinationMeasuresShowBadges={destinationMeasuresShowBadges}
+        onToggleDestinationMeasuresShowBadges={handleToggleDestinationMeasuresShowBadges}
+        onFocusDestinationHub={handleFocusDestinationHub}
+        camhsVisible={camhsVisible}
+        onToggleCamhsVisible={handleToggleCamhsVisible}
+        camhsTab={camhsTab}
+        onChangeCamhsTab={handleChangeCamhsTab}
+        camhsShowPins={camhsShowPins}
+        onToggleCamhsShowPins={handleToggleCamhsShowPins}
+        selectedCamhsSiteId={selectedCamhsSiteId}
+        onFocusCamhsSite={handleFocusCamhsSite}
+        onHoverCamhsSite={setHoveredCamhsSite}
+        obesityVisible={obesityVisible}
+        onToggleObesityVisible={handleToggleObesityVisible}
+        obesityStage={obesityStage}
+        onChangeObesityStage={handleChangeObesityStage}
+        obesityShowPins={obesityShowPins}
+        onToggleObesityShowPins={handleToggleObesityShowPins}
+        onFocusObesityOutlier={handleFocusObesityOutlier}
         educationPack={educationPack}
         educationPackLoading={educationPackLoading}
         educationPackError={educationPackError}
@@ -8411,16 +8849,40 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
                 physical accessibility, live HLA youth &amp; family activities, Digital Offer, and
                 Royton Library&apos;s temporary relocation to Downey House{' '}
                 <span className="font-mono">OL2 5JS</span> during essential building works).{' '}
-                <a
-                  href={OLDHAM_LIBRARIES_DATA.sourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-indigo-800 hover:underline"
-                >
-                  Oldham HLA Local Libraries
-                </a>
-                .
-              </p>
+                  <a
+                    href={OLDHAM_LIBRARIES_DATA.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-indigo-800 hover:underline"
+                  >
+                    Oldham HLA Local Libraries
+                  </a>
+                  .
+                </p>
+                <p className="border-t border-slate-100 pt-2">
+                  <strong className="font-semibold text-slate-900">
+                    Faith buildings ({FAITH_BUILDINGS_PACK_META.sourceDate}):
+                  </strong>{' '}
+                  {FAITH_BUILDINGS_PACK_META.totalRecords} historical faith building leads (
+                  {FAITH_BUILDINGS_PACK_META.christianTotal} Christian,{' '}
+                  {FAITH_BUILDINGS_PACK_META.muslimTotal} Muslim,{' '}
+                  {FAITH_BUILDINGS_PACK_META.hinduTotal} Hindu) across 6 former 2010 District
+                  Partnership areas extracted from Oldham Council&apos;s{' '}
+                  <em>Oldham Infrastructure Study</em> (September 2010, Section 7 Cultural
+                  Facilities, printed pages {FAITH_BUILDINGS_PACK_META.printedPages}). Every row
+                  carries status &ldquo;{FAITH_BUILDINGS_PACK_META.statusLabel}&rdquo;; street
+                  postcodes and individual coordinates are not published in the 2010 table and are
+                  not estimated.{' '}
+                  <a
+                    href={FAITH_BUILDINGS_PACK_META.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-amber-800 hover:underline"
+                  >
+                    Oldham Infrastructure Study (Sept 2010 PDF)
+                  </a>
+                  .
+                </p>
               </div>
             </section>
           )}
@@ -8481,6 +8943,13 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
             hoveredAsylumVenue={hoveredVenue}
             hoveredParkSite={hoveredParkSite}
             hoveredLibrary={hoveredLibrary}
+            hoveredFaithDistrict={faithBuildingsVisible ? hoveredFaithDistrict : null}
+            hoveredParticipationSite={hoveredParticipationSite}
+            hoveredApprenticeshipAnchor={hoveredApprenticeshipAnchor}
+            hoveredDestinationHub={hoveredDestinationHub}
+            hoveredCamhsSite={hoveredCamhsSite}
+            hoveredObesityOutlier={hoveredObesityOutlier}
+            hoveredObesityHub={hoveredObesityHub}
           />
         )}
       </div>
