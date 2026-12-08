@@ -1,86 +1,150 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
-  AlertTriangle,
   Building2,
   ChevronDown,
   ChevronRight,
-  ExternalLink,
-  Info,
   Landmark,
   MapPin,
   Search,
-  UserCheck,
 } from 'lucide-react';
 import {
-  FAITH_BUILDINGS_PACK_META,
   FAITH_HISTORICAL_DISTRICT_ORDER,
-  FAITH_HISTORICAL_DISTRICT_SUMMARIES,
-  filterFaithBuildings,
   type FaithCategoryId,
   type FaithHistoricalDistrictId,
   type FaithHistoricalDistrictSummary,
 } from '../lib/faithBuildingsMetrics';
+import {
+  MAPPED_FAITH_BUILDINGS,
+  MAPPED_FAITH_BUILDINGS_SUMMARY,
+  type MappedFaithBuilding,
+} from '../data/oldhamFaithBuildingsData';
 import { MapOverlayMarker } from './MapOverlayMarker';
+
+export const FAITH_CATEGORY_STYLES: Record<
+  MappedFaithBuilding['faithCategory'],
+  { bgClass: string; badgeClass: string; hex: string; label: string }
+> = {
+  Christian: {
+    bgClass: 'bg-amber-700',
+    badgeClass: 'bg-amber-50 text-amber-900 border border-amber-200',
+    hex: '#b45309',
+    label: 'Christian',
+  },
+  Muslim: {
+    bgClass: 'bg-teal-700',
+    badgeClass: 'bg-teal-50 text-teal-900 border border-teal-200',
+    hex: '#0f766e',
+    label: 'Muslim',
+  },
+  Hindu: {
+    bgClass: 'bg-violet-700',
+    badgeClass: 'bg-violet-50 text-violet-900 border border-violet-200',
+    hex: '#7c3aed',
+    label: 'Hindu',
+  },
+};
+
+export function filterMappedFaithBuildings(params: {
+  category: FaithCategoryId;
+  historicalDistrict: FaithHistoricalDistrictId | 'all';
+  search?: string;
+}): readonly MappedFaithBuilding[] {
+  const q = (params.search ?? '').trim().toLowerCase();
+  return MAPPED_FAITH_BUILDINGS.filter((site) => {
+    if (params.category !== 'all' && site.faithCategory !== params.category) return false;
+    if (
+      params.historicalDistrict !== 'all' &&
+      site.historicalDistrict !== params.historicalDistrict
+    ) {
+      return false;
+    }
+    if (q) {
+      const hay = [
+        site.name,
+        site.faithCategory,
+        site.denomination ?? '',
+        site.road ?? '',
+        site.suburb ?? '',
+        site.postcode ?? '',
+        site.wardName,
+        site.district,
+        site.historicalDistrict,
+      ]
+        .join(' ')
+        .toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
 
 export const FaithBuildingsOverlay: React.FC<{
   visible: boolean;
-  showBadges: boolean;
+  showBadges?: boolean;
   category: FaithCategoryId;
   selectedHistoricalDistrict: FaithHistoricalDistrictId | 'all';
-  onSelectHistoricalDistrict: (summary: FaithHistoricalDistrictSummary) => void;
-  onHoverHistoricalDistrict: (summary: FaithHistoricalDistrictSummary | null) => void;
+  selectedSiteId?: string | null;
+  hoveredSiteId?: string | null;
+  onSelectSite?: (site: MappedFaithBuilding) => void;
+  onHoverSite?: (site: MappedFaithBuilding | null) => void;
+  onSelectHistoricalDistrict?: (summary: FaithHistoricalDistrictSummary) => void;
+  onHoverHistoricalDistrict?: (summary: FaithHistoricalDistrictSummary | null) => void;
 }> = ({
   visible,
-  showBadges,
   category,
   selectedHistoricalDistrict,
-  onSelectHistoricalDistrict,
-  onHoverHistoricalDistrict,
+  selectedSiteId,
+  hoveredSiteId,
+  onSelectSite,
+  onHoverSite,
 }) => {
-  if (!visible || !showBadges) return null;
+  const filteredSites = useMemo(
+    () =>
+      visible
+        ? filterMappedFaithBuildings({
+            category,
+            historicalDistrict: selectedHistoricalDistrict,
+          })
+        : [],
+    [visible, category, selectedHistoricalDistrict]
+  );
+
+  if (!visible || filteredSites.length === 0) return null;
 
   return (
     <>
-      {FAITH_HISTORICAL_DISTRICT_SUMMARIES.map((summary) => {
-        const countForCat =
-          category === 'all'
-            ? summary.totalCount
-            : category === 'Christian'
-              ? summary.christianCount
-              : category === 'Muslim'
-                ? summary.muslimCount
-                : summary.hinduCount;
-
-        if (countForCat === 0) return null;
-
-        const isSelected = selectedHistoricalDistrict === summary.historicalDistrict;
+      {filteredSites.map((site) => {
+        const style = FAITH_CATEGORY_STYLES[site.faithCategory];
+        const isSelected = selectedSiteId === site.id;
+        const isHovered = hoveredSiteId === site.id;
+        const isActive = isSelected || isHovered;
 
         return (
           <MapOverlayMarker
-            key={`faith-hd-${summary.historicalDistrict}`}
-            position={summary.anchorPosition}
+            key={site.id}
+            position={{ lat: site.lat, lng: site.lng }}
             anchor="center"
-            zIndex={isSelected ? 83 : 68}
+            zIndex={isSelected ? 88 : isHovered ? 84 : 66}
           >
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                onSelectHistoricalDistrict(summary);
+                onSelectSite?.(site);
               }}
-              onMouseEnter={() => onHoverHistoricalDistrict(summary)}
-              onMouseLeave={() => onHoverHistoricalDistrict(null)}
-              aria-label={`${summary.historicalDistrict} (2010 historical district): ${countForCat} faith building leads`}
-              className={`pointer-events-auto flex items-center gap-1 rounded-full border-2 border-white px-2 py-1 text-[10px] font-bold shadow-md transition-transform hover:scale-105 cursor-pointer ${
-                isSelected
-                  ? 'bg-slate-950 text-white ring-2 ring-amber-400'
-                  : 'bg-amber-800 text-white'
+              onMouseEnter={() => onHoverSite?.(site)}
+              onMouseLeave={() => onHoverSite?.(null)}
+              aria-label={`${site.name} (${site.faithCategory}, ${site.wardName})`}
+              title={`${site.name} · ${site.faithCategory}${site.postcode ? ` · ${site.postcode}` : ''}`}
+              className={`pointer-events-auto flex items-center justify-center rounded-full border-[1.5px] border-white text-white shadow-sm transition-transform cursor-pointer ${
+                style.bgClass
+              } ${
+                isActive
+                  ? 'h-7 w-7 scale-110 ring-2 ring-slate-900/80 shadow-md'
+                  : 'h-5.5 w-5.5 hover:scale-115'
               }`}
             >
-              <Landmark className="h-3 w-3 shrink-0" aria-hidden="true" />
-              <span className="max-w-[142px] truncate tabular-nums">
-                {summary.shortLabel.replace(' (2010)', '')} · {countForCat}
-              </span>
+              <Landmark className={isActive ? 'h-3.5 w-3.5' : 'h-3 w-3'} aria-hidden="true" />
             </button>
           </MapOverlayMarker>
         );
@@ -94,41 +158,37 @@ export const FaithBuildingsFilterControls: React.FC<{
   onChangeCategory: (next: FaithCategoryId) => void;
   historicalDistrict: FaithHistoricalDistrictId | 'all';
   onChangeHistoricalDistrict: (next: FaithHistoricalDistrictId | 'all') => void;
-  showBadges: boolean;
-  onToggleShowBadges: (next: boolean) => void;
+  showBadges?: boolean;
+  onToggleShowBadges?: (next: boolean) => void;
 }> = ({
   category,
   onChangeCategory,
   historicalDistrict,
   onChangeHistoricalDistrict,
-  showBadges,
-  onToggleShowBadges,
 }) => {
+  const areaCounts = useMemo(() => {
+    const map = new Map<FaithHistoricalDistrictId, number>();
+    for (const hd of FAITH_HISTORICAL_DISTRICT_ORDER) map.set(hd, 0);
+    for (const site of MAPPED_FAITH_BUILDINGS) {
+      map.set(site.historicalDistrict, (map.get(site.historicalDistrict) ?? 0) + 1);
+    }
+    return map;
+  }, []);
+
   return (
     <div className="space-y-2">
-      <div className="rounded-md border border-amber-200/90 bg-amber-50/75 px-2 py-1.5 text-[10px] leading-snug text-amber-950">
-        <div className="flex items-center gap-1 font-bold uppercase tracking-wide text-[9.5px] text-amber-800">
-          <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
-          <span>{FAITH_BUILDINGS_PACK_META.statusLabel}</span>
-        </div>
-        <p className="mt-0.5 text-amber-950/90">
-          {FAITH_BUILDINGS_PACK_META.totalRecords} historical leads from the{' '}
-          <strong>2010-09 Oldham Infrastructure Study (pp. 72–75)</strong>. Current use &amp; street postcodes are unverified.
-        </p>
-      </div>
-
       {/* Faith category filter */}
       <div className="space-y-1">
         <div className="text-[10.5px] font-semibold text-slate-700">
-          Faith category in 2010 council table
+          Faith category
         </div>
         <div className="grid grid-cols-4 gap-1 rounded-lg bg-slate-100 p-0.5">
           {(
             [
-              { id: 'all', label: 'All (148)' },
-              { id: 'Christian', label: 'Christ. (112)' },
-              { id: 'Muslim', label: 'Muslim (34)' },
-              { id: 'Hindu', label: 'Hindu (2)' },
+              { id: 'all', label: `All (${MAPPED_FAITH_BUILDINGS_SUMMARY.total})` },
+              { id: 'Christian', label: `Christ. (${MAPPED_FAITH_BUILDINGS_SUMMARY.christian})` },
+              { id: 'Muslim', label: `Muslim (${MAPPED_FAITH_BUILDINGS_SUMMARY.muslim})` },
+              { id: 'Hindu', label: `Hindu (${MAPPED_FAITH_BUILDINGS_SUMMARY.hindu})` },
             ] as const
           ).map((opt) => {
             const active = category === opt.id;
@@ -151,13 +211,13 @@ export const FaithBuildingsFilterControls: React.FC<{
         </div>
       </div>
 
-      {/* Historical district filter */}
+      {/* Area filter */}
       <div className="space-y-1">
         <label
           htmlFor="faith-hist-district-select"
           className="block text-[10.5px] font-semibold text-slate-700"
         >
-          Historical district (2010 table)
+          Area
         </label>
         <select
           id="faith-hist-district-select"
@@ -167,29 +227,13 @@ export const FaithBuildingsFilterControls: React.FC<{
           }
           className="w-full rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-800 focus:border-amber-700 focus:outline-none"
         >
-          <option value="all">All 6 historical districts (148 leads)</option>
-          {FAITH_HISTORICAL_DISTRICT_SUMMARIES.map((s) => (
-            <option key={s.historicalDistrict} value={s.historicalDistrict}>
-              {s.historicalDistrict} ({s.totalCount} leads)
+          <option value="all">All Oldham ({MAPPED_FAITH_BUILDINGS_SUMMARY.total} venues)</option>
+          {FAITH_HISTORICAL_DISTRICT_ORDER.map((hd) => (
+            <option key={hd} value={hd}>
+              {hd} ({areaCounts.get(hd) ?? 0})
             </option>
           ))}
         </select>
-      </div>
-
-      <div className="flex items-center justify-between gap-2">
-        <label
-          htmlFor="faith-badges-toggle"
-          className="text-[10.5px] font-semibold text-slate-700 cursor-pointer"
-        >
-          Show 2010 historical district count badges
-        </label>
-        <input
-          id="faith-badges-toggle"
-          type="checkbox"
-          checked={showBadges}
-          onChange={(e) => onToggleShowBadges(e.target.checked)}
-          className="h-4 w-4 rounded border-slate-300 text-amber-800 focus:ring-amber-700 cursor-pointer"
-        />
       </div>
     </div>
   );
@@ -203,26 +247,34 @@ export const FaithBuildingsLegend: React.FC<{
     <div className="flex items-start justify-between gap-2">
       <div className="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold text-slate-700 leading-snug">
         <span className="truncate">
-          Faith buildings ({filteredCount}/{FAITH_BUILDINGS_PACK_META.totalRecords})
-        </span>
-        <span className="shrink-0 rounded border border-amber-300 bg-amber-50 px-1 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-900">
-          2010 Lead
+          Faith buildings ({filteredCount}/{MAPPED_FAITH_BUILDINGS_SUMMARY.total})
         </span>
       </div>
     </div>
 
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-600 tabular-nums">
-      <span className="inline-flex items-center gap-1">
-        <span className="h-2.5 w-2.5 rounded-full border border-white bg-amber-800 shadow-xs" />
-        <span>2010 historical district total badge</span>
-      </span>
-      <span className="font-mono text-amber-950 font-semibold">
-        {category === 'all' ? '112 Christian · 34 Muslim · 2 Hindu' : `${category} filter active`}
-      </span>
+      {(category === 'all' || category === 'Christian') && (
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2.5 w-2.5 rounded-full border border-white bg-amber-700 shadow-xs" />
+          <span>Christian ({MAPPED_FAITH_BUILDINGS_SUMMARY.christian})</span>
+        </span>
+      )}
+      {(category === 'all' || category === 'Muslim') && (
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2.5 w-2.5 rounded-full border border-white bg-teal-700 shadow-xs" />
+          <span>Muslim ({MAPPED_FAITH_BUILDINGS_SUMMARY.muslim})</span>
+        </span>
+      )}
+      {(category === 'all' || category === 'Hindu') && (
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2.5 w-2.5 rounded-full border border-white bg-violet-700 shadow-xs" />
+          <span>Hindu ({MAPPED_FAITH_BUILDINGS_SUMMARY.hindu})</span>
+        </span>
+      )}
     </div>
 
     <p className="text-[9.5px] leading-snug text-slate-500">
-      Source: Oldham Infrastructure Study (Sep 2010, pp. 72–75). Unverified street addresses are not plotted as individual pins.
+      Source: OpenStreetMap places of worship clipped to official ONS Oldham ward boundaries.
     </p>
   </div>
 );
@@ -232,24 +284,47 @@ export const FaithBuildingsDetailCard: React.FC<{
   onChangeCategory: (next: FaithCategoryId) => void;
   historicalDistrict: FaithHistoricalDistrictId | 'all';
   onChangeHistoricalDistrict: (next: FaithHistoricalDistrictId | 'all') => void;
-  onFocusHistoricalDistrict: (summary: FaithHistoricalDistrictSummary) => void;
+  selectedSiteId?: string | null;
+  onFocusSite?: (site: MappedFaithBuilding) => void;
+  onHoverSite?: (site: MappedFaithBuilding | null) => void;
+  onFocusHistoricalDistrict?: (summary: FaithHistoricalDistrictSummary) => void;
   onHoverHistoricalDistrict?: (summary: FaithHistoricalDistrictSummary | null) => void;
 }> = ({
   category,
   onChangeCategory,
   historicalDistrict,
   onChangeHistoricalDistrict,
-  onFocusHistoricalDistrict,
-  onHoverHistoricalDistrict,
+  selectedSiteId,
+  onFocusSite,
+  onHoverSite,
 }) => {
   const [search, setSearch] = useState('');
   const [directoryOpen, setDirectoryOpen] = useState(true);
 
-  const filteredRecords = filterFaithBuildings({
-    category,
-    historicalDistrict,
-    search,
-  });
+  const filteredSites = useMemo(
+    () =>
+      filterMappedFaithBuildings({
+        category,
+        historicalDistrict,
+        search,
+      }),
+    [category, historicalDistrict, search]
+  );
+
+  const areaSummaries = useMemo(() => {
+    return FAITH_HISTORICAL_DISTRICT_ORDER.map((hd) => {
+      const sites = MAPPED_FAITH_BUILDINGS.filter((s) => s.historicalDistrict === hd);
+      return {
+        historicalDistrict: hd,
+        totalCount: sites.length,
+        christianCount: sites.filter((s) => s.faithCategory === 'Christian').length,
+        muslimCount: sites.filter((s) => s.faithCategory === 'Muslim').length,
+        hinduCount: sites.filter((s) => s.faithCategory === 'Hindu').length,
+      };
+    });
+  }, []);
+
+  const maxAreaCount = Math.max(1, ...areaSummaries.map((a) => a.totalCount));
 
   return (
     <div className="rounded-lg border border-amber-200/90 bg-white px-2.5 py-2.5 space-y-2.5">
@@ -258,25 +333,11 @@ export const FaithBuildingsDetailCard: React.FC<{
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-slate-900">
             <Landmark className="h-3.5 w-3.5 shrink-0 text-amber-800" aria-hidden="true" />
-            <span className="truncate">Faith buildings (FB-001 to FB-148)</span>
+            <span className="truncate">Faith buildings</span>
           </div>
           <div className="text-[10px] text-slate-500">
-            Oldham Infrastructure Study ({FAITH_BUILDINGS_PACK_META.sourceDate}) ·{' '}
-            {FAITH_BUILDINGS_PACK_META.printedPages}
+            {MAPPED_FAITH_BUILDINGS_SUMMARY.total} mapped places of worship across Oldham
           </div>
-        </div>
-        <span className="shrink-0 rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-amber-900">
-          {FAITH_BUILDINGS_PACK_META.shortBadge}
-        </span>
-      </div>
-
-      {/* Validation status banner */}
-      <div className="rounded-md border border-amber-200 bg-amber-50/75 px-2 py-1.5 text-[9.5px] leading-snug text-amber-950">
-        <div className="flex items-start gap-1">
-          <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-amber-700" aria-hidden="true" />
-          <span>
-            <strong>Validation status:</strong> {FAITH_BUILDINGS_PACK_META.validationCaveat}
-          </span>
         </div>
       </div>
 
@@ -286,27 +347,23 @@ export const FaithBuildingsDetailCard: React.FC<{
           [
             {
               id: 'all',
-              label: 'Total leads',
-              count: FAITH_BUILDINGS_PACK_META.totalRecords,
-              sub: 'pp. 72–75',
+              label: 'All',
+              count: MAPPED_FAITH_BUILDINGS_SUMMARY.total,
             },
             {
               id: 'Christian',
               label: 'Christian',
-              count: FAITH_BUILDINGS_PACK_META.christianTotal,
-              sub: 'FB-001–112',
+              count: MAPPED_FAITH_BUILDINGS_SUMMARY.christian,
             },
             {
               id: 'Muslim',
               label: 'Muslim',
-              count: FAITH_BUILDINGS_PACK_META.muslimTotal,
-              sub: 'FB-115–148',
+              count: MAPPED_FAITH_BUILDINGS_SUMMARY.muslim,
             },
             {
               id: 'Hindu',
               label: 'Hindu',
-              count: FAITH_BUILDINGS_PACK_META.hinduTotal,
-              sub: 'FB-113–114',
+              count: MAPPED_FAITH_BUILDINGS_SUMMARY.hindu,
             },
           ] as const
         ).map((tile) => {
@@ -326,16 +383,15 @@ export const FaithBuildingsDetailCard: React.FC<{
               <div className="font-mono text-xs font-bold text-slate-900 tabular-nums">
                 {tile.count}
               </div>
-              <div className="text-[8.5px] text-slate-500 truncate">{tile.sub}</div>
             </button>
           );
         })}
       </div>
 
-      {/* Breakdown by 2010 Historical District */}
+      {/* Breakdown by area */}
       <div className="border-t border-slate-100 pt-2 space-y-1">
         <div className="flex items-center justify-between text-[10px] font-semibold text-slate-700">
-          <span>By 2010 historical district (6 areas)</span>
+          <span>By area</span>
           {historicalDistrict !== 'all' && (
             <button
               type="button"
@@ -348,19 +404,16 @@ export const FaithBuildingsDetailCard: React.FC<{
         </div>
 
         <div className="space-y-1">
-          {FAITH_HISTORICAL_DISTRICT_SUMMARIES.map((s) => {
+          {areaSummaries.map((s) => {
             const isSelected = historicalDistrict === s.historicalDistrict;
-            const barPct = Math.round((s.totalCount / 44) * 100);
+            const barPct = Math.round((s.totalCount / maxAreaCount) * 100);
             return (
               <button
                 key={s.historicalDistrict}
                 type="button"
-                onClick={() => {
-                  onChangeHistoricalDistrict(isSelected ? 'all' : s.historicalDistrict);
-                  onFocusHistoricalDistrict(s);
-                }}
-                onMouseEnter={() => onHoverHistoricalDistrict?.(s)}
-                onMouseLeave={() => onHoverHistoricalDistrict?.(null)}
+                onClick={() =>
+                  onChangeHistoricalDistrict(isSelected ? 'all' : s.historicalDistrict)
+                }
                 className={`w-full rounded border px-2 py-1.5 text-left text-[10px] transition-colors cursor-pointer ${
                   isSelected
                     ? 'border-amber-400 bg-amber-50/80'
@@ -372,16 +425,13 @@ export const FaithBuildingsDetailCard: React.FC<{
                     {s.historicalDistrict}
                   </span>
                   <span className="shrink-0 font-mono text-[10px] font-bold text-amber-950 tabular-nums">
-                    {s.totalCount} leads
+                    {s.totalCount}
                   </span>
                 </div>
-                <div className="mt-0.5 flex items-center justify-between gap-2 text-[9px] text-slate-500 tabular-nums">
-                  <span>
-                    {s.christianCount} Christian
-                    {s.muslimCount > 0 ? ` · ${s.muslimCount} Muslim` : ''}
-                    {s.hinduCount > 0 ? ` · ${s.hinduCount} Hindu` : ''}
-                  </span>
-                  <span>{s.printedPages}</span>
+                <div className="mt-0.5 text-[9px] text-slate-500 tabular-nums">
+                  {s.christianCount} Christian
+                  {s.muslimCount > 0 ? ` · ${s.muslimCount} Muslim` : ''}
+                  {s.hinduCount > 0 ? ` · ${s.hinduCount} Hindu` : ''}
                 </div>
                 <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-slate-200/75">
                   <div
@@ -395,7 +445,7 @@ export const FaithBuildingsDetailCard: React.FC<{
         </div>
       </div>
 
-      {/* Searchable 148-record council table directory */}
+      {/* Searchable mapped venues directory */}
       <div className="border-t border-slate-100 pt-2 space-y-1.5">
         <button
           type="button"
@@ -410,8 +460,7 @@ export const FaithBuildingsDetailCard: React.FC<{
               <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
             )}
             <span>
-              Council table records ({filteredRecords.length} of{' '}
-              {FAITH_BUILDINGS_PACK_META.totalRecords})
+              Mapped venues ({filteredSites.length} of {MAPPED_FAITH_BUILDINGS_SUMMARY.total})
             </span>
           </span>
           <Building2 className="h-3 w-3 text-amber-800" aria-hidden="true" />
@@ -428,85 +477,57 @@ export const FaithBuildingsDetailCard: React.FC<{
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search FB-001–148 by name, ID or district…"
-                aria-label="Search 148 historical faith building records"
+                placeholder="Search by name, road, postcode or ward…"
+                aria-label="Search mapped faith buildings"
                 className="w-full rounded-md border border-slate-200 bg-slate-50 py-1 pl-6.5 pr-2 text-[10px] text-slate-800 placeholder:text-slate-400 focus:border-amber-700 focus:bg-white focus:outline-none"
               />
             </div>
 
             <div className="max-h-56 overflow-y-auto divide-y divide-slate-100 rounded border border-slate-100">
-              {filteredRecords.map((rec) => (
-                <div
-                  key={rec.recordId}
-                  className="px-2 py-1.5 text-[9.5px] hover:bg-slate-50/90"
-                >
-                  <div className="flex items-start justify-between gap-1.5">
-                    <div className="min-w-0">
-                      <span className="font-mono text-[9px] font-bold text-amber-900">
-                        {rec.recordId}
-                      </span>{' '}
-                      <span className="font-semibold text-slate-900">{rec.name}</span>
+              {filteredSites.map((site) => {
+                const style = FAITH_CATEGORY_STYLES[site.faithCategory];
+                const isSelected = selectedSiteId === site.id;
+                return (
+                  <button
+                    key={site.id}
+                    type="button"
+                    onClick={() => onFocusSite?.(site)}
+                    onMouseEnter={() => onHoverSite?.(site)}
+                    onMouseLeave={() => onHoverSite?.(null)}
+                    className={`w-full px-2 py-1.5 text-left text-[9.5px] transition-colors cursor-pointer ${
+                      isSelected ? 'bg-amber-50/90' : 'hover:bg-slate-50/90'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-1.5">
+                      <div className="min-w-0 font-semibold text-slate-900">
+                        {site.name}
+                      </div>
+                      <span
+                        className={`shrink-0 rounded px-1 py-0.5 text-[8.5px] font-bold ${style.badgeClass}`}
+                      >
+                        {site.faithCategory}
+                      </span>
                     </div>
-                    <span
-                      className={`shrink-0 rounded px-1 py-0.5 text-[8.5px] font-bold ${
-                        rec.faithCategory === 'Christian'
-                          ? 'bg-sky-50 text-sky-900 border border-sky-200'
-                          : rec.faithCategory === 'Muslim'
-                            ? 'bg-emerald-50 text-emerald-900 border border-emerald-200'
-                            : 'bg-amber-50 text-amber-900 border border-amber-200'
-                      }`}
-                    >
-                      {rec.faithCategory}
-                    </span>
-                  </div>
-                  <div className="mt-0.5 flex items-center justify-between gap-2 text-[9px] text-slate-500">
-                    <span className="truncate">
-                      {rec.rawHistoricalDistrict} · {rec.sourceDate} · p.{rec.printedPage}
-                    </span>
-                    <a
-                      href={rec.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-amber-800 hover:underline"
-                    >
-                      <span>PDF p.{rec.printedPage}</span>
-                      <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
-                    </a>
-                  </div>
-                </div>
-              ))}
-              {filteredRecords.length === 0 && (
+                    <div className="mt-0.5 flex items-center justify-between gap-2 text-[9px] text-slate-500">
+                      <span className="truncate">
+                        {[site.road, site.postcode, site.wardName].filter(Boolean).join(' · ')}
+                      </span>
+                      <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-amber-800">
+                        <MapPin className="h-2.5 w-2.5" aria-hidden="true" />
+                        <span>Locate</span>
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+              {filteredSites.length === 0 && (
                 <div className="px-2 py-3 text-center text-[10px] text-slate-500">
-                  No faith building leads match the current filter.
+                  No faith buildings match the current filter.
                 </div>
               )}
             </div>
           </div>
         )}
-      </div>
-
-      {/* Source & Next step footer */}
-      <div className="border-t border-slate-100 pt-1.5 space-y-1 text-[9.5px] leading-snug text-slate-500">
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-semibold text-slate-700">
-            Source: {FAITH_BUILDINGS_PACK_META.sourceTitle}
-          </span>
-          <a
-            href={FAITH_BUILDINGS_PACK_META.sourceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-semibold text-amber-800 hover:underline"
-          >
-            <span>Open PDF (pp. 72–75)</span>
-            <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
-          </a>
-        </div>
-        <div className="flex items-start gap-1 text-slate-700">
-          <UserCheck className="mt-0.5 h-3 w-3 shrink-0 text-amber-800" aria-hidden="true" />
-          <span>
-            <strong>Verification route:</strong> {FAITH_BUILDINGS_PACK_META.outstandingRequirement}
-          </span>
-        </div>
       </div>
     </div>
   );

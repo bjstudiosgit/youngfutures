@@ -247,13 +247,16 @@ export const ParksOpenSpaceLegend: React.FC<{
         )}
       </div>
       <div className="text-[10px] text-slate-500">{metricLbl}</div>
-      <div className="grid grid-cols-5 gap-0.5 rounded-md bg-slate-200/80 p-0.5">
+      <div
+        className="grid gap-0.5 rounded-md bg-emerald-950/10 p-0.5"
+        style={{ gridTemplateColumns: `repeat(${Math.max(1, scale.bins.length)}, minmax(0, 1fr))` }}
+      >
         {scale.bins.map((bin, idx) => (
           <div
             key={idx}
             title={bin.label}
-            className={`h-3 first:rounded-l-[4px] last:rounded-r-[4px] border border-black/10 ${
-              activeColor === bin.color ? 'ring-2 ring-slate-900 ring-offset-1 z-10' : ''
+            className={`h-3.5 first:rounded-l-[4px] last:rounded-r-[4px] border border-emerald-950/15 ${
+              activeColor === bin.color ? 'ring-2 ring-emerald-950 ring-offset-1 z-10' : ''
             }`}
             style={{ backgroundColor: bin.color }}
           />
@@ -272,7 +275,9 @@ export const ParksOpenSpaceLegend: React.FC<{
       </div>
       <div className="flex items-center justify-between text-[10px] text-slate-500">
         <span>{geography === 'wards' ? '20 wards (OSS 2022)' : '5 districts (OSS 2022)'}</span>
-        {isGap && <span className="text-rose-700 font-medium">Red = deficit</span>}
+        <span className="font-medium text-emerald-800">
+          {isGap ? 'Pale = deficit · Deep = surplus' : 'Pale = lower · Deep = higher'}
+        </span>
       </div>
 
       {(showPins || showPlaygrounds) && (

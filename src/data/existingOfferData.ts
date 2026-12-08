@@ -5,10 +5,10 @@ import {
   MASTER_MATRIX_VENUES,
 } from './existingOfferMatrixData';
 
-export const EXISTING_OFFER_CHECKED_DATE = '1 Dec 2026';
-export const EXISTING_OFFER_SUBTITLE = 'Master Existing Offer Matrix (100 records) · Web reviewed 1 Dec 2026';
+export const EXISTING_OFFER_CHECKED_DATE = '7 Dec 2026';
+export const EXISTING_OFFER_SUBTITLE = 'Oldham Young Futures Existing Offers';
 export const EXISTING_OFFER_SCOPE_NOTE =
-  'Expanded 1 Dec 2026: 30 baseline rows retained + 70 sourced additions (OFR-001 to OFR-100). Map pins use verified UK postcode positions, not entrance coordinates; listings are not confirmed vacancies.';
+  'Updated 7 Dec 2026: 185 curated youth offers across 95 verified venues (146 pinned offers) plus 39 borough-wide, online, outreach, multi-venue, and confidential/unconfirmed-venue services. Map pins use verified Oldham postcode/park coordinates; confirm live times with providers.';
 
 export type ExistingOfferCategory =
   | 'Council youth'
@@ -330,14 +330,14 @@ export interface ExistingOfferResearchNote {
   detail: string;
 }
 
-export const EXISTING_OFFER_RESEARCH_UPDATE_DATE = '1 December 2026';
+export const EXISTING_OFFER_RESEARCH_UPDATE_DATE = '7 December 2026';
 
 export const EXISTING_OFFER_RESEARCH_NOTES: readonly ExistingOfferResearchNote[] = [
   {
     id: 'research-update-dec-2026',
-    topic: 'Research update – 1 December 2026',
+    topic: 'Directory update – 7 December 2026',
     detail:
-      'Master Matrix workbook updated: 30 original offer rows retained and 70 added (OFR-031 to OFR-100), retaining all six tabs and 135 education records. Public desk research only; no calls, emails, booking or capacity checks. Upload Tab 2 (OFR-001–OFR-100 CSV) to plot the 70 newly collated offers onto the map.',
+      'Existing Offers directory refreshed with 185 curated youth offers (95 verified pinned venues covering 146 offers + 39 borough-wide, online, outreach, multi-venue, and unconfirmed-venue services), including 35 additional Action Together Oldham community listings across Youth Clubs, Sports & Physical Activity, Arts/Music/Creativity, SEND Clubs & Short Breaks, Scouts/Guides, Holiday Activities, Mental Health, Jobs/Skills, and Family Hubs.',
   },
   {
     id: 'scope-and-inclusion',

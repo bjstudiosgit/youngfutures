@@ -1,33 +1,19 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   Check,
-  ChevronDown,
-  ChevronRight,
   Clock,
   ExternalLink,
-  Info,
   Loader2,
   MapPin,
   RotateCcw,
-  Search,
   X,
 } from 'lucide-react';
 import {
-  EXISTING_OFFER_BA_GUARDRAILS,
-  EXISTING_OFFER_CATEGORIES,
   EXISTING_OFFER_GROUPS,
   EXISTING_OFFER_GROUPS_BY_CODE,
-  EXISTING_OFFER_MASTER_MATRIX_SOURCE,
-  EXISTING_OFFER_OUTREACH_RECORDS,
   EXISTING_OFFER_RECORDS,
-  EXISTING_OFFER_RESEARCH_NOTES,
-  EXISTING_OFFER_RESEARCH_UPDATE_DATE,
-  EXISTING_OFFER_SCOPE_NOTE,
-  EXISTING_OFFER_SUBTITLE,
   EXISTING_OFFER_VENUES,
-  OFFER_DCMS_PILLARS,
   SCHEDULE_TYPE_LABEL,
-  getExistingOfferCategoryCounts,
   getExistingOfferGroupCounts,
   getOfferSourceLinks,
   type ExistingOfferCategory,
@@ -118,6 +104,22 @@ export const OFFER_SYMBOL_GROUPS: readonly OfferSymbolGroupConfig[] = [
   },
 ] as const;
 
+/** Clean descending-volume order for the 12 youth offer categories */
+const PRIORITY_GROUP_ORDER: readonly OfferGroupCode[] = [
+  'G01', // Open-Access Youth Clubs
+  'G02', // Sports, Gyms & Leisure
+  'G03', // Arts, Culture & Libraries
+  'G08', // SEND & Neurodiversity
+  'G10', // Early Help, Care & Housing
+  'G09', // Mental Health & Wellbeing
+  'G06', // Community & Family Hubs
+  'G05', // Schools, Colleges & HAF
+  'G07', // Careers, NEET & Skills
+  'G04', // VCSE, Faith & Grassroots
+  'G12', // Youth Voice & Leadership
+  'G11', // Youth Justice & Safety
+];
+
 const CATEGORY_TO_GROUP: Record<ExistingOfferCategory, OfferSymbolGroupConfig> =
   OFFER_SYMBOL_GROUPS.reduce(
     (acc, group) => {
@@ -140,14 +142,12 @@ export function getSymbolGroupForVenue(
   categories: readonly ExistingOfferCategory[]
 ): OfferSymbolGroupConfig {
   if (categories.length === 0) return OFFER_SYMBOL_GROUPS[0];
-  // Prioritize the first active category at the venue (reflects any active category filter)
   return getSymbolGroupForCategory(categories[0]);
 }
 
 const SymbolGlyph: React.FC<{ groupId: OfferSymbolGroupId }> = ({ groupId }) => {
   switch (groupId) {
     case 'sport_leisure':
-      // Crisp dumbbell glyph for gym, swim, sport & athletics
       return (
         <g fill="#ffffff">
           <rect x="7.2" y="10.2" width="2.4" height="6.6" rx="0.9" />
@@ -158,7 +158,6 @@ const SymbolGlyph: React.FC<{ groupId: OfferSymbolGroupId }> = ({ groupId }) => 
         </g>
       );
     case 'arts_culture':
-      // Crisp eighth-note / performance glyph for drama, dance & arts
       return (
         <g fill="#ffffff">
           <path
@@ -174,14 +173,12 @@ const SymbolGlyph: React.FC<{ groupId: OfferSymbolGroupId }> = ({ groupId }) => 
         </g>
       );
     case 'family_hubs':
-      // Crisp house glyph for Family Hubs
       return (
         <g fill="#ffffff">
           <path d="M14 7.8L7.6 13H9.5V18.4H12.7V15.1H15.3V18.4H18.5V13H20.4L14 7.8Z" />
         </g>
       );
     case 'health':
-      // Crisp medical cross glyph for CAMHS & mental wellbeing
       return (
         <g fill="#ffffff">
           <rect x="12.1" y="8.2" width="3.8" height="10.6" rx="1" />
@@ -189,7 +186,6 @@ const SymbolGlyph: React.FC<{ groupId: OfferSymbolGroupId }> = ({ groupId }) => 
         </g>
       );
     case 'schools_college':
-      // Crisp graduation cap glyph for school-based & college provision
       return (
         <g fill="#ffffff">
           <path d="M14 8.2L6.8 11.7L14 15.2L21.2 11.7L14 8.2Z" />
@@ -197,7 +193,6 @@ const SymbolGlyph: React.FC<{ groupId: OfferSymbolGroupId }> = ({ groupId }) => 
         </g>
       );
     case 'work_housing':
-      // Crisp briefcase glyph for careers, employment & housing advice
       return (
         <g fill="#ffffff">
           <path
@@ -212,7 +207,6 @@ const SymbolGlyph: React.FC<{ groupId: OfferSymbolGroupId }> = ({ groupId }) => 
       );
     case 'youth_clubs':
     default:
-      // Crisp two-person youth/community group glyph
       return (
         <g fill="#ffffff">
           <circle cx="11.3" cy="10.6" r="2.1" />
@@ -234,11 +228,6 @@ interface ExistingOfferPinIconProps {
   className?: string;
 }
 
-/**
- * Distinct rounded-square category-symbol badge pin for Existing offer venues,
- * clearly distinguishable from teal population circles and amber teardrop Asylum pins.
- * Co-located venues with multiple offers show a small corner count indicator alongside the symbol.
- */
 export const ExistingOfferPinIcon: React.FC<ExistingOfferPinIconProps> = ({
   size = 'md',
   selected = false,
@@ -300,12 +289,6 @@ interface OfferActivityCardProps {
   offer: ExistingOfferRecord;
 }
 
-const isCautionStatus = (status?: string): boolean => {
-  if (!status) return false;
-  const s = status.toLowerCase();
-  return s.includes('conflict') || s.includes('dated') || s.includes('interest') || s.includes('confirm venue');
-};
-
 const OfferActivityCard: React.FC<OfferActivityCardProps> = ({ offer }) => {
   const sources = getOfferSourceLinks(
     offer.sourceKeys,
@@ -314,8 +297,6 @@ const OfferActivityCard: React.FC<OfferActivityCardProps> = ({ offer }) => {
   );
   const symbolGroup = getSymbolGroupForCategory(offer.category);
   const primaryMeta = EXISTING_OFFER_GROUPS_BY_CODE[offer.primaryGroup];
-  const secondaryGroups = offer.groups.filter((code) => code !== offer.primaryGroup);
-  const caution = isCautionStatus(offer.verificationStatus);
 
   return (
     <article className="rounded-lg border border-slate-200 bg-white p-2.5 space-y-1.5">
@@ -328,22 +309,14 @@ const OfferActivityCard: React.FC<OfferActivityCardProps> = ({ offer }) => {
           />
           <div className="min-w-0">
             <h4 className="text-[11.5px] font-bold leading-snug text-slate-900">
-              {offer.offerId && (
-                <span className="mr-1.5 font-mono text-[10px] font-semibold text-blue-800">
-                  {offer.offerId}
-                </span>
-              )}
               {offer.activity}
             </h4>
             <p className="text-[10.5px] font-medium text-slate-600">{offer.provider}</p>
           </div>
         </div>
-        <span className={`shrink-0 text-[10px] font-semibold whitespace-nowrap ${symbolGroup.badgeClass}`}>
-          {offer.category}
-        </span>
       </div>
 
-      {/* Master Matrix group & tier metadata (unboxed inline typography) */}
+      {/* Plain-English category & provider line */}
       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 border-y border-slate-100 py-1 text-[10px] leading-snug text-slate-600">
         <span className="inline-flex items-center gap-1 font-semibold text-slate-800">
           <span
@@ -351,30 +324,11 @@ const OfferActivityCard: React.FC<OfferActivityCardProps> = ({ offer }) => {
             className="inline-block h-2 w-2 rounded-full shrink-0"
             style={{ backgroundColor: primaryMeta.color }}
           />
-          <span className="font-mono">{primaryMeta.code}</span>
           <span>{primaryMeta.shortLabel}</span>
         </span>
-        {secondaryGroups.length > 0 && (
-          <>
-            <span className="text-slate-300">·</span>
-            <span className="font-mono text-slate-500">
-              Also {secondaryGroups.join(', ')}
-            </span>
-          </>
-        )}
-        <span className="text-slate-300">·</span>
-        <span className="text-slate-500">{offer.supportTier || primaryMeta.supportTier}</span>
+        <span className="text-slate-300" aria-hidden="true">·</span>
+        <span className={`font-medium ${symbolGroup.badgeClass}`}>{offer.category}</span>
       </div>
-
-      {offer.verificationStatus && (
-        <div
-          className={`text-[9.5px] font-semibold leading-snug ${
-            caution ? 'text-amber-800' : 'text-slate-600'
-          }`}
-        >
-          Status: {offer.verificationStatus}
-        </div>
-      )}
 
       {offer.isPublicContactPoint && (
         <div className="flex items-center gap-1 text-[10px] font-semibold text-amber-800">
@@ -385,7 +339,7 @@ const OfferActivityCard: React.FC<OfferActivityCardProps> = ({ offer }) => {
 
       <dl className="grid grid-cols-1 gap-1 pt-0.5 text-[10.5px] leading-snug">
         <div>
-          <dt className="inline font-semibold text-slate-700">Age &amp; eligibility: </dt>
+          <dt className="inline font-semibold text-slate-700">Ages: </dt>
           <dd className="inline text-slate-600">{offer.ageAndEligibility}</dd>
         </div>
         <div>
@@ -395,32 +349,25 @@ const OfferActivityCard: React.FC<OfferActivityCardProps> = ({ offer }) => {
           <dd className="inline text-slate-600">{offer.sessionOrOpening}</dd>
         </div>
         <div>
-          <dt className="inline font-semibold text-slate-700">Term / holidays: </dt>
+          <dt className="inline font-semibold text-slate-700">When: </dt>
           <dd className="inline text-slate-600">{offer.termHolidayPattern}</dd>
         </div>
         <div>
-          <dt className="inline font-semibold text-slate-700">Price: </dt>
+          <dt className="inline font-semibold text-slate-700">Cost: </dt>
           <dd className="inline text-slate-600">{offer.price}</dd>
         </div>
         <div>
-          <dt className="inline font-semibold text-slate-700">Booking / referral: </dt>
+          <dt className="inline font-semibold text-slate-700">How to join: </dt>
           <dd className="inline text-slate-600">{offer.bookingOrReferral}</dd>
         </div>
         <div>
-          <dt className="inline font-semibold text-slate-700">SEND / accessibility: </dt>
+          <dt className="inline font-semibold text-slate-700">Accessibility &amp; SEND: </dt>
           <dd className="inline text-slate-600">{offer.accessibility}</dd>
         </div>
       </dl>
 
-      {offer.baNotes && (
-        <p className="rounded bg-slate-50 px-2 py-1 text-[9.5px] leading-snug text-slate-600 border border-slate-100">
-          <span className="font-semibold text-slate-700">Notes: </span>
-          {offer.baNotes}
-        </p>
-      )}
-
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-slate-100 pt-1.5 text-[10px]">
-        <span className="text-slate-500">Checked {offer.checkedDate}</span>
+        <span className="text-slate-400">Checked {offer.checkedDate}</span>
         <div className="flex flex-wrap items-center gap-2">
           {sources.map((src) => (
             <a
@@ -440,129 +387,6 @@ const OfferActivityCard: React.FC<OfferActivityCardProps> = ({ offer }) => {
   );
 };
 
-interface OutreachCardProps {
-  record: OutreachReferralRecord;
-}
-
-const OutreachCard: React.FC<OutreachCardProps> = ({ record }) => {
-  const sources = getOfferSourceLinks(
-    record.sourceKeys,
-    record.directSourceUrl,
-    record.directSourceLabel
-  );
-  const primaryMeta = EXISTING_OFFER_GROUPS_BY_CODE[record.primaryGroup];
-  const secondaryGroups = record.groups.filter((code) => code !== record.primaryGroup);
-  const caution = isCautionStatus(record.verificationStatus);
-
-  return (
-    <article className="rounded-lg border border-slate-200 bg-white p-2 space-y-1">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <h4 className="text-[11px] font-bold leading-snug text-slate-900">
-            {record.offerId && (
-              <span className="mr-1 font-mono text-[9.5px] font-semibold text-blue-800">
-                {record.offerId}
-              </span>
-            )}
-            {record.activity}
-          </h4>
-          <p className="text-[10px] font-medium text-slate-600">{record.provider}</p>
-        </div>
-        <span className="shrink-0 text-[9.5px] font-semibold text-slate-500 whitespace-nowrap">
-          Unpinned route
-        </span>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 border-y border-slate-100 py-0.5 text-[9.5px] text-slate-600">
-        <span className="inline-flex items-center gap-1 font-semibold text-slate-800">
-          <span
-            aria-hidden="true"
-            className="inline-block h-1.5 w-1.5 rounded-full shrink-0"
-            style={{ backgroundColor: primaryMeta.color }}
-          />
-          <span className="font-mono">{primaryMeta.code}</span>
-          <span>{primaryMeta.shortLabel}</span>
-        </span>
-        {secondaryGroups.length > 0 && (
-          <>
-            <span className="text-slate-300">·</span>
-            <span className="font-mono text-slate-500">
-              Also {secondaryGroups.join(', ')}
-            </span>
-          </>
-        )}
-      </div>
-
-      {record.verificationStatus && (
-        <div
-          className={`text-[9.5px] font-semibold leading-snug ${
-            caution ? 'text-amber-800' : 'text-slate-600'
-          }`}
-        >
-          Status: {record.verificationStatus}
-        </div>
-      )}
-
-      <dl className="space-y-0.5 text-[10px] leading-snug">
-        <div>
-          <dt className="inline font-semibold text-slate-700">Coverage: </dt>
-          <dd className="inline text-slate-600">{record.coverage}</dd>
-        </div>
-        <div>
-          <dt className="inline font-semibold text-slate-700">Age &amp; eligibility: </dt>
-          <dd className="inline text-slate-600">{record.ageAndEligibility}</dd>
-        </div>
-        <div>
-          <dt className="inline font-semibold text-slate-700">
-            {SCHEDULE_TYPE_LABEL[record.scheduleType]}:{' '}
-          </dt>
-          <dd className="inline text-slate-600">{record.sessionOrOpening}</dd>
-        </div>
-        <div>
-          <dt className="inline font-semibold text-slate-700">Contact / referral: </dt>
-          <dd className="inline text-slate-600">{record.contactOrReferralRoute}</dd>
-        </div>
-        <div>
-          <dt className="inline font-semibold text-slate-700">Term / holidays: </dt>
-          <dd className="inline text-slate-600">{record.termHolidayPattern}</dd>
-        </div>
-        <div>
-          <dt className="inline font-semibold text-slate-700">Price: </dt>
-          <dd className="inline text-slate-600">{record.price}</dd>
-        </div>
-        <div>
-          <dt className="inline font-semibold text-slate-700">SEND / accessibility: </dt>
-          <dd className="inline text-slate-600">{record.accessibility}</dd>
-        </div>
-      </dl>
-
-      {record.baNotes && (
-        <p className="rounded bg-slate-50 px-1.5 py-1 text-[9.5px] leading-snug text-slate-600 border border-slate-100">
-          <span className="font-semibold text-slate-700">Notes: </span>
-          {record.baNotes}
-        </p>
-      )}
-
-      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-slate-100 pt-1 text-[9.5px]">
-        <span className="text-slate-500">Checked {record.checkedDate}</span>
-        <div className="flex flex-wrap items-center gap-2">
-          {sources.map((src) => (
-            <a
-              key={src.url}
-              href={src.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-0.5 font-semibold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-blue-700"
-            >
-              <span>{src.label}</span>
-              <ExternalLink className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-            </a>
-          ))}
-        </div>
-      </div>
-    </article>
-  );
-};
 
 export interface ExistingOfferSectionProps {
   selectedGroups: readonly OfferGroupCode[];
@@ -595,17 +419,14 @@ export const ExistingOfferSection: React.FC<ExistingOfferSectionProps> = ({
   pillarFilter,
   onChangePillarFilter,
   primaryGroupOnly,
-  onChangePrimaryGroupOnly,
   categoryFilter,
   onChangeCategoryFilter,
   searchQuery,
   onChangeSearchQuery,
   filteredVenues,
   totalFilteredOffers,
-  filteredOutreachRecords,
   selectedVenueWithOffers,
   onSelectVenueId,
-  onHoverVenueId,
   venueRecordRef,
   nearbyStopDepartures = [],
   nearbyDeparturesLoading = false,
@@ -613,20 +434,15 @@ export const ExistingOfferSection: React.FC<ExistingOfferSectionProps> = ({
   onSelectTransitStopId,
   onFilterSimulationToService,
 }) => {
-  const [venuesListOpen, setVenuesListOpen] = useState(false);
-  const [outreachOpen, setOutreachOpen] = useState(false);
-  const [symbolKeyOpen, setSymbolKeyOpen] = useState(false);
-  const [guardrailsOpen, setGuardrailsOpen] = useState(false);
-
-  const categoryCounts = useMemo(() => getExistingOfferCategoryCounts(), []);
   const groupCounts = useMemo(
     () => getExistingOfferGroupCounts(categoryFilter, searchQuery, primaryGroupOnly),
     [categoryFilter, searchQuery, primaryGroupOnly]
   );
 
-  const visibleGroups = useMemo(() => {
-    if (pillarFilter === 'all') return EXISTING_OFFER_GROUPS;
-    return EXISTING_OFFER_GROUPS.filter((g) => g.dcmsPillarId === pillarFilter);
+  const displayedGroups = useMemo(() => {
+    return pillarFilter === 'all'
+      ? PRIORITY_GROUP_ORDER.map((code) => EXISTING_OFFER_GROUPS_BY_CODE[code])
+      : EXISTING_OFFER_GROUPS.filter((g) => g.dcmsPillarId === pillarFilter);
   }, [pillarFilter]);
 
   const hasActiveFilter =
@@ -650,166 +466,78 @@ export const ExistingOfferSection: React.FC<ExistingOfferSectionProps> = ({
     onChangeSearchQuery('');
   };
 
-  const singleSelectedGroupMeta =
-    selectedGroups.length === 1 ? EXISTING_OFFER_GROUPS_BY_CODE[selectedGroups[0]] : null;
-
-  const autoOpenOutreach =
-    outreachOpen ||
-    (hasActiveFilter && filteredVenues.length === 0 && filteredOutreachRecords.length > 0);
-
   return (
-    <div className="space-y-2.5 pt-2 border-t border-slate-200/80">
-      {/* Subtitle & first-pass planning note */}
-      <div className="space-y-0.5">
-        <p className="text-[10.5px] font-semibold text-blue-900">
-          {EXISTING_OFFER_SUBTITLE}
-        </p>
-        <p className="text-[10px] leading-snug text-slate-500">
-          {EXISTING_OFFER_SCOPE_NOTE}
-        </p>
-      </div>
-
-      {/* Filtered counts summary strip */}
-      <div className="grid grid-cols-3 gap-1.5 text-center">
-        <div className="rounded-lg border border-blue-100 bg-blue-50/70 px-1.5 py-1">
-          <div className="font-mono text-xs font-bold tabular-nums text-blue-900">
-            {filteredVenues.length}
-            {hasActiveFilter && (
-              <span className="text-[9.5px] font-normal text-blue-700/75">
-                /{EXISTING_OFFER_VENUES.length}
-              </span>
-            )}
-          </div>
-          <div className="text-[9.5px] font-medium text-blue-800">Mapped venues</div>
-        </div>
-        <div className="rounded-lg border border-blue-100 bg-blue-50/70 px-1.5 py-1">
-          <div className="font-mono text-xs font-bold tabular-nums text-blue-900">
-            {totalFilteredOffers}
-            {hasActiveFilter && (
-              <span className="text-[9.5px] font-normal text-blue-700/75">
-                /{EXISTING_OFFER_RECORDS.length}
-              </span>
-            )}
-          </div>
-          <div className="text-[9.5px] font-medium text-blue-800">Pinned offers</div>
-        </div>
-        <div className="rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-1">
-          <div className="font-mono text-xs font-bold tabular-nums text-slate-800">
-            {filteredOutreachRecords.length}
-            {hasActiveFilter && (
-              <span className="text-[9.5px] font-normal text-slate-500">
-                /{EXISTING_OFFER_OUTREACH_RECORDS.length}
-              </span>
-            )}
-          </div>
-          <div className="text-[9.5px] font-medium text-slate-600">Outreach routes</div>
-        </div>
-      </div>
-
-      {/* Master Matrix Super Offer Groups (G01–G12) slicer */}
-      <div
-        aria-label="Master Matrix Offer Groups slicer"
-        className="rounded-lg border border-slate-200 bg-slate-50/70 p-2 space-y-2"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <div className="text-[10.5px] font-bold text-slate-900">
-              Slice by Offer Group (G01–G12)
-            </div>
-            <div className="text-[9.5px] text-slate-500">
-              {selectedGroups.length === 0
-                ? pillarFilter === 'all'
-                  ? 'All 12 official Master Matrix groups · click to slice'
-                  : `Filtered by DCMS pillar (${visibleGroups.length} groups)`
-                : `${selectedGroups.length} ${selectedGroups.length === 1 ? 'group' : 'groups'} active (${selectedGroups.join(', ')})`}
-            </div>
-          </div>
+    <div className="space-y-3 pt-2.5 border-t border-slate-200/80">
+      {/* 1. Clean 1-line results summary + one-click Clear */}
+      <div className="flex items-center justify-between gap-2 text-[11px] tabular-nums">
+        <div className="min-w-0 text-slate-600 truncate">
+          <span className="font-semibold text-slate-900">{filteredVenues.length}</span>
           {hasActiveFilter && (
+            <span className="text-slate-400">/{EXISTING_OFFER_VENUES.length}</span>
+          )}{' '}
+          venues
+          <span className="mx-1.5 text-slate-300" aria-hidden="true">·</span>
+          <span className="font-semibold text-slate-900">{totalFilteredOffers}</span>
+          {hasActiveFilter && (
+            <span className="text-slate-400">/{EXISTING_OFFER_RECORDS.length}</span>
+          )}{' '}
+          offers
+        </div>
+        {hasActiveFilter && (
+          <button
+            type="button"
+            onClick={handleResetAllFilters}
+            className="inline-flex shrink-0 items-center gap-1 text-[10.5px] font-semibold text-blue-700 hover:text-blue-900 hover:underline cursor-pointer whitespace-nowrap"
+          >
+            <RotateCcw className="h-3 w-3" aria-hidden="true" />
+            <span>Clear filters</span>
+          </button>
+        )}
+      </div>
+
+      {/* 2. Category filter */}
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] font-semibold text-slate-800">
+            Category
+          </span>
+          {selectedGroups.length > 0 && (
             <button
               type="button"
-              onClick={handleResetAllFilters}
-              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-800 cursor-pointer whitespace-nowrap"
+              onClick={() => onChangeSelectedGroups([])}
+              className="text-[10px] font-medium text-blue-700 hover:underline cursor-pointer whitespace-nowrap"
             >
-              <RotateCcw className="h-2.5 w-2.5" aria-hidden="true" />
-              <span>Reset</span>
+              Show all ({selectedGroups.length} selected)
             </button>
           )}
         </div>
 
-        {/* DCMS Annex A Pillar quick filter + primary/cross-cutting switch */}
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-1.5">
-            <label htmlFor="existing-offer-pillar-select" className="sr-only">
-              DCMS Annex A Stakeholder Pillar
-            </label>
-            <select
-              id="existing-offer-pillar-select"
-              value={pillarFilter}
-              onChange={(e) => {
-                const nextPillar = e.target.value as OfferDcmsPillarId | 'all';
-                onChangePillarFilter(nextPillar);
-                if (nextPillar !== 'all' && selectedGroups.length > 0) {
-                  const kept = selectedGroups.filter(
-                    (code) => EXISTING_OFFER_GROUPS_BY_CODE[code].dcmsPillarId === nextPillar
-                  );
-                  if (kept.length !== selectedGroups.length) {
-                    onChangeSelectedGroups(kept);
-                  }
-                }
-              }}
-              className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-[10.5px] font-medium text-slate-800 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
-            >
-              <option value="all">All 5 DCMS Annex A stakeholder pillars</option>
-              {OFFER_DCMS_PILLARS.map((pillar) => (
-                <option key={pillar.id} value={pillar.id}>
-                  {pillar.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <label className="flex items-center justify-between gap-2 text-[10px] text-slate-600 cursor-pointer select-none">
-            <span>Include cross-cutting group links (e.g. SEND at Mahdlo)</span>
-            <input
-              type="checkbox"
-              checked={!primaryGroupOnly}
-              onChange={(e) => onChangePrimaryGroupOnly(!e.target.checked)}
-              className="h-3.5 w-3.5 rounded border-slate-300 text-blue-700 focus:ring-blue-600 cursor-pointer shrink-0"
-            />
-          </label>
-        </div>
-
-        {/* Interactive G01–G12 rows */}
         <div
           role="group"
-          aria-label="Official offer groups G01 to G12"
-          className="divide-y divide-slate-200/70 overflow-hidden rounded-md border border-slate-200 bg-white"
+          aria-label="Filter by category"
+          className="divide-y divide-slate-100 overflow-hidden rounded-lg border border-slate-200/90 bg-white"
         >
-          {visibleGroups.map((group) => {
+          {displayedGroups.map((group) => {
             const isSelected = selectedGroups.includes(group.code);
             const counts = groupCounts[group.code];
-            const isEmpty = counts.totalRecords === 0;
-            const hasOnlyOutreach = counts.pinnedOffers === 0 && counts.outreachCount > 0;
+            const total = counts.totalRecords;
 
             return (
               <button
                 key={group.code}
                 type="button"
                 aria-pressed={isSelected}
-                title={`${group.code}: ${group.name} (${group.supportTier})`}
                 onClick={() => toggleGroup(group.code)}
-                className={`flex w-full items-center justify-between gap-2 px-2 py-1.5 text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-700 ${
+                className={`flex w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-700 ${
                   isSelected
                     ? 'bg-blue-50/90 text-blue-950'
-                    : isEmpty
-                      ? 'bg-white text-slate-500 hover:bg-slate-50'
-                      : 'bg-white text-slate-800 hover:bg-slate-50'
+                    : 'bg-white text-slate-800 hover:bg-slate-50'
                 }`}
               >
-                <span className="flex min-w-0 items-center gap-1.5">
+                <span className="flex min-w-0 items-center gap-2">
                   <span
                     aria-hidden="true"
-                    className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border ${
+                    className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border transition-colors ${
                       isSelected
                         ? 'border-blue-700 bg-blue-700 text-white'
                         : 'border-slate-300 bg-white'
@@ -822,146 +550,36 @@ export const ExistingOfferSection: React.FC<ExistingOfferSectionProps> = ({
                     className="h-2 w-2 shrink-0 rounded-full"
                     style={{ backgroundColor: group.color }}
                   />
-                  <span className="shrink-0 font-mono text-[10px] font-bold text-slate-700">
-                    {group.code}
-                  </span>
-                  <span className="truncate text-[10.5px] font-medium">
+                  <span className="truncate text-[11px] font-medium">
                     {group.shortLabel}
                   </span>
                 </span>
 
-                <span className="flex shrink-0 items-center gap-1 font-mono text-[10px] tabular-nums whitespace-nowrap">
-                  {isEmpty ? (
-                    <span className="text-slate-400">0</span>
-                  ) : hasOnlyOutreach ? (
-                    <span className="text-slate-600" title="Outreach / referral routes only (unpinned)">
-                      {counts.outreachCount} route{counts.outreachCount === 1 ? '' : 's'}
-                    </span>
-                  ) : (
-                    <>
-                      <span
-                        className={`font-semibold ${isSelected ? 'text-blue-900' : 'text-slate-800'}`}
-                        title={`${counts.pinnedVenues} mapped venues · ${counts.pinnedOffers} pinned offers`}
-                      >
-                        {counts.pinnedOffers}
-                      </span>
-                      {counts.outreachCount > 0 && (
-                        <span
-                          className="text-[9.5px] text-slate-500"
-                          title={`${counts.outreachCount} unpinned outreach/referral routes`}
-                        >
-                          +{counts.outreachCount}
-                        </span>
-                      )}
-                    </>
-                  )}
+                <span
+                  className={`shrink-0 font-mono text-[10.5px] tabular-nums whitespace-nowrap ${
+                    isSelected
+                      ? 'font-semibold text-blue-900'
+                      : total === 0
+                        ? 'text-slate-300'
+                        : 'text-slate-500'
+                  }`}
+                >
+                  {total}
                 </span>
               </button>
             );
           })}
         </div>
-
-        {/* Focused Master Matrix scope brief when 1 group is selected */}
-        {singleSelectedGroupMeta && (
-          <div className="rounded-md border border-blue-200/80 bg-white p-2 space-y-1 text-[10px] leading-snug">
-            <div className="flex items-start justify-between gap-2">
-              <div className="font-bold text-slate-900">
-                <span className="font-mono text-blue-800">{singleSelectedGroupMeta.code}</span> ·{' '}
-                {singleSelectedGroupMeta.name}
-              </div>
-            </div>
-            <div className="text-slate-600">
-              <span className="font-semibold text-slate-700">Tier:</span>{' '}
-              {singleSelectedGroupMeta.supportTier} ·{' '}
-              <span className="font-semibold text-slate-700">Youth Matters:</span>{' '}
-              {singleSelectedGroupMeta.youthMattersPillar}
-            </div>
-            <div className="text-slate-600">
-              <span className="font-semibold text-slate-700">Scope:</span>{' '}
-              {singleSelectedGroupMeta.whatToCollate}
-            </div>
-            <div className="text-slate-600">
-              <span className="font-semibold text-slate-700">Oldham sources:</span>{' '}
-              {singleSelectedGroupMeta.whereToPull}
-            </div>
-            {singleSelectedGroupMeta.relatedLayerHint && (
-              <div className="flex items-start gap-1 border-t border-slate-100 pt-1 font-medium text-blue-900">
-                <Info className="mt-0.5 h-3 w-3 shrink-0 text-blue-700" aria-hidden="true" />
-                <span>{singleSelectedGroupMeta.relatedLayerHint}</span>
-              </div>
-            )}
-          </div>
-        )}
       </div>
 
-      {/* Compact category filter + search */}
-      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-        <div>
-          <label
-            htmlFor="existing-offer-category-select"
-            className="block text-[10px] font-semibold text-slate-600 mb-0.5"
-          >
-            Provider type
-          </label>
-          <select
-            id="existing-offer-category-select"
-            value={categoryFilter}
-            onChange={(e) =>
-              onChangeCategoryFilter(e.target.value as ExistingOfferCategory | 'all')
-            }
-            className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-800 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
-          >
-            <option value="all">All types ({EXISTING_OFFER_RECORDS.length})</option>
-            {EXISTING_OFFER_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat} ({categoryCounts[cat]})
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label
-            htmlFor="existing-offer-search"
-            className="block text-[10px] font-semibold text-slate-600 mb-0.5"
-          >
-            Search venues, offers or group
-          </label>
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute left-2 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-400"
-              aria-hidden="true"
-            />
-            <input
-              id="existing-offer-search"
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onChangeSearchQuery(e.target.value)}
-              placeholder="e.g. Mahdlo, G08, SEND, OL1"
-              className="w-full rounded-md border border-slate-300 bg-white py-1 pl-6 pr-6 text-[11px] text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => onChangeSearchQuery('')}
-                aria-label="Clear search"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Selected venue details + co-located activity cards */}
+      {/* 3. Selected venue details + nearby bus/tram departures */}
       {selectedVenueWithOffers && (
         <div
           ref={venueRecordRef}
-          className="rounded-lg border border-blue-300 bg-blue-50/40 p-2.5 space-y-2"
+          className="rounded-lg border border-blue-200 bg-blue-50/40 p-2.5 space-y-2"
         >
           <div className="flex items-start justify-between gap-2">
-            <div className="flex items-start gap-1.5 min-w-0">
+            <div className="flex items-start gap-2 min-w-0">
               <ExistingOfferPinIcon
                 size="sm"
                 selected
@@ -973,19 +591,12 @@ export const ExistingOfferSection: React.FC<ExistingOfferSectionProps> = ({
                 <h3 className="text-xs font-bold leading-snug text-slate-900">
                   {selectedVenueWithOffers.venue.name}
                 </h3>
-                <p className="text-[10.5px] text-slate-600">
+                <p className="text-[10.5px] text-slate-600 tabular-nums">
                   <span className="font-mono font-medium">
                     {selectedVenueWithOffers.venue.postcode}
                   </span>{' '}
                   · {selectedVenueWithOffers.offers.length}{' '}
-                  {selectedVenueWithOffers.offers.length === 1 ? 'published offer' : 'published offers'}{' '}
-                  ·{' '}
-                  <span className="font-mono font-semibold text-blue-800">
-                    {selectedVenueWithOffers.groupCodes.join(', ')}
-                  </span>
-                </p>
-                <p className="text-[9.5px] text-slate-500">
-                  Approximate postcode position (not entrance coordinates)
+                  {selectedVenueWithOffers.offers.length === 1 ? 'activity' : 'activities'}
                 </p>
               </div>
             </div>
@@ -999,18 +610,18 @@ export const ExistingOfferSection: React.FC<ExistingOfferSectionProps> = ({
             </button>
           </div>
 
-          {/* Nearby stops & next scheduled departures at the selected timetable time */}
+          {/* Nearby stops & next scheduled departures */}
           <div
             aria-label="Nearby public transport stops and next scheduled departures"
-            className="rounded-lg border border-sky-200/90 bg-white p-2 space-y-1.5"
+            className="rounded-lg border border-slate-200/90 bg-white p-2 space-y-1.5"
           >
             <div className="flex flex-wrap items-center justify-between gap-1 border-b border-slate-100 pb-1">
-              <div className="inline-flex items-center gap-1 text-[10.5px] font-bold text-slate-900">
+              <div className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-slate-900">
                 <Clock className="h-3 w-3 text-sky-700 shrink-0" aria-hidden="true" />
-                <span>Nearby stops &amp; next departures</span>
+                <span>Nearby bus &amp; tram stops</span>
               </div>
               {departuresTimeLabel && (
-                <span className="font-mono text-[9.5px] font-semibold text-slate-500 tabular-nums">
+                <span className="font-mono text-[9.5px] font-medium text-slate-500 tabular-nums">
                   {departuresTimeLabel}
                 </span>
               )}
@@ -1019,11 +630,11 @@ export const ExistingOfferSection: React.FC<ExistingOfferSectionProps> = ({
             {nearbyDeparturesLoading ? (
               <div className="flex items-center gap-1.5 py-1 text-[10.5px] text-slate-500">
                 <Loader2 className="h-3 w-3 animate-spin shrink-0" aria-hidden="true" />
-                <span>Loading scheduled departures…</span>
+                <span>Loading departures…</span>
               </div>
             ) : nearbyStopDepartures.length === 0 ? (
               <p className="text-[10px] leading-snug text-slate-500">
-                No scheduled departures within walking range in the next 2 hours at this time.
+                No scheduled departures within walking range in the next 2 hours.
               </p>
             ) : (
               <div className="space-y-1.5">
@@ -1032,7 +643,7 @@ export const ExistingOfferSection: React.FC<ExistingOfferSectionProps> = ({
                   return (
                     <div
                       key={group.stop.id}
-                      className="rounded-md border border-slate-100 bg-slate-50/75 px-2 py-1.5 space-y-1"
+                      className="rounded-md bg-slate-50/80 px-2 py-1.5 space-y-1"
                     >
                       <div className="flex items-center justify-between gap-1.5">
                         <button
@@ -1051,7 +662,7 @@ export const ExistingOfferSection: React.FC<ExistingOfferSectionProps> = ({
                           </span>
                         </button>
                         <span className="shrink-0 font-mono text-[9.5px] text-slate-500 tabular-nums whitespace-nowrap">
-                          {group.distanceMeters} m · ~{walkMin} min
+                          {walkMin} min walk
                         </span>
                       </div>
 
@@ -1069,7 +680,7 @@ export const ExistingOfferSection: React.FC<ExistingOfferSectionProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onFilterSimulationToService?.(dep.serviceId)}
-                                title="Follow this service in Timetable simulation"
+                                title="Follow this service on the map"
                                 className="flex min-w-0 items-baseline gap-1.5 text-left hover:underline cursor-pointer"
                               >
                                 <span
@@ -1098,9 +709,6 @@ export const ExistingOfferSection: React.FC<ExistingOfferSectionProps> = ({
                     </div>
                   );
                 })}
-                <p className="text-[9.5px] leading-snug text-slate-500">
-                  Scheduled TfGM timetable times · click a service to follow it in Timetable simulation.
-                </p>
               </div>
             )}
           </div>
@@ -1112,206 +720,6 @@ export const ExistingOfferSection: React.FC<ExistingOfferSectionProps> = ({
           </div>
         </div>
       )}
-
-      {/* Expandable mapped venues list */}
-      <div className="rounded-lg border border-slate-200 bg-white">
-        <button
-          type="button"
-          aria-expanded={venuesListOpen || Boolean(searchQuery.trim())}
-          onClick={() => setVenuesListOpen((prev) => !prev)}
-          className="flex w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left text-[11px] font-semibold text-slate-800 hover:bg-slate-50 rounded-lg cursor-pointer"
-        >
-          <span>Mapped venues ({filteredVenues.length})</span>
-          {venuesListOpen || Boolean(searchQuery.trim()) ? (
-            <ChevronDown className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-          ) : (
-            <ChevronRight className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-          )}
-        </button>
-
-        {(venuesListOpen || Boolean(searchQuery.trim())) && (
-          <div className="border-t border-slate-100 max-h-56 overflow-y-auto divide-y divide-slate-100">
-            {filteredVenues.length === 0 ? (
-              <p className="px-2.5 py-2 text-[10.5px] text-slate-500">
-                No mapped venues match the current group or filter slice.
-              </p>
-            ) : (
-              filteredVenues.map((entry) => {
-                const isSelected =
-                  selectedVenueWithOffers?.venue.venueId === entry.venue.venueId;
-                return (
-                  <button
-                    key={entry.venue.venueId}
-                    type="button"
-                    onClick={() =>
-                      onSelectVenueId(isSelected ? '' : entry.venue.venueId)
-                    }
-                    onMouseEnter={() => onHoverVenueId?.(entry.venue.venueId)}
-                    onMouseLeave={() => onHoverVenueId?.(null)}
-                    aria-pressed={isSelected}
-                    className={`flex w-full items-start justify-between gap-2 px-2.5 py-1.5 text-left transition-colors cursor-pointer ${
-                      isSelected ? 'bg-blue-50' : 'hover:bg-slate-50'
-                    }`}
-                  >
-                    <div className="flex items-start gap-1.5 min-w-0">
-                      <ExistingOfferPinIcon
-                        size="xs"
-                        categories={entry.categories}
-                        selected={isSelected}
-                        className="mt-0.5 shrink-0"
-                      />
-                      <div className="min-w-0">
-                        <div className="text-[11px] font-semibold leading-snug text-slate-900 truncate">
-                          {entry.venue.name}
-                        </div>
-                        <div className="flex flex-wrap items-center gap-x-1.5 text-[10px] text-slate-500">
-                          <span className="font-mono font-semibold text-blue-800">
-                            {entry.groupCodes.join(', ')}
-                          </span>
-                          <span>·</span>
-                          <span className="font-mono">{entry.venue.postcode}</span>
-                          {entry.hasPublicContactPoint && (
-                            <>
-                              <span>·</span>
-                              <span className="font-medium text-amber-800">
-                                Public contact point
-                              </span>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <span className="shrink-0 font-mono text-[10px] font-semibold tabular-nums text-slate-700 whitespace-nowrap">
-                      {entry.offers.length}{' '}
-                      {entry.offers.length === 1 ? 'offer' : 'offers'}
-                    </span>
-                  </button>
-                );
-              })
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* Filtered Outreach and referral routes group (unpinned only) */}
-      <div className="rounded-lg border border-slate-200 bg-slate-50/70">
-        <button
-          type="button"
-          aria-expanded={autoOpenOutreach}
-          onClick={() => setOutreachOpen((prev) => !prev)}
-          className="flex w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left text-[11px] font-semibold text-slate-800 hover:bg-slate-100/70 rounded-lg cursor-pointer"
-        >
-          <div className="min-w-0">
-            <span>
-              Outreach and referral routes ({filteredOutreachRecords.length}
-              {hasActiveFilter ? ` of ${EXISTING_OFFER_OUTREACH_RECORDS.length}` : ''})
-            </span>
-            <p className="text-[9.5px] font-normal text-slate-500">
-              Borough outreach, targeted groups &amp; referral pathways (no map pins)
-            </p>
-          </div>
-          {autoOpenOutreach ? (
-            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
-          ) : (
-            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
-          )}
-        </button>
-
-        {autoOpenOutreach && (
-          <div className="border-t border-slate-200/80 p-2 space-y-2 max-h-64 overflow-y-auto">
-            {filteredOutreachRecords.length === 0 ? (
-              <p className="text-[10.5px] text-slate-500">
-                No unpinned outreach or referral routes match the current slice.
-              </p>
-            ) : (
-              filteredOutreachRecords.map((record) => (
-                <OutreachCard key={record.id} record={record} />
-              ))
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* Collapsible map symbol key */}
-      <div className="rounded-lg border border-slate-200/80 bg-white">
-        <button
-          type="button"
-          aria-expanded={symbolKeyOpen}
-          onClick={() => setSymbolKeyOpen((prev) => !prev)}
-          className="flex w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left text-[10.5px] font-semibold text-slate-700 hover:bg-slate-50 rounded-lg cursor-pointer"
-        >
-          <span>Map pin symbol key</span>
-          {symbolKeyOpen ? (
-            <ChevronDown className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-          ) : (
-            <ChevronRight className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-          )}
-        </button>
-        {symbolKeyOpen && (
-          <div
-            aria-label="Existing offer map symbol key"
-            className="border-t border-slate-100 px-2.5 py-2"
-          >
-            <div className="grid grid-cols-2 gap-x-2 gap-y-1">
-              {OFFER_SYMBOL_GROUPS.map((group) => (
-                <div key={group.id} className="flex items-center gap-1.5 min-w-0">
-                  <ExistingOfferPinIcon size="xs" groupId={group.id} className="shrink-0" />
-                  <span className="truncate text-[10px] font-medium text-slate-700">
-                    {group.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-            <p className="mt-1.5 border-t border-slate-100 pt-1 text-[9.5px] text-slate-500">
-              Corner numbers mark venues with multiple co-located offers.
-            </p>
-          </div>
-        )}
-      </div>
-
-      {/* Collapsible Master Matrix, 1 Dec 2026 Research Notes & BA Scope Guardrails */}
-      <div className="rounded-lg border border-slate-200/80 bg-white">
-        <button
-          type="button"
-          aria-expanded={guardrailsOpen}
-          onClick={() => setGuardrailsOpen((prev) => !prev)}
-          className="flex w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left text-[10.5px] font-semibold text-slate-700 hover:bg-slate-50 rounded-lg cursor-pointer"
-        >
-          <span>Master Matrix, {EXISTING_OFFER_RESEARCH_UPDATE_DATE} notes &amp; guardrails</span>
-          {guardrailsOpen ? (
-            <ChevronDown className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-          ) : (
-            <ChevronRight className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-          )}
-        </button>
-        {guardrailsOpen && (
-          <div className="border-t border-slate-100 px-2.5 py-2 space-y-2 text-[10px] leading-snug text-slate-600 max-h-72 overflow-y-auto">
-            <p className="text-[9.5px] font-medium text-slate-500">
-              Grounded in {EXISTING_OFFER_MASTER_MATRIX_SOURCE}.
-            </p>
-            <div className="space-y-1.5 border-b border-slate-100 pb-2">
-              <div className="text-[10px] font-bold text-slate-900">
-                Research update &amp; interpretation notes ({EXISTING_OFFER_RESEARCH_UPDATE_DATE})
-              </div>
-              {EXISTING_OFFER_RESEARCH_NOTES.map((note) => (
-                <div key={note.id}>
-                  <div className="font-semibold text-slate-800">{note.topic}</div>
-                  <p>{note.detail}</p>
-                </div>
-              ))}
-            </div>
-            <div className="space-y-1.5">
-              <div className="text-[10px] font-bold text-slate-900">BA scope guardrails</div>
-              {EXISTING_OFFER_BA_GUARDRAILS.map((rule) => (
-                <div key={rule.id}>
-                  <div className="font-semibold text-slate-800">{rule.title}</div>
-                  <p>{rule.detail}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
     </div>
   );
 };

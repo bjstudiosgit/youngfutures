@@ -22,6 +22,9 @@ import {
   Building2,
   Layers,
   SlidersHorizontal,
+  FileSpreadsheet,
+  Download,
+  FileText,
 } from 'lucide-react';
 import {
   OLDHAM_CENTER,
@@ -365,7 +368,11 @@ import {
   type FaithHistoricalDistrictId,
   type FaithHistoricalDistrictSummary,
 } from '../lib/faithBuildingsMetrics';
-import { FaithBuildingsOverlay } from './FaithBuildingsComponents';
+import type { MappedFaithBuilding } from '../data/oldhamFaithBuildingsData';
+import {
+  FaithBuildingsOverlay,
+  filterMappedFaithBuildings,
+} from './FaithBuildingsComponents';
 import { EarlyHelpCscOverlay } from './EarlyHelpCscOverlay';
 import { NeetOverlay } from './NeetOverlay';
 import {
@@ -873,8 +880,8 @@ const WardChoroplethLayer: React.FC<WardChoroplethLayerProps> = ({
 
       const fillColor = wardColorsByCode[ward.wardCode] ?? '#fef0d9';
 
-      // Crisp dark slate-teal outlines over ALL choropleths (including light peach Population wards)
-      const baseStrokeColor = '#0f3d44';
+      // Crisp dark slate-teal outlines over choropleths (deep forest green for Parks & Open Spaces)
+      const baseStrokeColor = shadingMode === 'parksOpenSpace' ? '#14532d' : '#0f3d44';
       const baseStrokeOpacity =
         shadingMode === 'districts'
           ? wardsVisible
@@ -906,13 +913,19 @@ const WardChoroplethLayer: React.FC<WardChoroplethLayerProps> = ({
               : isHovered
                 ? 0.62
                 : 0.44
-            : isSelected
-              ? 0.84
-              : isHovered
-                ? 0.8
-                : shadingMode === 'deprivation'
-                  ? 0.68
-                  : 0.66,
+            : shadingMode === 'parksOpenSpace'
+              ? isSelected
+                ? 0.88
+                : isHovered
+                  ? 0.84
+                  : 0.72
+              : isSelected
+                ? 0.84
+                : isHovered
+                  ? 0.8
+                  : shadingMode === 'deprivation'
+                    ? 0.68
+                    : 0.66,
         strokeColor: isSelected ? '#0f172a' : isHovered ? '#0f172a' : baseStrokeColor,
         strokeOpacity: isSelected ? 0.98 : isHovered ? 0.98 : baseStrokeOpacity,
         strokeWeight: isSelected ? 3.2 : isHovered ? 2.8 : baseStrokeWeight,
@@ -1218,11 +1231,15 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
   const mapCameraRef = useRef<MapCameraHandle | null>(null);
   const [methodologyOpen, setMethodologyOpen] = useState<boolean>(false);
   const [dataCoverageOpen, setDataCoverageOpen] = useState<boolean>(false);
+  const [stakeholderPackOpen, setStakeholderPackOpen] = useState<boolean>(false);
   const [enabledCoverageOverlays, setEnabledCoverageOverlays] = useState<Record<string, boolean>>({});
   const [hoveredParkSite, setHoveredParkSite] = useState<OldhamParkSite | null>(null);
   const [selectedParkSiteId, setSelectedParkSiteId] = useState<string>('');
   const [hoveredLibrary, setHoveredLibrary] = useState<OldhamLibraryBranch | null>(null);
   const [selectedLibraryId, setSelectedLibraryId] = useState<string>('');
+  const [hoveredFaithBuilding, setHoveredFaithBuilding] =
+    useState<MappedFaithBuilding | null>(null);
+  const [selectedFaithBuildingId, setSelectedFaithBuildingId] = useState<string>('');
   const [hoveredFaithDistrict, setHoveredFaithDistrict] =
     useState<FaithHistoricalDistrictSummary | null>(null);
   const [lastActivatedFillLayer, setLastActivatedFillLayer] = useState<
@@ -3257,6 +3274,10 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
 
   const handleToggleFaithBuildingsVisible = useCallback((next: boolean) => {
     setHoveredFaithDistrict(null);
+    if (!next) {
+      setHoveredFaithBuilding(null);
+      setSelectedFaithBuildingId('');
+    }
     setPrefs((prev) => ({ ...prev, faithBuildingsVisible: next }));
   }, []);
 
@@ -3277,6 +3298,17 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     setHoveredFaithDistrict(null);
     setPrefs((prev) => ({ ...prev, faithBuildingsShowBadges: next }));
   }, []);
+
+  const handleFocusFaithBuilding = useCallback(
+    (site: MappedFaithBuilding) => {
+      setSelectedFaithBuildingId(site.id);
+      setHoveredFaithBuilding(site);
+      setSelectedWardCode(site.wardCode);
+      mapCameraRef.current?.focusPosition({ lat: site.lat, lng: site.lng }, 15);
+      openPanelOnTab('data');
+    },
+    [openPanelOnTab]
+  );
 
   const handleFocusFaithHistoricalDistrict = useCallback(
     (summary: FaithHistoricalDistrictSummary) => {
@@ -5430,12 +5462,16 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
       rows.push(buildLibrariesHoverRow(areaLibs, filteredLibraries.length));
     }
 
-    // 3j. Faith buildings (Sept 2010 Oldham Infrastructure Study · 148 historical leads)
+    // 3j. Faith buildings (mapped places of worship across Oldham)
     if (faithBuildingsVisible) {
-      const faithDist = distRec ? distRec.district : wardRec?.district ?? null;
-      if (faithDist) {
-        rows.push(buildFaithBuildingsHoverRow(faithDist));
-      }
+      const filteredFaith = filterMappedFaithBuildings({
+        category: faithBuildingsCategory,
+        historicalDistrict: faithBuildingsHistoricalDistrict,
+      });
+      const areaFaith = filteredFaith.filter(
+        (site) => areaWardCodes.has(site.wardCode) || areaWardNames.has(site.wardName)
+      );
+      rows.push(buildFaithBuildingsHoverRow(areaFaith, filteredFaith.length));
     }
 
     // 4. Children in low-income families (DWP FYE 2025)
@@ -5993,6 +6029,8 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     librariesVisible,
     filteredLibraries,
     faithBuildingsVisible,
+    faithBuildingsCategory,
+    faithBuildingsHistoricalDistrict,
     lowIncomeVisible,
     lowIncomeDistrictSummariesByName,
     lowIncomeWardSummariesByCode,
@@ -6725,12 +6763,23 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
           onSelectLibrary={handleFocusLibrary}
         />
 
-        {/* Faith buildings: 2010 historical district count badges (148 unverified historical leads · Sept 2010 Oldham Infrastructure Study) */}
+        {/* Faith buildings: individual street-level places of worship plotted across Oldham */}
         <FaithBuildingsOverlay
-          visible={faithBuildingsVisible && faithBuildingsShowBadges}
-          selectedCategory={faithBuildingsCategory}
+          visible={faithBuildingsVisible}
+          showBadges={faithBuildingsShowBadges}
+          category={faithBuildingsCategory}
           selectedHistoricalDistrict={faithBuildingsHistoricalDistrict}
-          onSelectHistoricalDistrict={handleChangeFaithBuildingsHistoricalDistrict}
+          selectedSiteId={selectedFaithBuildingId}
+          hoveredSiteId={hoveredFaithBuilding?.id ?? null}
+          onSelectSite={handleFocusFaithBuilding}
+          onHoverSite={setHoveredFaithBuilding}
+          onSelectHistoricalDistrict={(summary) => {
+            if (faithBuildingsHistoricalDistrict === summary.historicalDistrict) {
+              handleChangeFaithBuildingsHistoricalDistrict('all');
+            } else {
+              handleFocusFaithHistoricalDistrict(summary);
+            }
+          }}
           onHoverHistoricalDistrict={setHoveredFaithDistrict}
         />
 
@@ -7660,65 +7709,57 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         />
       </Map>
 
-      {/* Top-left Basemap Switcher: Map | Satellite | Clear (strips Google POI/place clutter) */}
-      <div
-        role="group"
-        aria-label="Map background style"
-        className="pointer-events-auto absolute left-2.5 top-2.5 z-20 inline-flex overflow-hidden rounded-lg border border-slate-200/95 bg-white/98 text-[11px] font-semibold shadow-md backdrop-blur-sm md:left-3 md:text-xs"
-      >
-        {(
-          [
-            { id: 'map', label: 'Map', title: 'Standard Google Map with civic landmarks' },
-            { id: 'satellite', label: 'Satellite', title: 'Aerial satellite imagery' },
-            {
-              id: 'clean',
-              label: 'Clear',
-              title: 'Clean Oldham map only — hides all Google place icons, transit badges, and text labels',
-            },
-          ] as const
-        ).map((item, idx) => {
-          const active = basemapMode === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={active}
-              title={item.title}
-              onClick={() => handleChangeBasemapMode(item.id)}
-              className={`min-h-[36px] px-2.5 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-teal-700 cursor-pointer md:min-h-0 md:px-3 ${
-                idx > 0 ? 'border-l border-slate-200' : ''
-              } ${
-                active
-                  ? item.id === 'clean'
-                    ? 'bg-teal-700 text-white'
-                    : 'bg-slate-900 text-white'
-                  : 'text-slate-700 hover:bg-slate-100'
-              }`}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Floating text-only map title positioned cleanly at bottom right (clear of Google Maps controls, attribution & mobile dock) */}
-      {!accessPickPointMode && !outsideNotice && (
-        <div
-          className={`pointer-events-none absolute z-20 ${
-            asylumVisible ? 'hidden md:flex' : 'flex'
-          } bottom-[76px] right-2.5 left-2.5 items-center justify-end md:bottom-6 md:left-auto md:right-14`}
+      {/* Top-left Oldham Young Futures label & Basemap Switcher: Map | Satellite | Clear */}
+      <div className="pointer-events-none absolute left-2.5 right-14 top-2.5 z-20 flex flex-wrap items-center gap-2 md:left-3 md:right-auto">
+        <h1
+          className={`text-sm font-bold tracking-tight whitespace-nowrap md:text-[15.5px] ${
+            basemapMode === 'satellite'
+              ? 'text-white [text-shadow:0_1px_4px_rgba(15,23,42,0.92),0_0_12px_rgba(15,23,42,0.7)]'
+              : 'text-slate-900 [text-shadow:0_0_8px_rgba(255,255,255,0.98),0_1px_2px_rgba(255,255,255,0.96)]'
+          }`}
         >
-          <h1
-            className={`truncate text-right text-[12px] font-bold tracking-tight whitespace-nowrap sm:text-[13px] md:text-[14.5px] lg:text-[15.5px] ${
-              basemapMode === 'satellite'
-                ? 'text-white [text-shadow:0_1px_4px_rgba(15,23,42,0.92),0_0_12px_rgba(15,23,42,0.7)]'
-                : 'text-slate-900 [text-shadow:0_0_8px_rgba(255,255,255,0.98),0_1px_2px_rgba(255,255,255,0.96)]'
-            }`}
-          >
-            Oldham Council - Transformation Team - Bradley.Smith@oldham.gov.uk
-          </h1>
+          Oldham Young Futures
+        </h1>
+        <div
+          role="group"
+          aria-label="Map background style"
+          className="pointer-events-auto inline-flex overflow-hidden rounded-lg border border-slate-200/95 bg-white/98 text-[11px] font-semibold shadow-md backdrop-blur-sm md:text-xs"
+        >
+          {(
+            [
+              { id: 'map', label: 'Map', title: 'Standard Google Map with civic landmarks' },
+              { id: 'satellite', label: 'Satellite', title: 'Aerial satellite imagery' },
+              {
+                id: 'clean',
+                label: 'Clear',
+                title: 'Clean Oldham map only — hides all Google place icons, transit badges, and text labels',
+              },
+            ] as const
+          ).map((item, idx) => {
+            const active = basemapMode === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={active}
+                title={item.title}
+                onClick={() => handleChangeBasemapMode(item.id)}
+                className={`min-h-[36px] px-2.5 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-teal-700 cursor-pointer md:min-h-0 md:px-3 ${
+                  idx > 0 ? 'border-l border-slate-200' : ''
+                } ${
+                  active
+                    ? item.id === 'clean'
+                      ? 'bg-teal-700 text-white'
+                      : 'bg-slate-900 text-white'
+                    : 'text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
         </div>
-      )}
+      </div>
 
       {/* Slim mobile-only Asylum total strip when no sheet is open (never overlaps panels) */}
       {asylumVisible && !panelOpen && !dataCoverageOpen && !methodologyOpen && !accessPickPointMode && (
@@ -7937,6 +7978,9 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         onChangeFaithBuildingsHistoricalDistrict={handleChangeFaithBuildingsHistoricalDistrict}
         faithBuildingsShowBadges={faithBuildingsShowBadges}
         onToggleFaithBuildingsShowBadges={handleToggleFaithBuildingsShowBadges}
+        selectedFaithBuildingId={selectedFaithBuildingId}
+        onFocusFaithBuilding={handleFocusFaithBuilding}
+        onHoverFaithBuilding={setHoveredFaithBuilding}
         onFocusFaithHistoricalDistrict={handleFocusFaithHistoricalDistrict}
         onHoverFaithHistoricalDistrict={setHoveredFaithDistrict}
         lowIncomeVisible={lowIncomeVisible}
@@ -8351,49 +8395,81 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
 
       {/* Hover inspector is mounted cleanly down the right-hand stack below */}
 
-      {/* Mobile-only tap-to-dismiss backdrop when Data coverage or Sources sheet is open */}
-      {(dataCoverageOpen || methodologyOpen) && (
+      {/* Mobile-only tap-to-dismiss backdrop when Data coverage, Stakeholder Matrix, or Sources sheet is open */}
+      {(dataCoverageOpen || methodologyOpen || stakeholderPackOpen) && (
         <div
           aria-hidden="true"
           onClick={() => {
             setDataCoverageOpen(false);
             setMethodologyOpen(false);
+            setStakeholderPackOpen(false);
           }}
           className="fixed inset-0 z-30 bg-slate-900/30 backdrop-blur-[1px] md:hidden"
         />
       )}
 
-      {/* Top-right floating stack on desktop (md:); mobile opens Coverage & Sources as clean bottom sheets */}
-      <div className="pointer-events-none absolute top-2.5 right-14 z-20 flex flex-col items-end gap-2">
-        <div className="pointer-events-auto flex flex-col items-end">
-          {/* Desktop-only utility trigger buttons (mobile uses the bottom dock) */}
-          <div className="hidden flex-wrap items-center justify-end gap-2 md:flex">
+      {/* Bottom-left compact utility bar on desktop (md:, aligned strictly to the 356px left panel width); mobile opens Coverage & Sources as clean bottom sheets */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-start md:inset-x-auto md:bottom-7 md:left-3 md:w-[356px]">
+        <div className="pointer-events-auto flex w-full flex-col items-start md:flex-col-reverse">
+          {/* Desktop-only compact utility trigger bar (mobile uses the bottom dock) */}
+          <div className="hidden w-full grid-cols-3 overflow-hidden rounded-xl border border-slate-200/90 bg-white/95 shadow-md backdrop-blur-sm md:grid">
+            <button
+              type="button"
+              aria-expanded={stakeholderPackOpen}
+              aria-label="Toggle Data export downloads"
+              title="Data export (Excel · CSV · Reports)"
+              onClick={() => {
+                setStakeholderPackOpen((prev) => {
+                  const next = !prev;
+                  if (next) {
+                    setDataCoverageOpen(false);
+                    setMethodologyOpen(false);
+                  }
+                  return next;
+                });
+              }}
+              className={`flex items-center justify-center gap-1.5 px-2 py-2 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-teal-700 cursor-pointer ${
+                stakeholderPackOpen
+                  ? 'bg-teal-50 text-teal-900'
+                  : 'text-slate-800 hover:bg-slate-50'
+              }`}
+            >
+              <Download className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
+              <span className="truncate">Export</span>
+              {stakeholderPackOpen ? (
+                <ChevronDown className="h-3 w-3 shrink-0 text-slate-500" aria-hidden="true" />
+              ) : (
+                <ChevronUp className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
+              )}
+            </button>
+
             <button
               type="button"
               aria-expanded={dataCoverageOpen}
               aria-label="Toggle Data coverage"
+              title="Data coverage (Availability & data gaps)"
               onClick={() => {
                 setDataCoverageOpen((prev) => {
                   const next = !prev;
-                  if (next) setMethodologyOpen(false);
+                  if (next) {
+                    setMethodologyOpen(false);
+                    setStakeholderPackOpen(false);
+                  }
                   return next;
                 });
               }}
-              className="flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2 text-left text-slate-900 shadow-md backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 cursor-pointer"
+              className={`flex items-center justify-center gap-1.5 border-l border-slate-200/80 px-2 py-2 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-teal-700 cursor-pointer ${
+                dataCoverageOpen
+                  ? 'bg-teal-50 text-teal-900'
+                  : 'text-slate-800 hover:bg-slate-50'
+              }`}
             >
               <Database className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
-              <div className="leading-tight">
-                <div className="text-xs font-bold tracking-tight text-slate-900 whitespace-nowrap">
-                  Data coverage
-                </div>
-                <div className="text-[10px] text-slate-500 whitespace-nowrap">
-                  Availability &amp; data gaps
-                </div>
-              </div>
+              <span className="truncate">Coverage</span>
               {dataCoverageOpen ? (
-                <ChevronUp className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
+                <ChevronDown className="h-3 w-3 shrink-0 text-slate-500" aria-hidden="true" />
               ) : (
-                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
+                <ChevronUp className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
               )}
             </button>
 
@@ -8401,36 +8477,143 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
               type="button"
               aria-expanded={methodologyOpen}
               aria-label="Toggle Sources and methodology"
+              title="Sources & methodology (ONS · Census 2021 · DWP · DfE · TfGM)"
               onClick={() => {
                 setMethodologyOpen((prev) => {
                   const next = !prev;
-                  if (next) setDataCoverageOpen(false);
+                  if (next) {
+                    setDataCoverageOpen(false);
+                    setStakeholderPackOpen(false);
+                  }
                   return next;
                 });
               }}
-              className="flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2 text-left text-slate-900 shadow-md backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 cursor-pointer"
+              className={`flex items-center justify-center gap-1.5 border-l border-slate-200/80 px-2 py-2 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-teal-700 cursor-pointer ${
+                methodologyOpen
+                  ? 'bg-teal-50 text-teal-900'
+                  : 'text-slate-800 hover:bg-slate-50'
+              }`}
             >
               <Info className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
-              <div className="leading-tight">
-                <div className="text-xs font-bold tracking-tight text-slate-900 whitespace-nowrap">
-                  Sources &amp; methodology
-                </div>
-                <div className="text-[10px] text-slate-500 whitespace-nowrap">
-                  ONS · Census 2021 · DWP · DfE · TfGM
-                </div>
-              </div>
+              <span className="truncate">Sources</span>
               {methodologyOpen ? (
-                <ChevronUp className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
+                <ChevronDown className="h-3 w-3 shrink-0 text-slate-500" aria-hidden="true" />
               ) : (
-                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
+                <ChevronUp className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
               )}
             </button>
           </div>
 
+          {stakeholderPackOpen && (
+            <section
+              aria-label="Oldham Young Futures Data Export Downloads"
+              className="fixed inset-x-0 bottom-0 z-40 flex max-h-[78dvh] flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white shadow-2xl md:static md:mb-2 md:w-full md:max-h-[calc(100vh-8rem)] md:rounded-xl md:border md:border-slate-200/95 md:bg-white/98 md:shadow-lg md:backdrop-blur-sm"
+            >
+              <div className="shrink-0 border-b border-slate-100 px-3.5 pb-2 pt-2.5 md:px-3.5 md:pb-2 md:pt-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-sm font-bold text-slate-900 md:text-xs">
+                      Data export
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      185 directory offers · 280 consolidated rows · 173 providers · 815 source records
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setStakeholderPackOpen(false)}
+                    aria-label="Close Data export downloads"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer md:h-auto md:w-auto md:p-1 md:text-slate-400"
+                  >
+                    <X className="h-4 w-4 md:h-3.5 md:w-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2 overflow-y-auto p-3.5 md:p-3">
+                <a
+                  href="/stakeholder-engagement/Oldham%20Young%20Futures%20-%20Existing%20Offer%20and%20Stakeholder%20Matrix.xlsx"
+                  download="Oldham Young Futures - Existing Offer and Stakeholder Matrix.xlsx"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-[#1B365D]/20 bg-[#1B365D]/5 px-3 py-2.5 text-left transition-colors hover:bg-[#1B365D]/10"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <FileSpreadsheet className="h-4 w-4 shrink-0 text-[#1B365D]" />
+                    <div className="leading-tight">
+                      <div className="text-xs font-bold text-[#1B365D]">
+                        Existing Offer Workbook (.xlsx)
+                      </div>
+                      <div className="text-[10px] text-slate-600">
+                        13 tabs · 16 themes · 5 districts · 20 wards · live formulas
+                      </div>
+                    </div>
+                  </div>
+                  <Download className="h-3.5 w-3.5 shrink-0 text-[#1B365D]" />
+                </a>
+
+                <a
+                  href="/stakeholder-engagement/Oldham%20Young%20Futures%20-%20Existing%20Offer%20Master%20Matrix.csv"
+                  download="Oldham Young Futures - Existing Offer Master Matrix.csv"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left transition-colors hover:bg-slate-50"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Database className="h-3.5 w-3.5 shrink-0 text-teal-700" />
+                    <div className="leading-tight">
+                      <div className="text-xs font-semibold text-slate-900">
+                        Consolidated Master Matrix (.csv)
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        Machine-readable UTF-8 export (280 rows × 37 columns)
+                      </div>
+                    </div>
+                  </div>
+                  <Download className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                </a>
+
+                <a
+                  href="/stakeholder-engagement/Oldham%20Young%20Futures%20-%20Data%20Extraction%20and%20Reconciliation%20Report.md"
+                  download="Oldham Young Futures - Data Extraction and Reconciliation Report.md"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left transition-colors hover:bg-slate-50"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <FileText className="h-3.5 w-3.5 shrink-0 text-teal-700" />
+                    <div className="leading-tight">
+                      <div className="text-xs font-semibold text-slate-900">
+                        Data Extraction &amp; Reconciliation Report (.md)
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        Full audit totals, deduplication log &amp; theme/ward tables
+                      </div>
+                    </div>
+                  </div>
+                  <Download className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                </a>
+
+                <a
+                  href="/stakeholder-engagement/Oldham%20Young%20Futures%20-%20Missing%20Information%20Summary%20for%20Stakeholder%20Engagement.md"
+                  download="Oldham Young Futures - Missing Information Summary for Stakeholder Engagement.md"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left transition-colors hover:bg-slate-50"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <FileText className="h-3.5 w-3.5 shrink-0 text-amber-700" />
+                    <div className="leading-tight">
+                      <div className="text-xs font-semibold text-slate-900">
+                        Missing Information Summary (.md)
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        Workshop briefing on unconfirmed fields &amp; priority checks
+                      </div>
+                    </div>
+                  </div>
+                  <Download className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                </a>
+              </div>
+            </section>
+          )}
+
           {dataCoverageOpen && (
             <section
               aria-label="Data coverage across borough, district, and ward levels"
-              className="fixed inset-x-0 bottom-0 z-40 flex max-h-[78dvh] flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white shadow-2xl md:static md:mt-1.5 md:w-[min(23rem,calc(100vw-1.5rem))] md:max-h-[calc(100vh-8rem)] md:rounded-xl md:border md:border-slate-200/95 md:bg-white/98 md:shadow-lg md:backdrop-blur-sm"
+              className="fixed inset-x-0 bottom-0 z-40 flex max-h-[78dvh] flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white shadow-2xl md:static md:mb-2 md:w-full md:max-h-[calc(100vh-8rem)] md:rounded-xl md:border md:border-slate-200/95 md:bg-white/98 md:shadow-lg md:backdrop-blur-sm"
             >
               <div className="shrink-0 border-b border-slate-100 px-3.5 pb-2 pt-2 md:px-3 md:pb-1.5 md:pt-3">
                 <div
@@ -8476,7 +8659,7 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
           {methodologyOpen && (
             <section
               aria-label="Sources and methodology details"
-              className="fixed inset-x-0 bottom-0 z-40 flex max-h-[78dvh] flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white text-[11px] leading-relaxed text-slate-600 shadow-2xl md:static md:mt-1.5 md:w-[min(22rem,calc(100vw-1.5rem))] md:max-h-[calc(100vh-8rem)] md:rounded-xl md:border md:border-slate-200/95 md:bg-white/98 md:text-[10.5px] md:shadow-lg md:backdrop-blur-sm"
+              className="fixed inset-x-0 bottom-0 z-40 flex max-h-[78dvh] flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white text-[11px] leading-relaxed text-slate-600 shadow-2xl md:static md:mb-2 md:w-full md:max-h-[calc(100vh-8rem)] md:rounded-xl md:border md:border-slate-200/95 md:bg-white/98 md:text-[10.5px] md:shadow-lg md:backdrop-blur-sm"
             >
               <div className="shrink-0 border-b border-slate-100 px-3.5 pb-2 pt-2 md:px-3 md:pb-1.5 md:pt-3">
                 <div
@@ -8887,7 +9070,10 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
             </section>
           )}
         </div>
+      </div>
 
+      {/* Top-right floating stack on desktop (md:) for Asylum summary & hover inspector */}
+      <div className="pointer-events-none absolute top-2.5 right-14 z-20 flex flex-col items-end gap-2">
         {/* Fixed top-right Asylum support borough total card on desktop (mobile uses slim top bar) */}
         {asylumVisible && (
           <div
@@ -8943,6 +9129,7 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
             hoveredAsylumVenue={hoveredVenue}
             hoveredParkSite={hoveredParkSite}
             hoveredLibrary={hoveredLibrary}
+            hoveredFaithBuilding={faithBuildingsVisible ? hoveredFaithBuilding : null}
             hoveredFaithDistrict={faithBuildingsVisible ? hoveredFaithDistrict : null}
             hoveredParticipationSite={hoveredParticipationSite}
             hoveredApprenticeshipAnchor={hoveredApprenticeshipAnchor}
@@ -8955,7 +9142,7 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
       </div>
 
       {/* Mobile-only thumb-zone bottom navigation dock (hidden when any sheet is open) */}
-      {!panelOpen && !dataCoverageOpen && !methodologyOpen && (
+      {!panelOpen && !dataCoverageOpen && !methodologyOpen && !stakeholderPackOpen && (
         <nav
           aria-label="Mobile map controls"
           className="pointer-events-auto fixed inset-x-2 bottom-5 z-20 grid grid-cols-4 overflow-hidden rounded-2xl border border-slate-200/95 bg-white/95 shadow-lg backdrop-blur-md md:hidden"

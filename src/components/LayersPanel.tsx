@@ -72,7 +72,6 @@ import { formatConfirmedCount } from '../data/dataCoverage';
 import { PopulationByDeprivationCard } from './PopulationByDeprivationCard';
 import { VenuePinIcon, VenueServiceRecordCard } from './VenueServiceRecordCard';
 import {
-  EXISTING_OFFER_SUBTITLE,
   type ExistingOfferCategory,
   type ExistingOfferVenueWithOffers,
   type OfferDcmsPillarId,
@@ -239,16 +238,19 @@ import {
   LibrariesLegend,
 } from './LibrariesComponents';
 import {
-  FAITH_BUILDINGS_PACK_META,
-  filterFaithBuildings,
   type FaithCategoryId,
   type FaithHistoricalDistrictId,
   type FaithHistoricalDistrictSummary,
 } from '../lib/faithBuildingsMetrics';
 import {
+  MAPPED_FAITH_BUILDINGS_SUMMARY,
+  type MappedFaithBuilding,
+} from '../data/oldhamFaithBuildingsData';
+import {
   FaithBuildingsDetailCard,
   FaithBuildingsFilterControls,
   FaithBuildingsLegend,
+  filterMappedFaithBuildings,
 } from './FaithBuildingsComponents';
 import {
   EthnicityDetailCard,
@@ -518,7 +520,7 @@ export interface LayersPanelProps {
   filteredLibraries: OldhamLibraryBranch[];
   selectedLibraryId: string;
   onFocusLibrary: (branch: OldhamLibraryBranch) => void;
-  /** Faith buildings (148 historical leads from 2010 Oldham Infrastructure Study; current use & address unverified) */
+  /** Faith buildings (mapped places of worship across Oldham) */
   faithBuildingsVisible: boolean;
   onToggleFaithBuildingsVisible: (next: boolean) => void;
   faithBuildingsCategory: FaithCategoryId;
@@ -527,6 +529,9 @@ export interface LayersPanelProps {
   onChangeFaithBuildingsHistoricalDistrict: (next: FaithHistoricalDistrictId | 'all') => void;
   faithBuildingsShowBadges: boolean;
   onToggleFaithBuildingsShowBadges: (next: boolean) => void;
+  selectedFaithBuildingId?: string;
+  onFocusFaithBuilding?: (site: MappedFaithBuilding) => void;
+  onHoverFaithBuilding?: (site: MappedFaithBuilding | null) => void;
   onFocusFaithHistoricalDistrict: (summary: FaithHistoricalDistrictSummary) => void;
   onHoverFaithHistoricalDistrict?: (summary: FaithHistoricalDistrictSummary | null) => void;
   lowIncomeVisible: boolean;
@@ -1052,6 +1057,9 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   onChangeFaithBuildingsHistoricalDistrict,
   faithBuildingsShowBadges,
   onToggleFaithBuildingsShowBadges,
+  selectedFaithBuildingId,
+  onFocusFaithBuilding,
+  onHoverFaithBuilding,
   onFocusFaithHistoricalDistrict,
   onHoverFaithHistoricalDistrict,
   lowIncomeVisible,
@@ -1574,7 +1582,7 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   const educationCategoryCounts = useMemo(() => getEducationCategoryCounts(), []);
   const filteredFaithBuildingsCount = useMemo(
     () =>
-      filterFaithBuildings({
+      filterMappedFaithBuildings({
         category: faithBuildingsCategory,
         historicalDistrict: faithBuildingsHistoricalDistrict,
       }).length,
@@ -2133,8 +2141,8 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
         aria-label="Oldham map layers, filters, legends, and area details"
         className={
           isOpen
-            ? 'fixed inset-x-0 bottom-0 z-40 flex max-h-[78dvh] flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white text-slate-900 shadow-2xl md:pointer-events-none md:absolute md:inset-x-auto md:bottom-6 md:left-3 md:top-14 md:z-20 md:max-h-none md:w-[356px] md:justify-start md:gap-2.5 md:overflow-visible md:rounded-none md:border-t-0 md:bg-transparent md:shadow-none'
-            : 'pointer-events-none hidden md:absolute md:bottom-6 md:left-3 md:top-14 md:z-20 md:flex md:w-[356px] md:flex-col md:justify-start md:gap-2.5'
+            ? 'fixed inset-x-0 bottom-0 z-40 flex max-h-[78dvh] flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white text-slate-900 shadow-2xl md:pointer-events-none md:absolute md:inset-x-auto md:bottom-[70px] md:left-3 md:top-14 md:z-20 md:max-h-none md:w-[356px] md:justify-start md:gap-2.5 md:overflow-visible md:rounded-none md:border-t-0 md:bg-transparent md:shadow-none'
+            : 'pointer-events-none hidden md:absolute md:bottom-[70px] md:left-3 md:top-14 md:z-20 md:flex md:w-[356px] md:flex-col md:justify-start md:gap-2.5'
         }
       >
         {/* Collapsed desktop bar (mobile uses the bottom dock) */}
@@ -2292,16 +2300,52 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     publicTransportAccessVisible ? 'md:max-h-[58vh]' : 'md:max-h-[42vh]'
                   }`}
                 >
-                <div className="bg-slate-50/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                  Boundaries
-                </div>
-
-                {/* 1. Wards */}
-                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                {/* 1. Oldham Districts */}
+                <div className="flex items-center gap-2.5 px-3 py-2 transition-colors hover:bg-slate-50/80">
                   <span
                     aria-hidden="true"
                     className="flex h-5 w-5 shrink-0 items-center justify-center"
-                    title="20 official ONS ward boundaries on map"
+                    title="Oldham Districts on map"
+                  >
+                    <svg viewBox="0 0 20 16" className="h-4 w-4" fill="none">
+                      <rect x="1.5" y="1.5" width="7.5" height="6" rx="1" fill={DISTRICT_SHADE_COLORS.North.fill} stroke="#1e293b" strokeWidth="0.7" />
+                      <rect x="11" y="1.5" width="7.5" height="6" rx="1" fill={DISTRICT_SHADE_COLORS.East.fill} stroke="#1e293b" strokeWidth="0.7" />
+                      <rect x="1.5" y="8.8" width="5" height="5.7" rx="1" fill={DISTRICT_SHADE_COLORS.West.fill} stroke="#1e293b" strokeWidth="0.7" />
+                      <rect x="7.5" y="8.8" width="5" height="5.7" rx="1" fill={DISTRICT_SHADE_COLORS.Central.fill} stroke="#1e293b" strokeWidth="0.7" />
+                      <rect x="13.5" y="8.8" width="5" height="5.7" rx="1" fill={DISTRICT_SHADE_COLORS.South.fill} stroke="#1e293b" strokeWidth="0.7" />
+                    </svg>
+                  </span>
+                  <label
+                    htmlFor="layer-toggle-districts"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">Oldham Districts</div>
+                  </label>
+                  <button
+                    id="layer-toggle-districts"
+                    type="button"
+                    role="switch"
+                    aria-checked={districtsVisible}
+                    aria-label="Toggle Oldham Districts 5-shade layer visibility"
+                    onClick={() => onToggleDistrictsVisible(!districtsVisible)}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 cursor-pointer ${
+                      districtsVisible ? 'bg-teal-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        districtsVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 1b. Oldham Wards */}
+                <div className="flex items-center gap-2.5 px-3 py-2 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center"
+                    title="Oldham Wards on map"
                   >
                     <svg
                       viewBox="0 0 20 16"
@@ -2318,17 +2362,14 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     htmlFor="layer-toggle-wards"
                     className="min-w-0 flex-1 cursor-pointer leading-tight"
                   >
-                    <div className="text-xs font-semibold text-slate-900 truncate">Wards</div>
-                    <div className="text-[10px] text-slate-500 truncate">
-                      20 official ONS ward boundaries
-                    </div>
+                    <div className="text-xs font-semibold text-slate-900 truncate">Oldham Wards</div>
                   </label>
                   <button
                     id="layer-toggle-wards"
                     type="button"
                     role="switch"
                     aria-checked={wardsVisible}
-                    aria-label="Toggle Wards boundary layer visibility"
+                    aria-label="Toggle Oldham Wards boundary layer visibility"
                     onClick={() => onToggleWardsVisible(!wardsVisible)}
                     className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 cursor-pointer ${
                       wardsVisible ? 'bg-teal-700' : 'bg-slate-300'
@@ -2342,44 +2383,279 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                   </button>
                 </div>
 
-                {/* 1b. Districts (directly underneath Wards: North, East, South, West, Central in distinct shades) */}
-                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                <div className="bg-slate-50/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Existing Youth Offer
+                </div>
+
+                {/* 1c. Existing Youth Offer */}
+                <div className={`flex items-center gap-2.5 px-3 transition-colors hover:bg-slate-50/80 ${existingOfferVisible ? 'py-1.5' : 'py-2'}`}>
                   <span
                     aria-hidden="true"
                     className="flex h-5 w-5 shrink-0 items-center justify-center"
-                    title="5 Oldham districts shaded in distinct colours: North, East, South, West, Central"
+                    title="Existing Youth Offer public venue pins on map"
                   >
-                    <svg viewBox="0 0 20 16" className="h-4 w-4" fill="none">
-                      <rect x="1.5" y="1.5" width="7.5" height="6" rx="1" fill={DISTRICT_SHADE_COLORS.North.fill} stroke="#1e293b" strokeWidth="0.7" />
-                      <rect x="11" y="1.5" width="7.5" height="6" rx="1" fill={DISTRICT_SHADE_COLORS.East.fill} stroke="#1e293b" strokeWidth="0.7" />
-                      <rect x="1.5" y="8.8" width="5" height="5.7" rx="1" fill={DISTRICT_SHADE_COLORS.West.fill} stroke="#1e293b" strokeWidth="0.7" />
-                      <rect x="7.5" y="8.8" width="5" height="5.7" rx="1" fill={DISTRICT_SHADE_COLORS.Central.fill} stroke="#1e293b" strokeWidth="0.7" />
-                      <rect x="13.5" y="8.8" width="5" height="5.7" rx="1" fill={DISTRICT_SHADE_COLORS.South.fill} stroke="#1e293b" strokeWidth="0.7" />
-                    </svg>
+                    <ExistingOfferPinIcon size="sm" />
                   </span>
                   <label
-                    htmlFor="layer-toggle-districts"
+                    htmlFor="layer-toggle-existing-offer"
                     className="min-w-0 flex-1 cursor-pointer leading-tight"
                   >
-                    <div className="text-xs font-semibold text-slate-900 truncate">Districts</div>
-                    <div className="text-[10px] text-slate-500 truncate">
-                      North · East · South · West · Central
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      Existing Youth Offer
                     </div>
+                    {existingOfferVisible && (
+                      <div className="text-[10px] text-slate-500 truncate">
+                        {existingOfferSelectedGroups.length > 0
+                          ? `${existingOfferSelectedGroups.join(', ')} · ${filteredExistingOfferVenues.length} venues · ${totalFilteredOffers} offers`
+                          : `${filteredExistingOfferVenues.length} venues · ${totalFilteredOffers} offers`}
+                      </div>
+                    )}
                   </label>
                   <button
-                    id="layer-toggle-districts"
+                    id="layer-toggle-existing-offer"
                     type="button"
                     role="switch"
-                    aria-checked={districtsVisible}
-                    aria-label="Toggle Districts 5-shade layer visibility"
-                    onClick={() => onToggleDistrictsVisible(!districtsVisible)}
-                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 cursor-pointer ${
-                      districtsVisible ? 'bg-teal-700' : 'bg-slate-300'
+                    aria-checked={existingOfferVisible}
+                    aria-label="Toggle Existing Youth Offer layer visibility"
+                    onClick={() => {
+                      const next = !existingOfferVisible;
+                      onToggleExistingOfferVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 cursor-pointer ${
+                      existingOfferVisible ? 'bg-blue-600' : 'bg-slate-300'
                     }`}
                   >
                     <span
                       className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                        districtsVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                        existingOfferVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 1c-ii. Activity access gap map (independent 4-state 250 m map overlay) */}
+                <div className="flex items-center gap-2.5 px-3 py-2 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="grid h-5 w-5 shrink-0 grid-cols-2 grid-rows-2 overflow-hidden rounded-xs border border-slate-400/50"
+                    title="Activity access gap map: 4-state outward & return public transport coverage across Oldham"
+                  >
+                    <span className="bg-emerald-600" />
+                    <span className="bg-amber-500" />
+                    <span className="bg-rose-600" />
+                    <span className="bg-slate-400" />
+                  </span>
+                  <label
+                    htmlFor="layer-toggle-activity-gap-map"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      Activity access gap map
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-activity-gap-map"
+                    type="button"
+                    role="switch"
+                    aria-checked={activityGapMapVisible}
+                    aria-label="Toggle Activity access gap map overlay visibility"
+                    onClick={() => {
+                      const next = !activityGapMapVisible;
+                      onToggleActivityGapMapVisible(next);
+                      if (next) {
+                        setDataCollapsed(false);
+                        setActivityGapMapOpen(true);
+                      }
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 cursor-pointer ${
+                      activityGapMapVisible ? 'bg-emerald-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        activityGapMapVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                <div className="bg-slate-50/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Community Assets
+                </div>
+
+                {/* 1d. Oldham Libraries */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-700 text-white"
+                    title="Oldham Libraries"
+                  >
+                    <BookOpen className="h-3 w-3" />
+                  </span>
+                  <label
+                    htmlFor="layer-toggle-oldham-libraries"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      Libraries
+                    </div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
+                      {filteredLibraries.length} {filteredLibraries.length === 1 ? 'library' : 'libraries'}
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-oldham-libraries"
+                    type="button"
+                    role="switch"
+                    aria-checked={librariesVisible}
+                    aria-label="Toggle Oldham Libraries layer visibility"
+                    onClick={() => {
+                      const next = !librariesVisible;
+                      onToggleLibrariesVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 cursor-pointer ${
+                      librariesVisible ? 'bg-indigo-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        librariesVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 1e. Faith buildings */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-700 text-white"
+                    title="Faith buildings plotted across Oldham"
+                  >
+                    <Landmark className="h-3 w-3" />
+                  </span>
+                  <label
+                    htmlFor="layer-toggle-faith-buildings"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      Faith buildings
+                    </div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
+                      {MAPPED_FAITH_BUILDINGS_SUMMARY.christian} Christian · {MAPPED_FAITH_BUILDINGS_SUMMARY.muslim} Muslim · {MAPPED_FAITH_BUILDINGS_SUMMARY.hindu} Hindu
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-faith-buildings"
+                    type="button"
+                    role="switch"
+                    aria-checked={faithBuildingsVisible}
+                    aria-label="Toggle Faith buildings layer visibility"
+                    onClick={() => {
+                      const next = !faithBuildingsVisible;
+                      onToggleFaithBuildingsVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 cursor-pointer ${
+                      faithBuildingsVisible ? 'bg-amber-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        faithBuildingsVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 1f. Parks & Open Spaces (Oldham Open Space Study 2022 + Green Infrastructure) */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"
+                    title="Oldham Open Space Study 2022 ward shading + 59 mapped parks & 116 public playgrounds"
+                  >
+                    <Trees className="h-3 w-3" />
+                  </span>
+                  <label
+                    htmlFor="layer-toggle-parks-open-space"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      Parks &amp; Open Spaces
+                    </div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
+                      {parksSummaryMeta}
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-parks-open-space"
+                    type="button"
+                    role="switch"
+                    aria-checked={parksOpenSpaceVisible}
+                    aria-label="Toggle Parks and Open Spaces layer visibility"
+                    onClick={() => {
+                      const next = !parksOpenSpaceVisible;
+                      onToggleParksOpenSpaceVisible(next);
+                      if (next) setDataCollapsed(false);
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 cursor-pointer ${
+                      parksOpenSpaceVisible ? 'bg-emerald-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        parksOpenSpaceVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 1g. Health services (verified public NHS & commissioned services) */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-700 text-white"
+                    title="Verified public health services (GP surgeries, health centres, CAMHS, sexual health & recovery)"
+                  >
+                    <HealthCategoryGlyph category="gp_surgery" className="h-3 w-3" />
+                  </span>
+                  <label
+                    htmlFor="layer-toggle-health-services"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      Health services
+                    </div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
+                      {healthServicesVisible
+                        ? `${filteredHealthVenues.length} venues · ${totalFilteredHealthServices} clinics · ${filteredNonMappedHealthServices.length} outreach/digital`
+                        : `${HEALTH_SUMMARY.verifiedMappedVenues} verified venues · ${HEALTH_SUMMARY.verifiedPatientFacingServices} clinics · ${HEALTH_SERVICES_CHECKED_DATE}`}
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-health-services"
+                    type="button"
+                    role="switch"
+                    aria-checked={healthServicesVisible}
+                    aria-label="Toggle Health services layer visibility"
+                    onClick={() => {
+                      const next = !healthServicesVisible;
+                      onToggleHealthServicesVisible(next);
+                      if (next) {
+                        setDataCollapsed(false);
+                        setHealthServicesOpen(true);
+                      }
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 cursor-pointer ${
+                      healthServicesVisible ? 'bg-sky-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        healthServicesVisible ? 'translate-x-4.5' : 'translate-x-0.5'
                       }`}
                     />
                   </button>
@@ -3522,340 +3798,6 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                 </div>
 
                 <div className="bg-slate-50/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                  Existing Youth Offer
-                </div>
-
-                {/* 8. Existing offer */}
-                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-5 w-5 shrink-0 items-center justify-center"
-                    title="Existing offer public venue pins on map"
-                  >
-                    <ExistingOfferPinIcon size="sm" />
-                  </span>
-                  <label
-                    htmlFor="layer-toggle-existing-offer"
-                    className="min-w-0 flex-1 cursor-pointer leading-tight"
-                  >
-                    <div className="text-xs font-semibold text-slate-900 truncate">
-                      Existing offer
-                    </div>
-                    <div className="text-[10px] text-slate-500 truncate">
-                      {existingOfferVisible
-                        ? existingOfferSelectedGroups.length > 0
-                          ? `${existingOfferSelectedGroups.join(', ')} · ${filteredExistingOfferVenues.length} venues · ${totalFilteredOffers} offers`
-                          : `${filteredExistingOfferVenues.length} venues · ${totalFilteredOffers} offers · ${filteredExistingOfferOutreach.length} routes`
-                        : EXISTING_OFFER_SUBTITLE}
-                    </div>
-                  </label>
-                  <button
-                    id="layer-toggle-existing-offer"
-                    type="button"
-                    role="switch"
-                    aria-checked={existingOfferVisible}
-                    aria-label="Toggle Existing offer layer visibility"
-                    onClick={() => {
-                      const next = !existingOfferVisible;
-                      onToggleExistingOfferVisible(next);
-                      if (next) setDataCollapsed(false);
-                    }}
-                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 cursor-pointer ${
-                      existingOfferVisible ? 'bg-blue-600' : 'bg-slate-300'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                        existingOfferVisible ? 'translate-x-4.5' : 'translate-x-0.5'
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                {/* 8a-ii. Weekly activities & sessions (timetable, filters & single-session return travel) */}
-                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white"
-                    title="Weekly activities & sessions: verified timetables, filters and per-session return travel check"
-                  >
-                    <Calendar className="h-3 w-3" />
-                  </span>
-                  <label
-                    htmlFor="layer-toggle-activities-weekly"
-                    className="min-w-0 flex-1 cursor-pointer leading-tight"
-                  >
-                    <div className="text-xs font-semibold text-slate-900 truncate">
-                      Weekly activities &amp; sessions
-                    </div>
-                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
-                      {`${ACTIVITIES_SUMMARY.distinctVenues} venues · ${ACTIVITIES_SUMMARY.confirmedTimedActivities} timed + ${ACTIVITIES_SUMMARY.unconfirmedOrWithheldActivities} unconf. · return check`}
-                    </div>
-                  </label>
-                  <button
-                    id="layer-toggle-activities-weekly"
-                    type="button"
-                    role="switch"
-                    aria-checked={activitiesAccessVisible}
-                    aria-label="Toggle Weekly activities and sessions visibility"
-                    onClick={() => {
-                      const next = !activitiesAccessVisible;
-                      onToggleActivitiesAccessVisible(next);
-                      if (next) {
-                        setDataCollapsed(false);
-                        setActivitiesAccessOpen(true);
-                      }
-                    }}
-                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 cursor-pointer ${
-                      activitiesAccessVisible ? 'bg-emerald-700' : 'bg-slate-300'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                        activitiesAccessVisible ? 'translate-x-4.5' : 'translate-x-0.5'
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                {/* 8a-iii. Activity access gap map (independent 4-state 250 m map overlay) */}
-                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
-                  <span
-                    aria-hidden="true"
-                    className="grid h-5 w-5 shrink-0 grid-cols-2 grid-rows-2 overflow-hidden rounded-xs border border-slate-400/50"
-                    title="Activity access gap map: 4-state outward & return public transport coverage across Oldham"
-                  >
-                    <span className="bg-emerald-600" />
-                    <span className="bg-amber-500" />
-                    <span className="bg-rose-600" />
-                    <span className="bg-slate-400" />
-                  </span>
-                  <label
-                    htmlFor="layer-toggle-activity-gap-map"
-                    className="min-w-0 flex-1 cursor-pointer leading-tight"
-                  >
-                    <div className="text-xs font-semibold text-slate-900 truncate">
-                      Activity access gap map
-                    </div>
-                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
-                      {activityGapMapVisible
-                        ? `250 m overlay · ${activitiesAccessProps.selectedDate} · ≤${activitiesAccessProps.maxTravelMin}m each way`
-                        : '4-state outward & return travel gap map'}
-                    </div>
-                  </label>
-                  <button
-                    id="layer-toggle-activity-gap-map"
-                    type="button"
-                    role="switch"
-                    aria-checked={activityGapMapVisible}
-                    aria-label="Toggle Activity access gap map overlay visibility"
-                    onClick={() => {
-                      const next = !activityGapMapVisible;
-                      onToggleActivityGapMapVisible(next);
-                      if (next) {
-                        setDataCollapsed(false);
-                        setActivityGapMapOpen(true);
-                      }
-                    }}
-                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 cursor-pointer ${
-                      activityGapMapVisible ? 'bg-emerald-700' : 'bg-slate-300'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                        activityGapMapVisible ? 'translate-x-4.5' : 'translate-x-0.5'
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                <div className="bg-slate-50/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                  Community and Neighbourhood Assets
-                </div>
-
-                {/* 9c. Oldham Libraries (Central Library + 11 district branches · HLA Dec 2026) */}
-                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-700 text-white"
-                    title="Oldham Libraries: Central Library + 11 district branches with postcodes, hours, accessibility & youth activities"
-                  >
-                    <BookOpen className="h-3 w-3" />
-                  </span>
-                  <label
-                    htmlFor="layer-toggle-oldham-libraries"
-                    className="min-w-0 flex-1 cursor-pointer leading-tight"
-                  >
-                    <div className="text-xs font-semibold text-slate-900 truncate">
-                      Libraries
-                    </div>
-                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
-                      Central + 11 branches · {filteredLibraries.length}/{OLDHAM_LIBRARIES_DATA.totalBranches} shown · HLA
-                    </div>
-                  </label>
-                  <button
-                    id="layer-toggle-oldham-libraries"
-                    type="button"
-                    role="switch"
-                    aria-checked={librariesVisible}
-                    aria-label="Toggle Oldham Libraries layer visibility"
-                    onClick={() => {
-                      const next = !librariesVisible;
-                      onToggleLibrariesVisible(next);
-                      if (next) setDataCollapsed(false);
-                    }}
-                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 cursor-pointer ${
-                      librariesVisible ? 'bg-indigo-700' : 'bg-slate-300'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                        librariesVisible ? 'translate-x-4.5' : 'translate-x-0.5'
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                {/* 9d. Faith buildings (148 historical leads from Sep 2010 Oldham Infrastructure Study; current use & address unverified) */}
-                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-700 text-white"
-                    title="Faith buildings: 148 historical leads (112 Christian, 34 Muslim, 2 Hindu) across 6 historical 2010 districts · current use and address unverified"
-                  >
-                    <Landmark className="h-3 w-3" />
-                  </span>
-                  <label
-                    htmlFor="layer-toggle-faith-buildings"
-                    className="min-w-0 flex-1 cursor-pointer leading-tight"
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-semibold text-slate-900 truncate">
-                        Faith buildings
-                      </span>
-                      <span className="shrink-0 rounded bg-amber-100 px-1 py-0.2 text-[9px] font-semibold text-amber-900">
-                        2010 leads
-                      </span>
-                    </div>
-                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
-                      {filteredFaithBuildingsCount}/{FAITH_BUILDINGS_PACK_META.totalRecords} historical leads · 112 Christian · 34 Muslim · 2 Hindu
-                    </div>
-                  </label>
-                  <button
-                    id="layer-toggle-faith-buildings"
-                    type="button"
-                    role="switch"
-                    aria-checked={faithBuildingsVisible}
-                    aria-label="Toggle Faith buildings layer visibility"
-                    onClick={() => {
-                      const next = !faithBuildingsVisible;
-                      onToggleFaithBuildingsVisible(next);
-                      if (next) setDataCollapsed(false);
-                    }}
-                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 cursor-pointer ${
-                      faithBuildingsVisible ? 'bg-amber-700' : 'bg-slate-300'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                        faithBuildingsVisible ? 'translate-x-4.5' : 'translate-x-0.5'
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                {/* 9b. Parks & Open Spaces (Oldham Open Space Study 2022 + Green Infrastructure) */}
-                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"
-                    title="Oldham Open Space Study 2022 ward shading + 59 mapped parks & 116 public playgrounds"
-                  >
-                    <Trees className="h-3 w-3" />
-                  </span>
-                  <label
-                    htmlFor="layer-toggle-parks-open-space"
-                    className="min-w-0 flex-1 cursor-pointer leading-tight"
-                  >
-                    <div className="text-xs font-semibold text-slate-900 truncate">
-                      Parks &amp; Open Spaces
-                    </div>
-                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
-                      {parksSummaryMeta}
-                    </div>
-                  </label>
-                  <button
-                    id="layer-toggle-parks-open-space"
-                    type="button"
-                    role="switch"
-                    aria-checked={parksOpenSpaceVisible}
-                    aria-label="Toggle Parks and Open Spaces layer visibility"
-                    onClick={() => {
-                      const next = !parksOpenSpaceVisible;
-                      onToggleParksOpenSpaceVisible(next);
-                      if (next) setDataCollapsed(false);
-                    }}
-                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 cursor-pointer ${
-                      parksOpenSpaceVisible ? 'bg-emerald-700' : 'bg-slate-300'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                        parksOpenSpaceVisible ? 'translate-x-4.5' : 'translate-x-0.5'
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                {/* 8b. Health services (verified public NHS & commissioned services) */}
-                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-700 text-white"
-                    title="Verified public health services (GP surgeries, health centres, CAMHS, sexual health & recovery)"
-                  >
-                    <HealthCategoryGlyph category="gp_surgery" className="h-3 w-3" />
-                  </span>
-                  <label
-                    htmlFor="layer-toggle-health-services"
-                    className="min-w-0 flex-1 cursor-pointer leading-tight"
-                  >
-                    <div className="text-xs font-semibold text-slate-900 truncate">
-                      Health services
-                    </div>
-                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
-                      {healthServicesVisible
-                        ? `${filteredHealthVenues.length} venues · ${totalFilteredHealthServices} clinics · ${filteredNonMappedHealthServices.length} outreach/digital`
-                        : `${HEALTH_SUMMARY.verifiedMappedVenues} verified venues · ${HEALTH_SUMMARY.verifiedPatientFacingServices} clinics · ${HEALTH_SERVICES_CHECKED_DATE}`}
-                    </div>
-                  </label>
-                  <button
-                    id="layer-toggle-health-services"
-                    type="button"
-                    role="switch"
-                    aria-checked={healthServicesVisible}
-                    aria-label="Toggle Health services layer visibility"
-                    onClick={() => {
-                      const next = !healthServicesVisible;
-                      onToggleHealthServicesVisible(next);
-                      if (next) {
-                        setDataCollapsed(false);
-                        setHealthServicesOpen(true);
-                      }
-                    }}
-                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 cursor-pointer ${
-                      healthServicesVisible ? 'bg-sky-700' : 'bg-slate-300'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                        healthServicesVisible ? 'translate-x-4.5' : 'translate-x-0.5'
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                <div className="bg-slate-50/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   Education &amp; Schools
                 </div>
 
@@ -4393,6 +4335,52 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     <span
                       className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
                         timetableSimVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 17. Weekly activities & sessions (timetable, filters & single-session return travel) */}
+                <div className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-slate-50/80">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white"
+                    title="Weekly activities & sessions: verified timetables, filters and per-session return travel check"
+                  >
+                    <Calendar className="h-3 w-3" />
+                  </span>
+                  <label
+                    htmlFor="layer-toggle-activities-weekly"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      Weekly activities &amp; sessions
+                    </div>
+                    <div className="text-[10px] text-slate-500 truncate tabular-nums">
+                      {`${ACTIVITIES_SUMMARY.distinctVenues} venues · ${ACTIVITIES_SUMMARY.confirmedTimedActivities} timed + ${ACTIVITIES_SUMMARY.unconfirmedOrWithheldActivities} unconf. · return check`}
+                    </div>
+                  </label>
+                  <button
+                    id="layer-toggle-activities-weekly"
+                    type="button"
+                    role="switch"
+                    aria-checked={activitiesAccessVisible}
+                    aria-label="Toggle Weekly activities and sessions visibility"
+                    onClick={() => {
+                      const next = !activitiesAccessVisible;
+                      onToggleActivitiesAccessVisible(next);
+                      if (next) {
+                        setDataCollapsed(false);
+                        setActivitiesAccessOpen(true);
+                      }
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 cursor-pointer ${
+                      activitiesAccessVisible ? 'bg-emerald-700' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        activitiesAccessVisible ? 'translate-x-4.5' : 'translate-x-0.5'
                       }`}
                     />
                   </button>
@@ -5262,7 +5250,7 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                         className="flex w-full items-center justify-between gap-2 text-left cursor-pointer"
                       >
                         <span className="text-[11px] font-bold tracking-tight text-slate-900">
-                          Faith buildings · 148 historical leads (2010-09)
+                          Faith buildings · {MAPPED_FAITH_BUILDINGS_SUMMARY.total} mapped venues
                         </span>
                         <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-amber-800">
                           <span>{faithBuildingsSettingsOpen ? 'Hide' : 'Show'}</span>
@@ -5275,13 +5263,12 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                       </button>
                       {faithBuildingsSettingsOpen && (
                         <FaithBuildingsFilterControls
-                          selectedCategory={faithBuildingsCategory}
+                          category={faithBuildingsCategory}
                           onChangeCategory={onChangeFaithBuildingsCategory}
-                          selectedHistoricalDistrict={faithBuildingsHistoricalDistrict}
+                          historicalDistrict={faithBuildingsHistoricalDistrict}
                           onChangeHistoricalDistrict={onChangeFaithBuildingsHistoricalDistrict}
-                          showDistrictBadges={faithBuildingsShowBadges}
-                          onToggleShowDistrictBadges={onToggleFaithBuildingsShowBadges}
-                          filteredCount={filteredFaithBuildingsCount}
+                          showBadges={faithBuildingsShowBadges}
+                          onToggleShowBadges={onToggleFaithBuildingsShowBadges}
                         />
                       )}
                     </section>
@@ -7010,14 +6997,16 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
               />
             )}
 
-            {/* 4b-xi. Faith Buildings (2010 Infrastructure Study historical leads directory) */}
+            {/* 4b-xi. Faith Buildings directory */}
             {faithBuildingsVisible && (
               <FaithBuildingsDetailCard
-                selectedCategory={faithBuildingsCategory}
+                category={faithBuildingsCategory}
                 onChangeCategory={onChangeFaithBuildingsCategory}
-                selectedHistoricalDistrict={faithBuildingsHistoricalDistrict}
+                historicalDistrict={faithBuildingsHistoricalDistrict}
                 onChangeHistoricalDistrict={onChangeFaithBuildingsHistoricalDistrict}
-                selectedCurrentDistrict={selectedDistrict}
+                selectedSiteId={selectedFaithBuildingId}
+                onFocusSite={onFocusFaithBuilding}
+                onHoverSite={onHoverFaithBuilding}
                 onFocusHistoricalDistrict={onFocusFaithHistoricalDistrict}
                 onHoverHistoricalDistrict={onHoverFaithHistoricalDistrict}
               />
@@ -7371,7 +7360,7 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                 >
                   <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-bold tracking-tight text-slate-900">
                     <ExistingOfferPinIcon size="sm" className="shrink-0" />
-                    <span className="truncate">Existing offer</span>
+                    <span className="truncate">Existing Youth Offer</span>
                   </span>
                   <span className="inline-flex shrink-0 items-center gap-1 text-[10.5px] font-medium text-blue-800">
                     <span>{existingOfferOpen ? 'Hide' : 'Show'}</span>
@@ -8264,7 +8253,12 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
               )}
 
               {/* Faith buildings Legend */}
-              {faithBuildingsVisible && <FaithBuildingsLegend />}
+              {faithBuildingsVisible && (
+                <FaithBuildingsLegend
+                  category={faithBuildingsCategory}
+                  filteredCount={filteredFaithBuildingsCount}
+                />
+              )}
 
               {/* Children in low-income families (DWP FYE 2025) Legend */}
               {lowIncomeVisible && (

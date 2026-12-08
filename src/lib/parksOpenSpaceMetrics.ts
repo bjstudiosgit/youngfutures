@@ -86,8 +86,27 @@ export const PARK_PIN_FILTER_OPTIONS: readonly { id: ParkPinFilter; label: strin
   { id: 'skate_youth', label: 'Skateparks' },
 ] as const;
 
-export const PARKS_SEQ_COLORS = ['#dcfce7', '#86efac', '#22c55e', '#15803d', '#14532d'] as const;
-export const PARKS_DIV_COLORS = ['#be123c', '#fda4af', '#e2e8f0', '#6ee7b7', '#047857'] as const;
+// 6-step botanical green ramp (pale spring-leaf → vibrant meadow → lush emerald → deep woodland → pine forest)
+// Calibrated for strong luminance separation over the Google Maps basemap and colourblind accessibility.
+export const PARKS_GREEN_RAMP_6 = [
+  '#e4f5cc',
+  '#b4e38c',
+  '#6cc96e',
+  '#2ea043',
+  '#167437',
+  '#064021',
+] as const;
+
+export const PARKS_GREEN_RAMP_5 = [
+  '#e4f5cc',
+  '#a9df85',
+  '#52ba62',
+  '#1d833d',
+  '#064021',
+] as const;
+
+export const PARKS_SEQ_COLORS = PARKS_GREEN_RAMP_6;
+export const PARKS_DIV_COLORS = PARKS_GREEN_RAMP_6;
 
 export interface ParksOpenSpaceAreaSummary {
   id: string;
@@ -314,30 +333,76 @@ export function buildParksChoroplethScale(
   metric: OpenSpaceMetricMode,
   typology: OpenSpaceTypologyId
 ): ChoroplethScale {
-  const useDiverging = metric === 'surplus' && OPEN_SPACE_TYPOLOGY_MAP[typology].hasStandard;
-  const palette = useDiverging ? PARKS_DIV_COLORS : PARKS_SEQ_COLORS;
-  const finite = values.filter((v) => Number.isFinite(v));
-  const min = finite.length ? Math.min(...finite) : 0;
-  const max = finite.length ? Math.max(...finite) : 0;
+  const isSurplusMode = metric === 'surplus' && OPEN_SPACE_TYPOLOGY_MAP[typology].hasStandard;
+  const finite = values.filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
+  const palette: readonly string[] =
+    finite.length <= 5 ? PARKS_GREEN_RAMP_5 : PARKS_GREEN_RAMP_6;
+  const nBins = palette.length;
+
+  const min = finite.length ? finite[0] : 0;
+  const max = finite.length ? finite[finite.length - 1] : 0;
   const range = max - min;
-  const step = range / palette.length;
 
   const fmt = (v: number) => {
     if (metric === 'count') return Math.round(v).toLocaleString('en-GB');
-    if (useDiverging) return `${v > 0 ? '+' : ''}${v.toFixed(2)}`;
+    if (isSurplusMode) return `${v > 0 ? '+' : ''}${v.toFixed(2)}`;
     return v.toFixed(2);
   };
 
+  // Quantile cut-points prevent extreme rural outliers (e.g. Saddleworth) from crushing
+  // urban wards into a single flat shade, ensuring clear green variation across all 20 wards.
+  const quantileAt = (p: number): number => {
+    if (finite.length === 0) return 0;
+    if (finite.length === 1) return finite[0];
+    const pos = p * (finite.length - 1);
+    const lo = Math.floor(pos);
+    const hi = Math.ceil(pos);
+    const frac = pos - lo;
+    return finite[lo] + (finite[hi] - finite[lo]) * frac;
+  };
+
+  const breaks: number[] = [];
+  for (let i = 0; i <= nBins; i++) {
+    if (i === 0) {
+      breaks.push(min);
+    } else if (i === nBins) {
+      breaks.push(max);
+    } else if (range <= 0) {
+      breaks.push(min);
+    } else {
+      breaks.push(quantileAt(i / nBins));
+    }
+  }
+
+  // If heavy ties collapse any interior quantile tick to the same formatted label, fall back to clean equal steps
+  const formattedBreaks = breaks.map((b) => fmt(b));
+  const hasDuplicateBreak = formattedBreaks.some((lbl, idx) => idx > 0 && lbl === formattedBreaks[idx - 1]);
+  if (range > 0 && hasDuplicateBreak) {
+    const step = range / nBins;
+    for (let i = 1; i < nBins; i++) {
+      breaks[i] = min + step * i;
+    }
+  }
+
   const bins = palette.map((color, idx) => {
-    const binMin = min + step * idx;
-    const binMax = idx === palette.length - 1 ? max : min + step * (idx + 1);
-    return { min: binMin, max: binMax, color, label: `${fmt(binMin)} – ${fmt(binMax)}` };
+    const binMin = breaks[idx];
+    const binMax = breaks[idx + 1];
+    return {
+      min: binMin,
+      max: binMax,
+      color,
+      label: `${fmt(binMin)} to ${fmt(binMax)}`,
+    };
   });
 
   const getColor = (value: number): string => {
-    if (!Number.isFinite(value) || range <= 0) return palette[2];
-    const normalized = Math.max(0, Math.min(0.999999, (value - min) / range));
-    return palette[Math.floor(normalized * palette.length)];
+    if (!Number.isFinite(value) || range <= 0) return palette[Math.floor(nBins / 2)];
+    for (let i = 0; i < nBins - 1; i++) {
+      if (value <= bins[i].max) {
+        return bins[i].color;
+      }
+    }
+    return bins[nBins - 1].color;
   };
 
   return { min, max, bins, getColor };

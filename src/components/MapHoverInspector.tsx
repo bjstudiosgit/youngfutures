@@ -106,9 +106,14 @@ import {
 } from '../lib/obesityMetrics';
 import type { CamhsServiceSite } from '../lib/camhsMetrics';
 import {
-  getHistoricalFaithSummaryForCurrentDistrict,
   type FaithHistoricalDistrictSummary,
 } from '../lib/faithBuildingsMetrics';
+import {
+  MAPPED_FAITH_BUILDINGS,
+  MAPPED_FAITH_BUILDINGS_SUMMARY,
+  type MappedFaithBuilding,
+} from '../data/oldhamFaithBuildingsData';
+import { FAITH_CATEGORY_STYLES } from './FaithBuildingsComponents';
 import { EducationPinIcon } from './EducationPlacesSection';
 import { ExistingOfferPinIcon } from './ExistingOfferSection';
 import { VenuePinIcon } from './VenueServiceRecordCard';
@@ -188,6 +193,7 @@ export interface MapHoverInspectorProps {
   hoveredApprenticeshipAnchor?: ApprenticeshipAnchorSite | null;
   hoveredDestinationHub?: boolean;
   hoveredCamhsSite?: CamhsServiceSite | null;
+  hoveredFaithBuilding?: MappedFaithBuilding | null;
   hoveredFaithDistrict?: FaithHistoricalDistrictSummary | null;
   hoveredObesityOutlier?: ObesityWardOutlier | null;
   hoveredObesityHub?: ObesityHubSite | null;
@@ -420,6 +426,7 @@ export const MapHoverInspector: React.FC<MapHoverInspectorProps> = ({
   hoveredApprenticeshipAnchor,
   hoveredDestinationHub,
   hoveredCamhsSite,
+  hoveredFaithBuilding,
   hoveredFaithDistrict,
   hoveredObesityOutlier,
   hoveredObesityHub,
@@ -1123,7 +1130,65 @@ export const MapHoverInspector: React.FC<MapHoverInspectorProps> = ({
     );
   }
 
-  // 7c-bis. Faith buildings 2010 historical district badge hover
+  // 7c-bis. Individual Faith building pin hover
+  if (hoveredFaithBuilding) {
+    const style = FAITH_CATEGORY_STYLES[hoveredFaithBuilding.faithCategory];
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker={`Hover preview · Faith building · ${hoveredFaithBuilding.faithCategory}`}
+        title={hoveredFaithBuilding.name}
+        subtitle={[
+          hoveredFaithBuilding.road,
+          hoveredFaithBuilding.postcode,
+          hoveredFaithBuilding.wardName,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+        swatchHex={style.hex}
+        col2Label="Detail"
+        col3Label="Area"
+        footerHint="Click pin to focus and inspect in Data & filters"
+      >
+        <InspectorTableRow
+          row={{
+            id: 'faith-site-category',
+            label: 'Faith tradition',
+            context: hoveredFaithBuilding.denomination
+              ? `Denomination: ${hoveredFaithBuilding.denomination}`
+              : 'Place of worship',
+            countValue: hoveredFaithBuilding.faithCategory,
+            pctValue: hoveredFaithBuilding.district,
+            pctSub: 'district',
+            pctColorClass:
+              hoveredFaithBuilding.faithCategory === 'Muslim'
+                ? 'text-teal-800'
+                : hoveredFaithBuilding.faithCategory === 'Hindu'
+                  ? 'text-violet-800'
+                  : 'text-amber-800',
+            swatchHex: style.hex,
+          }}
+        />
+        <InspectorTableRow
+          row={{
+            id: 'faith-site-location',
+            label: 'Location',
+            context: [hoveredFaithBuilding.road, hoveredFaithBuilding.suburb]
+              .filter(Boolean)
+              .join(', ') || hoveredFaithBuilding.wardName,
+            countValue: hoveredFaithBuilding.postcode ?? '—',
+            pctValue: hoveredFaithBuilding.wardName,
+            pctSub: 'ward',
+            pctColorClass: 'text-slate-700',
+            swatchHex: '#64748b',
+          }}
+        />
+      </InspectorTableShell>
+    );
+  }
+
+  // 7c-ter. Faith buildings district badge hover (fallback)
   if (hoveredFaithDistrict) {
     return (
       <InspectorTableShell
@@ -1778,18 +1843,27 @@ export function buildLibrariesHoverRow(
 }
 
 export function buildFaithBuildingsHoverRow(
-  currentDistrict: DistrictName
+  sitesInArea: readonly MappedFaithBuilding[],
+  totalFiltered: number = MAPPED_FAITH_BUILDINGS_SUMMARY.total
 ): HoverInspectorMetricRow {
-  const summary = getHistoricalFaithSummaryForCurrentDistrict(currentDistrict);
+  const christian = sitesInArea.filter((s) => s.faithCategory === 'Christian').length;
+  const muslim = sitesInArea.filter((s) => s.faithCategory === 'Muslim').length;
+  const hindu = sitesInArea.filter((s) => s.faithCategory === 'Hindu').length;
+  const parts = [
+    christian > 0 ? `${christian} Christian` : null,
+    muslim > 0 ? `${muslim} Muslim` : null,
+    hindu > 0 ? `${hindu} Hindu` : null,
+  ].filter(Boolean);
+  const denom = Math.max(1, totalFiltered || MAPPED_FAITH_BUILDINGS.length);
   return {
-    id: 'faith-buildings-2010',
-    label: 'Faith buildings (2010 leads)',
-    context: `${summary.label} · ${summary.detailText} · Current use & address unverified`,
-    countValue: `${summary.totalLeads}`,
-    countSub: 'of 148 leads',
-    pctValue: `${((summary.totalLeads / 148) * 100).toFixed(1)}%`,
-    pctSub: '2010 study',
-    pctColorClass: 'text-amber-800',
+    id: 'faith-buildings',
+    label: 'Faith buildings',
+    context: parts.length > 0 ? parts.join(' · ') : 'No mapped venues in area',
+    countValue: `${sitesInArea.length}`,
+    countSub: `of ${totalFiltered}`,
+    pctValue: `${((sitesInArea.length / denom) * 100).toFixed(1)}%`,
+    pctSub: 'of shown',
+    pctColorClass: sitesInArea.length > 0 ? 'text-amber-800' : 'text-slate-400',
     swatchHex: '#b45309',
   };
 }
