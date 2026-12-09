@@ -153,6 +153,8 @@ export interface LayerPreferences {
   obesityShowPins: boolean;
   asylumVisible: boolean;
   existingOfferVisible: boolean;
+  /** Oldham HAF (Holiday Activities & Food) 2026 venue register */
+  hafProvisionVisible: boolean;
   /** Weekly activities & sessions timetable and per-session round-trip check */
   activitiesAccessVisible: boolean;
   /** Independent 4-state 250 m Activity Access Gap Map overlay */
@@ -303,6 +305,7 @@ export const DEFAULT_LAYER_PREFERENCES: LayerPreferences = {
   obesityShowPins: true,
   asylumVisible: true,
   existingOfferVisible: false,
+  hafProvisionVisible: false,
   activitiesAccessVisible: false,
   activityGapMapVisible: false,
   healthServicesVisible: false,
@@ -825,6 +828,10 @@ export function loadLayerPreferences(): LayerPreferences {
       existingOfferVisible:
         typeof obj.existingOfferVisible === 'boolean'
           ? obj.existingOfferVisible
+          : false,
+      hafProvisionVisible:
+        typeof obj.hafProvisionVisible === 'boolean'
+          ? obj.hafProvisionVisible
           : false,
       activitiesAccessVisible:
         typeof obj.activitiesAccessVisible === 'boolean'

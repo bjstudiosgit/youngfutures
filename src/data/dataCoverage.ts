@@ -319,6 +319,14 @@ export const ALL_MEASURE_COVERAGE_ROWS: readonly CoverageSummaryRow[] = [
     coverage: { borough: 'data_needed', district: 'data_needed', ward: 'data_needed' },
   },
   {
+    id: 'haf-provision-2026',
+    group: 'Existing Youth Offer · HAF (Holiday Activities & Food)',
+    label: 'Oldham HAF 2026 venue register (30 mapped venues including 6 confirmed Winter 2026 sites, against 2025/26 Annual Report baseline of 70 venues, 45 providers & 33,955 sessions)',
+    hasMapOverlay: true,
+    coverageLabel: '30 mapped venues · 6 confirmed Winter 2026 (baseline: 70 venues)',
+    coverage: { borough: 'available', district: 'available', ward: 'available' },
+  },
+  {
     id: 'parks-open-space-oss2022',
     group: 'Community and Neighbourhood Assets · Parks & Open Spaces',
     label: 'Oldham Open Space Study 2022 (1,159 sites / 1,578.09 Ha across 20 wards, 387 quality/value audits) + 59 mapped parks, country parks & skateparks + 116 public playgrounds',

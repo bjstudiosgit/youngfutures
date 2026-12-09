@@ -80,6 +80,17 @@ import {
 } from '../data/existingOfferData';
 import { ExistingOfferPinIcon, ExistingOfferSection } from './ExistingOfferSection';
 import {
+  type HafActivityThemeId,
+  type HafAgeBandId,
+  type HafEvidenceStatusId,
+  type HafOfferRecord,
+} from '../data/oldhamHafData';
+import {
+  HafPinIcon,
+  HafProvisionLegend,
+  HafProvisionSection,
+} from './HafProvisionSection';
+import {
   EDUCATION_CATEGORIES,
   EDUCATION_WARDS,
   getEducationCategoryCounts,
@@ -720,6 +731,20 @@ export interface LayersPanelProps {
   selectedOfferVenueWithOffers: ExistingOfferVenueWithOffers | null;
   onSelectOfferVenueId: (venueId: string) => void;
   onHoverOfferVenueId?: (venueId: string | null) => void;
+  /** Oldham HAF (Holiday Activities & Food) 2026 venue register */
+  hafProvisionVisible: boolean;
+  onToggleHafProvisionVisible: (next: boolean) => void;
+  hafSelectedStatuses: readonly HafEvidenceStatusId[];
+  onChangeHafSelectedStatuses: (next: HafEvidenceStatusId[]) => void;
+  hafSelectedActivities: readonly HafActivityThemeId[];
+  onChangeHafSelectedActivities: (next: HafActivityThemeId[]) => void;
+  hafAgeBand: HafAgeBandId;
+  onChangeHafAgeBand: (next: HafAgeBandId) => void;
+  hafSendOnly: boolean;
+  onChangeHafSendOnly: (next: boolean) => void;
+  filteredHafOffers: readonly HafOfferRecord[];
+  selectedHafOffer: HafOfferRecord | null;
+  onSelectHafOfferId: (offerId: string) => void;
   /** Weekly activities & sessions (weekly timetable & individual session return travel check) */
   activitiesAccessVisible: boolean;
   onToggleActivitiesAccessVisible: (next: boolean) => void;
@@ -1203,6 +1228,19 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   selectedOfferVenueWithOffers,
   onSelectOfferVenueId,
   onHoverOfferVenueId,
+  hafProvisionVisible,
+  onToggleHafProvisionVisible,
+  hafSelectedStatuses,
+  onChangeHafSelectedStatuses,
+  hafSelectedActivities,
+  onChangeHafSelectedActivities,
+  hafAgeBand,
+  onChangeHafAgeBand,
+  hafSendOnly,
+  onChangeHafSendOnly,
+  filteredHafOffers,
+  selectedHafOffer,
+  onSelectHafOfferId,
   activitiesAccessVisible,
   onToggleActivitiesAccessVisible,
   activityGapMapVisible,
@@ -1391,6 +1429,7 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   const [obesitySettingsOpen, setObesitySettingsOpen] = useState(true);
   const [asylumSettingsOpen, setAsylumSettingsOpen] = useState(true);
   const [existingOfferOpen, setExistingOfferOpen] = useState(true);
+  const [hafProvisionOpen, setHafProvisionOpen] = useState(true);
   const [activitiesAccessOpen, setActivitiesAccessOpen] = useState(true);
   const [activityGapMapOpen, setActivityGapMapOpen] = useState(true);
   const [healthServicesOpen, setHealthServicesOpen] = useState(true);
@@ -1408,6 +1447,7 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
   const persistentAbsenceSectionRef = useRef<HTMLElement | null>(null);
   const serviceRecordRef = useRef<HTMLDivElement | null>(null);
   const offerVenueRecordRef = useRef<HTMLDivElement | null>(null);
+  const hafDetailRef = useRef<HTMLDivElement | null>(null);
   const healthDetailRef = useRef<HTMLDivElement | null>(null);
   const educationDetailRef = useRef<HTMLDivElement | null>(null);
   const transitDetailRef = useRef<HTMLDivElement | null>(null);
@@ -1471,6 +1511,16 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
       }, 40);
     }
   }, [selectedOfferVenueWithOffers, isOpen]);
+
+  useEffect(() => {
+    if (selectedHafOffer && isOpen) {
+      setDataCollapsed(false);
+      setHafProvisionOpen(true);
+      window.setTimeout(() => {
+        hafDetailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 40);
+    }
+  }, [selectedHafOffer, isOpen]);
 
   useEffect(() => {
     if (selectedHealthVenue && isOpen) {
@@ -1566,6 +1616,7 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
     (obesityVisible ? 1 : 0) +
     (asylumVisible ? 1 : 0) +
     (existingOfferVisible ? 1 : 0) +
+    (hafProvisionVisible ? 1 : 0) +
     (activitiesAccessVisible ? 1 : 0) +
     (activityGapMapVisible ? 1 : 0) +
     (healthServicesVisible ? 1 : 0) +
@@ -2429,6 +2480,60 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                     <span
                       className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
                         existingOfferVisible ? 'translate-x-4.5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* 1c-haf. HAF (Holiday Activities & Food) */}
+                <div className={`flex items-center gap-2.5 px-3 transition-colors hover:bg-slate-50/80 ${hafProvisionVisible ? 'py-1.5' : 'py-2'}`}>
+                  <span
+                    aria-hidden="true"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center"
+                    title="Oldham HAF (Holiday Activities & Food) venue pins on map"
+                  >
+                    <HafPinIcon size="sm" status="winter_2026_confirmed" />
+                  </span>
+                  <label
+                    htmlFor="layer-toggle-haf-provision"
+                    className="min-w-0 flex-1 cursor-pointer leading-tight"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      HAF (Holiday Activities &amp; Food)
+                    </div>
+                    {hafProvisionVisible && (
+                      <div className="text-[10px] text-slate-500 truncate tabular-nums">
+                        {filteredHafOffers.length} venues ·{' '}
+                        {
+                          filteredHafOffers.filter(
+                            (o) => o.evidenceStatusId === 'winter_2026_confirmed'
+                          ).length
+                        }{' '}
+                        Winter 2026
+                      </div>
+                    )}
+                  </label>
+                  <button
+                    id="layer-toggle-haf-provision"
+                    type="button"
+                    role="switch"
+                    aria-checked={hafProvisionVisible}
+                    aria-label="Toggle HAF Holiday Activities and Food layer visibility"
+                    onClick={() => {
+                      const next = !hafProvisionVisible;
+                      onToggleHafProvisionVisible(next);
+                      if (next) {
+                        setDataCollapsed(false);
+                        setHafProvisionOpen(true);
+                      }
+                    }}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 cursor-pointer ${
+                      hafProvisionVisible ? 'bg-orange-600' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                        hafProvisionVisible ? 'translate-x-4.5' : 'translate-x-0.5'
                       }`}
                     />
                   </button>
@@ -7403,6 +7508,53 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
               </section>
             )}
 
+            {/* 5c-haf. HAF (Holiday Activities & Food) */}
+            {(hafProvisionVisible || Boolean(selectedHafOffer)) && (
+              <section
+                aria-label="HAF Holiday Activities and Food venues and filters"
+                className="rounded-lg border border-slate-200 bg-white overflow-hidden"
+              >
+                <button
+                  type="button"
+                  aria-expanded={hafProvisionOpen}
+                  onClick={() => setHafProvisionOpen((prev) => !prev)}
+                  className="flex w-full items-center justify-between gap-2 bg-slate-50/80 px-2.5 py-2 text-left focus-visible:outline-2 focus-visible:outline-orange-600 cursor-pointer"
+                >
+                  <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-bold tracking-tight text-slate-900">
+                    <HafPinIcon size="sm" status="winter_2026_confirmed" className="shrink-0" />
+                    <span className="truncate">HAF (Holiday Activities &amp; Food)</span>
+                  </span>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-[10.5px] font-medium text-orange-800">
+                    <span>{hafProvisionOpen ? 'Hide' : 'Show'}</span>
+                    {hafProvisionOpen ? (
+                      <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                  </span>
+                </button>
+
+                {(hafProvisionOpen || Boolean(selectedHafOffer)) && (
+                  <div className="border-t border-slate-200 px-2.5 pb-2.5">
+                    <HafProvisionSection
+                      selectedStatuses={hafSelectedStatuses}
+                      onChangeSelectedStatuses={onChangeHafSelectedStatuses}
+                      selectedActivities={hafSelectedActivities}
+                      onChangeSelectedActivities={onChangeHafSelectedActivities}
+                      ageBand={hafAgeBand}
+                      onChangeAgeBand={onChangeHafAgeBand}
+                      sendOnly={hafSendOnly}
+                      onChangeSendOnly={onChangeHafSendOnly}
+                      filteredOffers={filteredHafOffers}
+                      selectedOffer={selectedHafOffer}
+                      onSelectOfferId={onSelectHafOfferId}
+                      detailCardRef={hafDetailRef}
+                    />
+                  </div>
+                )}
+              </section>
+            )}
+
             {/* 5c-ia. Weekly activities & sessions (independent function card) */}
             {activitiesAccessVisible && (
               <section
@@ -7684,6 +7836,7 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
               parksOpenSpaceVisible ||
               librariesVisible ||
               faithBuildingsVisible ||
+              hafProvisionVisible ||
               pupilsHeatmapVisible ||
               educationCoverageVisible ||
               anyTransitVisible ||
@@ -8259,6 +8412,9 @@ export const LayersPanel: React.FC<LayersPanelProps> = ({
                   filteredCount={filteredFaithBuildingsCount}
                 />
               )}
+
+              {/* HAF (Holiday Activities & Food) Legend */}
+              {hafProvisionVisible && <HafProvisionLegend />}
 
               {/* Children in low-income families (DWP FYE 2025) Legend */}
               {lowIncomeVisible && (

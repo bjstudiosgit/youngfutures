@@ -78,6 +78,14 @@ import {
 } from '../data/existingOfferData';
 import { ExistingOfferPinIcon } from './ExistingOfferSection';
 import {
+  OLDHAM_HAF_OFFERS,
+  filterHafOffers,
+  type HafActivityThemeId,
+  type HafAgeBandId,
+  type HafEvidenceStatusId,
+} from '../data/oldhamHafData';
+import { HafPinIcon } from './HafProvisionSection';
+import {
   EDUCATION_PLACES,
   clusterEducationPositions,
   filterEducationPlaces,
@@ -1081,6 +1089,12 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
   const [existingOfferSearch, setExistingOfferSearch] = useState<string>('');
   const [selectedOfferVenueId, setSelectedOfferVenueId] = useState<string>('');
   const [hoveredOfferVenueId, setHoveredOfferVenueId] = useState<string | null>(null);
+  const [hafSelectedStatuses, setHafSelectedStatuses] = useState<HafEvidenceStatusId[]>([]);
+  const [hafSelectedActivities, setHafSelectedActivities] = useState<HafActivityThemeId[]>([]);
+  const [hafAgeBand, setHafAgeBand] = useState<HafAgeBandId>('all');
+  const [hafSendOnly, setHafSendOnly] = useState<boolean>(false);
+  const [selectedHafOfferId, setSelectedHafOfferId] = useState<string>('');
+  const [hoveredHafOfferId, setHoveredHafOfferId] = useState<string | null>(null);
   const [healthSearch, setHealthSearch] = useState<string>('');
   const [healthCategoryFilter, setHealthCategoryFilter] = useState<HealthServiceCategory | 'all'>('all');
   const [healthWardFilter, setHealthWardFilter] = useState<string | 'all'>('all');
@@ -1315,6 +1329,7 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     if (prefs.obesityVisible) n += 1;
     if (prefs.asylumVisible) n += 1;
     if (prefs.existingOfferVisible) n += 1;
+    if (prefs.hafProvisionVisible) n += 1;
     if (prefs.activitiesAccessVisible) n += 1;
     if (prefs.activityGapMapVisible) n += 1;
     if (prefs.healthServicesVisible) n += 1;
@@ -1587,6 +1602,7 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     obesityShowPins,
     asylumVisible,
     existingOfferVisible,
+    hafProvisionVisible,
     activitiesAccessVisible,
     activityGapMapVisible,
     healthServicesVisible,
@@ -3684,6 +3700,33 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     setPrefs((prev) => ({ ...prev, existingOfferVisible: next }));
   }, []);
 
+  const handleToggleHafProvisionVisible = useCallback(
+    (next: boolean) => {
+      setHoveredHafOfferId(null);
+      if (!next) {
+        setSelectedHafOfferId('');
+      } else {
+        openPanelOnTab('data');
+      }
+      setPrefs((prev) => ({ ...prev, hafProvisionVisible: next }));
+    },
+    [openPanelOnTab]
+  );
+
+  const handleSelectHafOffer = useCallback(
+    (offerId: string) => {
+      setSelectedHafOfferId(offerId);
+      if (offerId) {
+        openPanelOnTab('data');
+        const found = OLDHAM_HAF_OFFERS.find((o) => o.offerId === offerId);
+        if (found) {
+          mapCameraRef.current?.panTo(found.position);
+        }
+      }
+    },
+    [openPanelOnTab]
+  );
+
   const handleToggleActivitiesAccessVisible = useCallback(
     (next: boolean) => {
       setActivityHoveredCell(null);
@@ -4160,6 +4203,7 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
       obesityVisible: false,
       asylumVisible: false,
       existingOfferVisible: false,
+      hafProvisionVisible: false,
       activitiesAccessVisible: false,
       activityGapMapVisible: false,
       healthServicesVisible: false,
@@ -4181,6 +4225,8 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     setHoveredLibrary(null);
     setSelectedLibraryId('');
     setHoveredFaithDistrict(null);
+    setHoveredHafOfferId(null);
+    setSelectedHafOfferId('');
     setHoveredExclusionPin(null);
     setSelectedExclusionUrn('');
     setHoveredAttendancePin(null);
@@ -4731,6 +4777,28 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     if (!existingOfferVisible || !hoveredOfferVenueId) return null;
     return filteredExistingOfferByVenueId[hoveredOfferVenueId] ?? null;
   }, [existingOfferVisible, hoveredOfferVenueId, filteredExistingOfferByVenueId]);
+
+  // --- Oldham HAF (Holiday Activities & Food) 2026 filtering ---
+  const filteredHafOffers = useMemo(
+    () =>
+      filterHafOffers(OLDHAM_HAF_OFFERS, {
+        statuses: hafSelectedStatuses,
+        activities: hafSelectedActivities,
+        ageBand: hafAgeBand,
+        sendOnly: hafSendOnly,
+      }),
+    [hafSelectedStatuses, hafSelectedActivities, hafAgeBand, hafSendOnly]
+  );
+
+  const selectedHafOffer = useMemo(() => {
+    if (!selectedHafOfferId) return null;
+    return OLDHAM_HAF_OFFERS.find((o) => o.offerId === selectedHafOfferId) ?? null;
+  }, [selectedHafOfferId]);
+
+  const hoveredHafOffer = useMemo(() => {
+    if (!hafProvisionVisible || !hoveredHafOfferId) return null;
+    return filteredHafOffers.find((o) => o.offerId === hoveredHafOfferId) ?? null;
+  }, [hafProvisionVisible, hoveredHafOfferId, filteredHafOffers]);
 
   // --- Verified public Health services filtering, clustering & transport handoff ---
   const filteredHealthData = useMemo(() => {
@@ -5704,6 +5772,36 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
       });
     }
 
+    // 6b. HAF (Holiday Activities & Food) 2026 venue register
+    if (hafProvisionVisible) {
+      let areaTotal = 0;
+      let areaWinter = 0;
+      for (const offer of filteredHafOffers) {
+        if (areaWardCodes.has(offer.wardCode)) {
+          areaTotal += 1;
+          if (offer.evidenceStatusId === 'winter_2026_confirmed') {
+            areaWinter += 1;
+          }
+        }
+      }
+      const totalFiltered = filteredHafOffers.length;
+      const sharePct = totalFiltered > 0 ? (areaTotal / totalFiltered) * 100 : 0;
+      rows.push({
+        id: 'haf-provision',
+        label: 'HAF (Holiday Activities & Food)',
+        context:
+          areaWinter > 0
+            ? `${areaWinter} confirmed Winter 2026 in area`
+            : 'Mapped HAF venues in area (2026 register)',
+        countValue: `${areaTotal}`,
+        countSub: areaTotal === 1 ? 'venue' : 'venues',
+        pctValue: totalFiltered > 0 ? `${sharePct.toFixed(0)}%` : '—',
+        pctSub: 'of Oldham',
+        pctColorClass: areaTotal > 0 ? 'text-orange-700' : 'text-slate-400',
+        swatchHex: '#ea580c',
+      });
+    }
+
     // 7. Health services (filtered)
     if (healthServicesVisible) {
       let venueCount = 0;
@@ -6045,6 +6143,8 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
     existingOfferSelectedGroups,
     existingOfferPillar,
     existingOfferCategory,
+    hafProvisionVisible,
+    filteredHafOffers,
     healthServicesVisible,
     filteredHealthData.venues,
     filteredHealthData.totalMappedServices,
@@ -7059,6 +7159,50 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
                     selected={isSelected}
                     categories={entry.categories}
                     offerCount={offerCount}
+                    className="drop-shadow-[0_2px_4px_rgba(15,23,42,0.5)]"
+                  />
+                </button>
+              </MapOverlayMarker>
+            );
+          })}
+
+        {/* HAF (Holiday Activities & Food) 2026 mapped venue pins */}
+        {hafProvisionVisible &&
+          filteredHafOffers.map((offer) => {
+            const isSelected = selectedHafOfferId === offer.offerId;
+            const isHovered = hoveredHafOfferId === offer.offerId;
+            const isWinterConfirmed = offer.evidenceStatusId === 'winter_2026_confirmed';
+
+            return (
+              <MapOverlayMarker
+                key={`haf-venue-${offer.offerId}`}
+                position={offer.position}
+                anchor="bottom"
+                zIndex={isSelected ? 52 : isHovered ? 47 : isWinterConfirmed ? 41 : 38}
+              >
+                <button
+                  type="button"
+                  title={`${offer.venue} — ${offer.offerName} (${offer.provider})`}
+                  aria-label={`Open HAF details for ${offer.venue}`}
+                  aria-pressed={isSelected}
+                  onMouseEnter={() => setHoveredHafOfferId(offer.offerId)}
+                  onMouseLeave={() => setHoveredHafOfferId(null)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleSelectHafOffer(isSelected ? '' : offer.offerId);
+                  }}
+                  className={`block transition-transform duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-800 ${
+                    isSelected
+                      ? 'scale-115'
+                      : isHovered
+                        ? 'scale-110'
+                        : 'hover:scale-110'
+                  }`}
+                >
+                  <HafPinIcon
+                    size={isSelected ? 'lg' : 'md'}
+                    status={offer.evidenceStatusId}
+                    selected={isSelected}
                     className="drop-shadow-[0_2px_4px_rgba(15,23,42,0.5)]"
                   />
                 </button>
@@ -8136,6 +8280,31 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
         selectedOfferVenueWithOffers={selectedOfferVenueWithOffers}
         onSelectOfferVenueId={handleSelectOfferVenue}
         onHoverOfferVenueId={setHoveredOfferVenueId}
+        hafProvisionVisible={hafProvisionVisible}
+        onToggleHafProvisionVisible={handleToggleHafProvisionVisible}
+        hafSelectedStatuses={hafSelectedStatuses}
+        onChangeHafSelectedStatuses={(next) => {
+          setHafSelectedStatuses(next);
+          setHoveredHafOfferId(null);
+        }}
+        hafSelectedActivities={hafSelectedActivities}
+        onChangeHafSelectedActivities={(next) => {
+          setHafSelectedActivities(next);
+          setHoveredHafOfferId(null);
+        }}
+        hafAgeBand={hafAgeBand}
+        onChangeHafAgeBand={(next) => {
+          setHafAgeBand(next);
+          setHoveredHafOfferId(null);
+        }}
+        hafSendOnly={hafSendOnly}
+        onChangeHafSendOnly={(next) => {
+          setHafSendOnly(next);
+          setHoveredHafOfferId(null);
+        }}
+        filteredHafOffers={filteredHafOffers}
+        selectedHafOffer={selectedHafOffer}
+        onSelectHafOfferId={handleSelectHafOffer}
         activitiesAccessVisible={activitiesAccessVisible}
         onToggleActivitiesAccessVisible={handleToggleActivitiesAccessVisible}
         activityGapMapVisible={activityGapMapVisible}
@@ -9126,6 +9295,7 @@ export const OldhamMap: React.FC<OldhamMapProps> = ({ onSelectLocation }) => {
               )
             )}
             hoveredOfferVenue={hoveredOfferVenue}
+            hoveredHafOffer={hoveredHafOffer}
             hoveredAsylumVenue={hoveredVenue}
             hoveredParkSite={hoveredParkSite}
             hoveredLibrary={hoveredLibrary}

@@ -116,6 +116,11 @@ import {
 import { FAITH_CATEGORY_STYLES } from './FaithBuildingsComponents';
 import { EducationPinIcon } from './EducationPlacesSection';
 import { ExistingOfferPinIcon } from './ExistingOfferSection';
+import {
+  HAF_STATUS_META,
+  type HafOfferRecord,
+} from '../data/oldhamHafData';
+import { HafPinIcon } from './HafProvisionSection';
 import { VenuePinIcon } from './VenueServiceRecordCard';
 
 export interface HoverInspectorMetricRow {
@@ -186,6 +191,7 @@ export interface MapHoverInspectorProps {
   hoveredEducationFsmUnavailable?: boolean;
   hoveredEducationHasSharedOffer: boolean;
   hoveredOfferVenue: ExistingOfferVenueWithOffers | null;
+  hoveredHafOffer?: HafOfferRecord | null;
   hoveredAsylumVenue: PublicSupportVenue | null;
   hoveredParkSite?: OldhamParkSite | null;
   hoveredLibrary?: OldhamLibraryBranch | null;
@@ -419,6 +425,7 @@ export const MapHoverInspector: React.FC<MapHoverInspectorProps> = ({
   hoveredEducationFsmUnavailable,
   hoveredEducationHasSharedOffer,
   hoveredOfferVenue,
+  hoveredHafOffer,
   hoveredAsylumVenue,
   hoveredParkSite,
   hoveredLibrary,
@@ -949,6 +956,45 @@ export const MapHoverInspector: React.FC<MapHoverInspectorProps> = ({
             pctSub: hoveredOfferVenue.groupCodes.length === 1 ? 'group' : 'groups',
             pctColorClass: 'text-blue-700',
             swatchHex: '#1d4ed8',
+          }}
+        />
+      </InspectorTableShell>
+    );
+  }
+
+  // 6b. HAF (Holiday Activities & Food) venue hover
+  if (hoveredHafOffer) {
+    const statusMeta = HAF_STATUS_META[hoveredHafOffer.evidenceStatusId];
+    return (
+      <InspectorTableShell
+        interactive={false}
+        compactMaxHeight={compactMaxHeight}
+        kicker={`Hover preview · HAF · ${statusMeta.shortLabel}`}
+        title={hoveredHafOffer.venue}
+        subtitle={[hoveredHafOffer.locality, hoveredHafOffer.postcode, hoveredHafOffer.wardName]
+          .filter(Boolean)
+          .join(' · ')}
+        headerIcon={<HafPinIcon size="sm" status={hoveredHafOffer.evidenceStatusId} />}
+        col2Label="Ages"
+        col3Label="Status"
+        footerHint="Click pin for dates, session times, SEND support & booking link"
+      >
+        <InspectorTableRow
+          row={{
+            id: 'haf-offer-main',
+            label: hoveredHafOffer.offerName,
+            context: `${hoveredHafOffer.provider} · ${hoveredHafOffer.activityCategory}`,
+            countValue: hoveredHafOffer.ageRange ? `${hoveredHafOffer.ageRange}` : '—',
+            countSub: hoveredHafOffer.sessionTime || undefined,
+            pctValue:
+              hoveredHafOffer.evidenceStatusId === 'winter_2026_confirmed'
+                ? 'Winter 26'
+                : hoveredHafOffer.evidenceStatusId === 'listed_winter_unconfirmed'
+                  ? 'Listed'
+                  : 'Previous',
+            pctSub: hoveredHafOffer.sendLevel !== 'standard' ? 'SEND noted' : 'Free (FSM)',
+            pctColorClass: statusMeta.textClass,
+            swatchHex: statusMeta.color,
           }}
         />
       </InspectorTableShell>
